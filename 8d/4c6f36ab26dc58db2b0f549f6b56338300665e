@@ -1,0 +1,53 @@
+README.md
+  s_c2272bc91f3b25::t_8cf99505685b02 14,17-19
+adapters/genericrestapi/infrahub-sync-adapter.json
+  s_c2272bc91f3b25::t_03411484ac807e 1-66
+adapters/genericrestapi/infrahub_sync_genericrestapi/__init__.py
+  s_c2272bc91f3b25::t_4594233645ab7f 1
+adapters/genericrestapi/infrahub_sync_genericrestapi/adapter.py
+  s_c2272bc91f3b25::t_c93431503b5668 1-210
+adapters/genericrestapi/pyproject.toml
+  s_c2272bc91f3b25::t_dc5a9f96056cb5 1-19
+adapters/genericrestapi/tests/peer_order.py
+  s_c2272bc91f3b25::t_8cc2217fa2c74b 1-114
+adapters/genericrestapi/tests/test_genericrestapi_client_settings.py
+  s_c2272bc91f3b25::t_947ae665aa6e8c 1-143
+adapters/genericrestapi/tests/test_genericrestapi_filter_role.py
+  s_c2272bc91f3b25::t_45106fbcabde79 1-59
+adapters/genericrestapi/tests/test_genericrestapi_peer_order.py
+  s_c2272bc91f3b25::t_4f4b2aded9b376 1-62
+adapters/genericrestapi/tests/test_genericrestapi_reference_conversion.py
+  s_c2272bc91f3b25::t_764970bae278d1 1-452
+adapters/genericrestapi/uv.lock
+  s_c2272bc91f3b25::t_80527998bce486 1-921
+adapters/peeringmanager/infrahub_sync_peeringmanager/adapter.py
+  s_c2272bc91f3b25::t_a5978a73a55ed6 5
+adapters/peeringmanager/infrahub_sync_peeringmanager/genericrestapi.py
+  s_c2272bc91f3b25::t_39d2ac90ab8c8a 1-210
+adapters/peeringmanager/pyproject.toml
+  s_c2272bc91f3b25::t_5c558da8277eca 6
+adapters/peeringmanager/tests/test_peeringmanager_client_settings.py
+  s_c2272bc91f3b25::t_395c4bc3564a4c 19
+adapters/webex/infrahub_sync_webex/adapter.py
+  s_c2272bc91f3b25::t_85d5e5f714a8ae 14
+adapters/webex/infrahub_sync_webex/genericrestapi.py
+  s_c2272bc91f3b25::t_8db84f8518fd0e 1-210
+adapters/webex/pyproject.toml
+  s_c2272bc91f3b25::t_6f35e01db3eceb 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8d4c6f36ab26dc58db2b0f549f6b56338300665e",
+  "prompts": {},
+  "sessions": {
+    "s_c2272bc91f3b25": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23667-6886-7780-bdf5-e8f547ed9a43",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
