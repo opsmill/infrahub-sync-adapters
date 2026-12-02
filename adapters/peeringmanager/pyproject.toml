@@ -3,10 +3,7 @@ name = "infrahub-sync-peeringmanager"
 version = "1.0.0"
 description = "Peering Manager source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
-# The adapter has no vendor client. It subclasses the classes of the generic REST API adapter, which is
-# part of the Sync package (`infrahub_sync.adapters.genericrestapi`, spec 031 FR-076), so the adapter file
-# does not carry it. Sync provides `infrahub-sync` and every library that the two adapters import: the
-# build leaves them out of the file.
+# The adapter carries its shared Generic REST implementation.
 # The range of `infrahub-sync` must agree with `sync_versions` in `infrahub-sync-adapter.json`.
 dependencies = [
     "infrahub-sync>=3.0.0a1,<4",

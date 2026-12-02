@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from infrahub_sync.adapters.genericrestapi import GenericrestapiAdapter, GenericrestapiModel
+from infrahub_sync_peeringmanager.genericrestapi import GenericrestapiAdapter, GenericrestapiModel
 
 if TYPE_CHECKING:
     from infrahub_sync import (

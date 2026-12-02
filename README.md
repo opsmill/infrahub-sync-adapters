@@ -11,8 +11,11 @@ a GitHub token granting read access to repository contents. Select a commit from
 infrahub-sync adapters install adapters/netbox --reason "Install the NetBox source adapter"
 ```
 
-The other projects are aci, ipfabricsync, msgraphsync, nautobot, peeringmanager, prometheus, slurpitsync and webex.
+The other projects are aci, genericrestapi, ipfabricsync, msgraphsync, nautobot, peeringmanager, prometheus, slurpitsync and webex.
 The IP Fabric project also needs the urllib3-future isolation index configured on the build worker.
+
+Peering Manager and Webex each carry a copy of the Generic REST adapter module so a worker can load them independently.
+Keep their `genericrestapi.py` files in sync with `adapters/genericrestapi/infrahub_sync_genericrestapi/adapter.py`.
 
 ## Adapter tests
 

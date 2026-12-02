@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-import infrahub_sync.adapters.genericrestapi as generic_rest
+import infrahub_sync_peeringmanager.genericrestapi as generic_rest
 from infrahub_sync import SyncAdapter, SyncConfig
 from infrahub_sync_peeringmanager.adapter import PeeringmanagerAdapter
 
