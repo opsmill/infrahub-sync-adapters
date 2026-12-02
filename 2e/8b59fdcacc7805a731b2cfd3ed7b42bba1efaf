@@ -1,0 +1,19 @@
+README.md
+  s_c2272bc91f3b25::t_fc83fdb2114c2f 16-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2e8b59fdcacc7805a731b2cfd3ed7b42bba1efaf",
+  "prompts": {},
+  "sessions": {
+    "s_c2272bc91f3b25": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23667-6886-7780-bdf5-e8f547ed9a43",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
