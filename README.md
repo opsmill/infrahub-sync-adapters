@@ -13,3 +13,12 @@ infrahub-sync adapters install adapters/netbox --reason "Install the NetBox sour
 
 The other projects are aci, ipfabricsync, msgraphsync, nautobot, peeringmanager, prometheus, slurpitsync and webex.
 The IP Fabric project also needs the urllib3-future isolation index configured on the build worker.
+
+## Adapter tests
+
+The adapter suites that exercise registered installs require the Sync checkout with registered-adapter support.
+The published 3.0.0a6 wheel predates those interfaces. From an adapter directory, point Python at the Sync checkout:
+
+```bash
+PYTHONPATH=/path/to/infrahub-sync uv run --locked pytest
+```
