@@ -1,0 +1,29 @@
+development/netbox/datasets/change_netbox.py
+  s_c2272bc91f3b25::t_b292011bef9ef1 1-388
+development/netbox/datasets/netbox_api.py
+  s_c2272bc91f3b25::t_e34b9c38c41f0c 1-140
+development/netbox/datasets/tier_data.py
+  s_c2272bc91f3b25::t_24e63429589e25 1-616
+docs/docs/reference/schema-mapping.mdx
+  s_c2272bc91f3b25::t_6b03608573527d 1-468
+examples/netbox_to_infrahub/config.yml
+  s_c2272bc91f3b25::t_911828a1438c5b 1-733
+tests/data/generator_schema_snapshots/netbox_example_schema.json
+  s_c2272bc91f3b25::t_5e76e73bf71a47 1-8924
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9afea293b4998e61cae05b0f22369caa7b5dbf8e",
+  "prompts": {},
+  "sessions": {
+    "s_c2272bc91f3b25": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23667-6886-7780-bdf5-e8f547ed9a43",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
