@@ -1,0 +1,19 @@
+.specify/memory/constitution.md
+  s_b01bac2147913e::t_f4e9f2596bfb79 1-9,13-45,47-49,51-54,56,58-64,66-67,69,71-79,81-111,115-129,131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "669f3b84cdc9caf9baff806b52cc9625be33b54c",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
