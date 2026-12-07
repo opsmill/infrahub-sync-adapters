@@ -3,10 +3,12 @@ name = "infrahub-sync-peeringmanager"
 version = "1.0.0"
 description = "Peering Manager source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
-# The adapter carries its shared Generic REST implementation.
+# The adapter depends on the `genericrestapi` adapter of this repository, which it names by its directory
+# in `[tool.uv.sources]` below.
 # The range of `infrahub-sync` must agree with `sync_versions` in `infrahub-sync-adapter.json`.
 dependencies = [
     "infrahub-sync>=3.0.0a1,<4",
+    "infrahub-sync-genericrestapi",
 ]
 
 [dependency-groups]
@@ -18,6 +20,11 @@ dev = [
 
 # Development and tests use the Sync of this repository. This table is read by `uv` only: the adapter
 # file states the range above and no path.
+# The path names the directory of the `genericrestapi` adapter in this repository. It is not editable and the
+# repository has no uv workspace, because both would make the lock record an `editable` source, which Sync refuses.
+[tool.uv.sources]
+infrahub-sync-genericrestapi = { path = "../genericrestapi" }
+
 [build-system]
 requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"

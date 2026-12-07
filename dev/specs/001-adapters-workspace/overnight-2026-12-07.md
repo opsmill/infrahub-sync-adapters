@@ -132,6 +132,29 @@ question, its answer and what was done next, the blocked items, the progress and
     - The `aci` and `msgraphsync` errors name `infrahub_sync.adapter_files` and `PACKAGED_DECLARATIONS`, which the
       `infrahub-sync` version in each lock does not provide. The test baseline above passed only because
       `PYTHONPATH` pointed to `opsmill/infrahub-sync` at `2efb2cdaa`; `ty` ran without that path.
+- User Story 1 (tasks T003 to T011):
+    - Lock (T007): a plain `uv lock` in `adapters/peeringmanager/` and `adapters/webex/` printed
+      `Added infrahub-sync-genericrestapi v1.0.0`. In each lock, the diff adds only the package
+      `infrahub-sync-genericrestapi` 1.0.0 with `source = { directory = "../genericrestapi" }`, its line in the
+      dependencies of the adapter and its line in `requires-dist`. No other package changed version.
+    - Lint (T010), from each adapter directory with the environment outside the repository:
+        - `ruff check` passes in `peeringmanager` and `webex`. The errors of the baseline were in the removed copies,
+          except I001 in `webex/adapter.py`. After the change of import, ruff sorted the import of
+          `infrahub_sync_genericrestapi` with the third-party imports (`ruff check --fix --select I001`) in
+          `webex/adapter.py` and in the test of `peeringmanager`. `known-first-party` was not changed.
+        - `ruff format --check` passes in both.
+        - `ty check` passes in both, with and without `PYTHONPATH` set to the Sync export.
+    - Tests (T010), same command as the baseline: on 3.11, 3.12 and 3.13, `genericrestapi` 41 passed,
+      `peeringmanager` 13 passed, `webex` 146 passed and 2 skipped. Same counts as the baseline.
+    - Quickstart steps 1 to 3 (T010):
+        - Step 1 printed only `adapters/genericrestapi/infrahub_sync_genericrestapi/adapter.py` among the files of
+          the repository, but the command as written also lists
+          `adapters/*/.venv/lib/python3.11/site-packages/infrahub_sync/adapters/genericrestapi.py` in each adapter
+          that has a local `.venv`. With `--exclude-dir=.venv` it prints only the expected file.
+        - Step 2 printed `peeringmanager True` and `webex True`; `git checkout` restored the file, and
+          `git status` shows no change in `adapters/genericrestapi/`.
+        - Step 3 printed `no shared lock`, then `adapters/peeringmanager/uv.lock` and `adapters/webex/uv.lock`,
+          then `no editable sibling`.
 
 ## Review comments
 

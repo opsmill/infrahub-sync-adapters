@@ -46,33 +46,33 @@ directory (FR-002 to FR-005).
 
 **Independent test**: quickstart steps 1, 2 and 3.
 
-- [ ] T003 [P] [US1] In `adapters/peeringmanager/pyproject.toml`: add `"infrahub-sync-genericrestapi"` to
+- [X] T003 [P] [US1] In `adapters/peeringmanager/pyproject.toml`: add `"infrahub-sync-genericrestapi"` to
   `[project] dependencies`; add `[tool.uv.sources]` with `infrahub-sync-genericrestapi = { path = "../genericrestapi" }`
   (no `editable`, no workspace, contract `adapter-dependency.md`); replace the comment "The adapter carries its
   shared Generic REST implementation." with one that says the adapter depends on the `genericrestapi` adapter of
   this repository by its directory. Keep the existing comment about `sync_versions`. Remove any per-file lint
   exception that names `genericrestapi.py`, if one exists.
-- [ ] T004 [P] [US1] Same as T003 in `adapters/webex/pyproject.toml`.
-- [ ] T005 [P] [US1] Delete `adapters/peeringmanager/infrahub_sync_peeringmanager/genericrestapi.py`, and change the
+- [X] T004 [P] [US1] Same as T003 in `adapters/webex/pyproject.toml`.
+- [X] T005 [P] [US1] Delete `adapters/peeringmanager/infrahub_sync_peeringmanager/genericrestapi.py`, and change the
   import in `adapters/peeringmanager/infrahub_sync_peeringmanager/adapter.py` to
   `from infrahub_sync_genericrestapi.adapter import GenericrestapiAdapter, GenericrestapiModel`.
-- [ ] T006 [P] [US1] Delete `adapters/webex/infrahub_sync_webex/genericrestapi.py`, and change the import in
+- [X] T006 [P] [US1] Delete `adapters/webex/infrahub_sync_webex/genericrestapi.py`, and change the import in
   `adapters/webex/infrahub_sync_webex/adapter.py` the same way.
-- [ ] T007 [US1] Run a plain `uv lock` in `adapters/peeringmanager/` and in `adapters/webex/` (after T002 to T006).
+- [X] T007 [US1] Run a plain `uv lock` in `adapters/peeringmanager/` and in `adapters/webex/` (after T002 to T006).
   Check with `git diff adapters/peeringmanager/uv.lock adapters/webex/uv.lock` that the only additions are the
   package `infrahub-sync-genericrestapi` with `source = { directory = "../genericrestapi" }` and the lines that name
   it; no other package changes version. Record the result under Progress in the overnight log.
-- [ ] T008 [US1] In `adapters/peeringmanager/tests/test_peeringmanager_client_settings.py`, replace
+- [X] T008 [US1] In `adapters/peeringmanager/tests/test_peeringmanager_client_settings.py`, replace
   `import infrahub_sync_peeringmanager.genericrestapi as generic_rest` with
   `import infrahub_sync_genericrestapi.adapter as generic_rest`. Change no assertion. The monkeypatch of
   `RestApiClient` must target the module where `GenericrestapiAdapter` is defined.
-- [ ] T009 [US1] Search `adapters/webex/tests/` and `adapters/peeringmanager/tests/` for any other reference to the
+- [X] T009 [US1] Search `adapters/webex/tests/` and `adapters/peeringmanager/tests/` for any other reference to the
   removed modules (`infrahub_sync_webex.genericrestapi`, `infrahub_sync_peeringmanager.genericrestapi`) and change
   it the same way, assertions unchanged.
-- [ ] T010 [US1] Run the tests of `genericrestapi`, `peeringmanager` and `webex` on 3.11, 3.12 and 3.13, and run
+- [X] T010 [US1] Run the tests of `genericrestapi`, `peeringmanager` and `webex` on 3.11, 3.12 and 3.13, and run
   `ruff check`, `ruff format --check` and `ty check` in `peeringmanager` and `webex`. Compare with the baseline:
   the same number of tests must pass. Run quickstart steps 1, 2 and 3 and record the output under Progress.
-- [ ] T011 [US1] In `README.md`, remove the paragraph that says Peering Manager and Webex each carry a copy of the
+- [X] T011 [US1] In `README.md`, remove the paragraph that says Peering Manager and Webex each carry a copy of the
   Generic REST module and must be kept in sync, and add a section "Dependencies between adapters" that explains the
   path dependency of contract `adapter-dependency.md`: the `pyproject.toml` lines, why no editable dependency and no
   uv workspace (Sync refuses the `editable` source they produce), and the `cache-keys` that the adapter which is

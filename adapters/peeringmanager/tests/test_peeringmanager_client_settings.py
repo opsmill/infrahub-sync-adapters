@@ -14,9 +14,9 @@ from __future__ import annotations
 
 from typing import Any
 
+import infrahub_sync_genericrestapi.adapter as generic_rest
 import pytest
 
-import infrahub_sync_peeringmanager.genericrestapi as generic_rest
 from infrahub_sync import SyncAdapter, SyncConfig
 from infrahub_sync_peeringmanager.adapter import PeeringmanagerAdapter
 
