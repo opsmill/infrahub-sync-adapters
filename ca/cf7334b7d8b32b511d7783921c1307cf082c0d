@@ -1,0 +1,21 @@
+README.md
+  s_b01bac2147913e::t_fd3690a0e6c21a 62-108
+dev/specs/001-adapters-workspace/tasks.md
+  s_b01bac2147913e::t_2927e5113d668a 100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cacf7334b7d8b32b511d7783921c1307cf082c0d",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
