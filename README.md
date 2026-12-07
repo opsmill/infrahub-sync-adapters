@@ -134,15 +134,18 @@ The workflow locks each adapter again with each library that Sync provides held 
 (`uv lock --upgrade-package <name>==<version>`), runs the tests of each adapter on Python 3.11, 3.12 and 3.13, and
 writes a release report to the job summary. The report gives one row per adapter and one of these actions:
 
-- `tag`: the adapter changed since its last tag, or has no tag, and `<name>/v<version>` will be created;
+- `tag`: the adapter changed since its last tag, or has no tag, and `<name>/v<version>` will be created. A tag that
+  exists on `HEAD` here but not on `origin` also gets `tag`, so that it is pushed;
 - `none`: nothing changed since the last tag;
 - `needs a new version`: the adapter changed, but `<name>/v<version>` already exists here or on `origin`. Raise the
   version in `pyproject.toml` and in the declaration, then run the workflow again;
-- `blocked: lock changed`: locking again changed the adapter's `uv.lock`. The workflow uploads the new locks as the
-  artifact `changed-locks`. Commit them through a pull request, then run the workflow again;
-- `blocked: tests failed`: the tests failed on at least one Python version, or did not run;
-- `error`: for example, the two versions differ, or the lock names a `directory` source whose `pyproject.toml`
-  declares no `[tool.uv] cache-keys`.
+- `blocked: lock changed`: locking again changed the adapter's `uv.lock`. The workflow uploads the locks that changed
+  as the artifact `changed-locks`. Commit them through a pull request, then run the workflow again;
+- `blocked: tests failed`: the tests failed on at least one of Python 3.11, 3.12 and 3.13, did not run on one of
+  them, ran on another commit, or ran with uncommitted changes in the adapter or in a directory it depends on;
+- `error`: for example, the two versions differ, the version is not a valid version or is lower than the last tag,
+  `uv lock` failed, the lock names a source other than a package index, the project itself or a `directory` under
+  `adapters/`, or the `[tool.uv] cache-keys` of a `directory` source do not cover the `.py` files of its package.
 
 An adapter counts as changed when a file changed since its last tag, in its own directory or in a directory that its
 `uv.lock` records as a `directory` source. A change to `genericrestapi` therefore also changes `peeringmanager` and
@@ -154,14 +157,27 @@ A tag is blocked in these cases:
 - the tag `<name>/v<version>` already exists;
 - the adapter's row is `error`;
 - any adapter's lock changed. Then no tag is created for any adapter, because each tag must point to a commit that
-  holds the current locks.
+  holds the current locks;
+- the commit is not on the default branch. The workflow creates tags only when it runs on the default branch, and the
+  script refuses a commit that is not on `origin/main` (or the branch given with `--branch`).
+
+The tags are lightweight tags: they name a commit and carry no message or signature. The script creates them even
+where the Git configuration signs every tag (`tag.gpgsign`). In the workflow, the steps that run `uv` and the
+release script have no credentials; only the last step receives the write token, and it runs `git push --atomic` for
+the tags that the script created.
 
 GitHub runs a manually triggered workflow only when its file is on the default branch, so the workflow can run only
-after it is merged there. To view the report locally, run from the repository root:
+after it is merged there. To run the release locally, from the repository root:
 
 ```bash
-uv run --project development/adapter_release adapter-release plan --sync /path/to/infrahub-sync
+release="uv run --project development/adapter_release adapter-release"
+$release lock --sync /path/to/infrahub-sync --output lock-results.json
+$release test --sync /path/to/infrahub-sync --output results.json
+$release plan --sync /path/to/infrahub-sync --test-results results.json --lock-results lock-results.json
+$release tag --sync /path/to/infrahub-sync --test-results results.json --lock-results lock-results.json
 ```
 
-The commands `lock`, `test` and `tag` take the same `--sync` option; `uv run --project development/adapter_release
-adapter-release --help` lists their options. `tag` pushes the tags only with `--push`.
+`plan` and `tag` give the same action for each adapter. `tag` creates the tags locally, and pushes them to `origin`
+only with `--push`; a later `tag --push` also pushes tags that an earlier run created but did not push. Both read the
+tags of `origin` with `git ls-remote`, or only the local tags with `--local-tags` after a `git fetch --tags`.
+`uv run --project development/adapter_release adapter-release --help` lists the options of each command.

@@ -62,12 +62,21 @@ jobs:
       - name: Install Python 3.11, 3.12 and 3.13
         run: uv python install 3.11 3.12 3.13
 
+      # Exit status 1 of `lock` means that `uv lock` failed for at least one adapter. lock-results.json records which,
+      # and the report gives those adapters the action `error`, so the other adapters go on to the tests and the
+      # report. Any other failure stops the job.
       - name: Lock each adapter against the libraries of the Sync reference
         id: lock
         run: |
-          $RELEASE lock --sync sync
+          $RELEASE lock --sync sync --output lock-results.json || [ $? -eq 1 ]
           echo "locked=true" >> "$GITHUB_OUTPUT"
-          if [ -n "$(git status --porcelain -- 'adapters/*/uv.lock')" ]; then
+          # Copy the locks that changed, and only those, for the artifact.
+          git status --porcelain -z -- 'adapters/*/uv.lock' | while IFS= read -r -d '' entry; do
+            path="${entry:3}"
+            mkdir -p "changed-locks/$(dirname "$path")"
+            cp "$path" "changed-locks/$path"
+          done
+          if [ -d changed-locks ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -76,32 +85,39 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: changed-locks
-          path: adapters/*/uv.lock
+          path: changed-locks/
 
       - name: Run the tests of each adapter on Python 3.11, 3.12 and 3.13
         run: $RELEASE test --sync sync --output results.json
 
+      # `--local-tags`: the checkout fetched every tag, and this job has no credentials to read the tags of origin.
       - name: Write the release report to the job summary
-        if: ${{ !cancelled() && steps.lock.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.lock.outputs.locked == 'true' }}
         env:
           SYNC_REF: ${{ inputs.sync-ref }}
         run: |
           echo "Sync reference: \`$SYNC_REF\`" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          $RELEASE plan --sync sync --test-results results.json | tee -a "$GITHUB_STEP_SUMMARY"
+          $RELEASE plan --sync sync --test-results results.json --lock-results lock-results.json --local-tags \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the test results
-        if: ${{ !cancelled() && steps.lock.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.lock.outputs.locked == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results
           path: results.json
 
+  # Only the last step of this job gets the write token. The steps before it run `uv` and the release script with a
+  # checkout that keeps no credentials.
   tag:
     name: Create and push the tags
     needs: release
-    # Runs after failed tests too: the script tags only the adapters whose tests passed.
-    if: ${{ !cancelled() && inputs.push-tags && needs.release.outputs.locked == 'true' }}
+    # Runs after failed tests too: the script tags only the adapters whose tests passed. Tags are created only from the
+    # default branch.
+    if: >-
+      ${{ !cancelled() && inputs.push-tags && needs.release.outputs.locked == 'true'
+      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -111,6 +127,7 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+          persist-credentials: false
 
       - name: Check out opsmill/infrahub-sync
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -131,7 +148,37 @@ jobs:
       # This job starts from a fresh checkout. Locking again shows the script whether a lock changed, so that it
       # creates no tag against an old lock.
       - name: Lock each adapter again
-        run: $RELEASE lock --sync sync
+        run: $RELEASE lock --sync sync --output lock-results.json || [ $? -eq 1 ]
 
-      - name: Create the tags and push them
-        run: $RELEASE tag --sync sync --test-results results.json --push | tee -a "$GITHUB_STEP_SUMMARY"
+      # Creates local tags only. The script refuses a HEAD that is not on the default branch of origin.
+      - name: Create the tags
+        id: tag
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          $RELEASE tag --sync sync --test-results results.json --lock-results lock-results.json --local-tags \
+            --branch "$DEFAULT_BRANCH" --tags-file tags.txt | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Runs also when the step before exited 1 for an `error` row, after it tagged the other adapters. The token
+      # reaches `git` only, through the environment, as an HTTP header that the log masks.
+      - name: Push the tags
+        if: ${{ !cancelled() && steps.tag.outcome != 'skipped' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -s tags.txt ]; then
+            echo "No tag to push."
+            exit 0
+          fi
+          mapfile -t tags < tags.txt
+          refs=()
+          for name in "${tags[@]}"; do
+            refs+=("refs/tags/$name")
+          done
+          credentials="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$credentials"
+          GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $credentials" \
+            git push --atomic origin "${refs[@]}"
+          echo "Pushed: ${tags[*]}" | tee -a "$GITHUB_STEP_SUMMARY"

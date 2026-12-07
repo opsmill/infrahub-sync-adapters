@@ -62,14 +62,19 @@ class Workspace:
         version: str = "1.0.0",
         declaration_version: str | None = None,
         directory_sources: tuple[str, ...] = (),
-        cache_keys: bool = True,
+        cache_keys: str = "package",
     ) -> Path:
-        """Write the files of the adapter `name` and return its directory."""
+        """Write the files of the adapter `name` and return its directory.
+
+        `cache_keys` is `package` (keys that cover the package code), `pyproject` (`pyproject.toml` only) or `none`.
+        """
         directory = self.repo / "adapters" / name
         (directory / f"infrahub_sync_{name}").mkdir(parents=True, exist_ok=True)
         (directory / f"infrahub_sync_{name}" / "__init__.py").write_text(f'"""Adapter {name}."""\n', encoding="utf-8")
         pyproject = f'[project]\nname = "infrahub-sync-{name}"\nversion = "{version}"\n'
-        if cache_keys:
+        if cache_keys == "package":
+            pyproject += f'\n[tool.uv]\ncache-keys = [{{ file = "pyproject.toml" }}, {{ file = "infrahub_sync_{name}/**/*.py" }}]\n'
+        elif cache_keys == "pyproject":
             pyproject += '\n[tool.uv]\ncache-keys = [{ file = "pyproject.toml" }]\n'
         (directory / "pyproject.toml").write_text(pyproject, encoding="utf-8")
         declaration = {"format_version": 1, "name": name, "version": declaration_version or version}
