@@ -15,5 +15,9 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["infrahub_sync_genericrestapi"]
 
+[tool.uv]
+# The adapters that depend on this directory rebuild it when its code or this file changes.
+cache-keys = [{ file = "pyproject.toml" }, { file = "infrahub_sync_genericrestapi/**/*.py" }]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

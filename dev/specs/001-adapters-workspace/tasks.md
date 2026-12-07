@@ -31,7 +31,7 @@ the only test change is the import of T008.
 
 ## Phase 2: Foundational (blocks US1)
 
-- [ ] T002 Add to `adapters/genericrestapi/pyproject.toml` the table
+- [X] T002 Add to `adapters/genericrestapi/pyproject.toml` the table
   `[tool.uv]` with `cache-keys = [{ file = "pyproject.toml" }, { file = "infrahub_sync_genericrestapi/**/*.py" }]`
   and a one-line comment saying that the adapters which depend on this directory rebuild it when its code changes
   (research R2, contract `adapter-dependency.md`). Run `uv lock --check` in `adapters/genericrestapi/`; the lock
