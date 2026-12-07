@@ -114,11 +114,11 @@ directory (FR-002 to FR-005).
 **Goal**: a tested release script and a manual workflow (FR-014 to FR-017, contract
 [release-script.md](./contracts/release-script.md), data model "Release report").
 
-- [ ] T017 [US4] Create the project `development/adapter_release/`: `pyproject.toml` (name `adapter-release`, Python
+- [X] T017 [US4] Create the project `development/adapter_release/`: `pyproject.toml` (name `adapter-release`, Python
   `>=3.11,<3.14`, dependency `packaging`, dev group `pytest`, `ruff==0.15.5`, `ty==0.0.32`, a console script
   `adapter-release = "adapter_release:main"`, hatchling, `[tool.ruff] extend = "../../ruff.toml"`, pytest
   `testpaths = ["tests"]`), the package `adapter_release/__init__.py` exporting `main`, and its `uv.lock`.
-- [ ] T018 [US4] Write unit tests first in `development/adapter_release/tests/`, using temporary Git repositories with
+- [X] T018 [US4] Write unit tests first in `development/adapter_release/tests/`, using temporary Git repositories with
   commit signing turned off (`-c commit.gpgsign=false -c tag.gpgsign=false`) and a fake `adapters/` tree. Cover:
   - reading `provided_libraries.json` and building the `--upgrade-package <name>==<version>` arguments; a missing
     file gives exit status 2 and a message naming the path;
@@ -131,7 +131,7 @@ directory (FR-002 to FR-005).
     `directory` source whose `pyproject.toml` declares no `[tool.uv] cache-keys`;
   - `tag` creates nothing when a row is `blocked: lock changed`, creates `<name>/v<version>` for `tag` rows otherwise,
     and pushes only with `--push` (test with a bare repository as `origin`).
-- [ ] T019 [US4] Implement `development/adapter_release/adapter_release/` (one module or a few) with the commands
+- [X] T019 [US4] Implement `development/adapter_release/adapter_release/` (one module or a few) with the commands
   `lock`, `test`, `plan` and `tag` of contract `release-script.md`, until the tests of T018 pass. Run commands with
   `subprocess.run` and argument lists, never a shell string. Then run `ruff check`, `ruff format --check` and
   `ty check` in the project.
