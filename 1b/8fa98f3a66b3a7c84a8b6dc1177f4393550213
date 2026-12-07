@@ -1,0 +1,21 @@
+adapters/genericrestapi/pyproject.toml
+  s_b01bac2147913e::t_c3a0d545017a89 18-21
+dev/specs/001-adapters-workspace/tasks.md
+  s_b01bac2147913e::t_d6aa75d83ccd73 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1b8fa98f3a66b3a7c84a8b6dc1177f4393550213",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
