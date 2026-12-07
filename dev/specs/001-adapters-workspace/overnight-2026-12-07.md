@@ -69,6 +69,27 @@ question, its answer and what was done next, the blocked items, the progress and
       unchanged. A contract in `contracts/` specifies FR-008 to FR-012d for the later `infrahub-sync` pull request.
 - Done next: started the baseline on three Python versions and the Git dependency trial, and wrote the plan.
 
+### 3. Versions, after critique finding E2 (replaces the version part of decision 2)
+
+- Context: critique finding E2. Sync keeps one checksum for each adapter name and version. This change gives several
+  adapters new source under the same version `1.0.0`, so a deployment that installed `1.0.0` from `c1d2b95` would be
+  refused when it installs a later commit.
+- Options considered: keep "no version change" and record the refusal as a risk; raise the versions of the changed
+  adapters in this pull request (recommended).
+- Answer: raise them, as the last implementation task. Not a question for the user, because FR-016 and Principle VI
+  already require a new version for changed source, and nothing is tagged or merged tonight. Rule:
+    1. for each adapter, compare the files that the checksum covers with `c1d2b95`, and raise the version only where
+       they differ;
+    2. `1.1.0` for `peeringmanager` and `webex` (new dependency, module removed), `1.0.1` for the others that differ;
+    3. change `pyproject.toml` and the declaration together, then lock, `genericrestapi` first;
+    4. check that the lock diff adds only `genericrestapi` before this step;
+    5. search the tests and `examples/` for a hard-coded `1.0.0` first;
+    6. add no changelog fragment for a comment-only change.
+- Checked before applying: the checksum covers `pyproject.toml`, `uv.lock`, `infrahub-sync-adapter.json` and the
+  files of the package that `entry` names (`infrahub_sync/adapter_files/source_archive.py`, lines 457-487, alpha
+  worktree at `2efb2cdaa`). `git ls-remote --tags origin` lists no tag.
+- Done next: updated the plan, the research and the critique resolution.
+
 ## Blocked
 
 ## Progress

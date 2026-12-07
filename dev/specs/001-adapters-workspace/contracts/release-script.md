@@ -14,6 +14,9 @@ Run from `development/adapter_release/` with `uv run adapter-release <command>`,
 | `plan` | `--sync PATH`, `--test-results FILE` (optional, written by `test --output FILE`) | Prints the release report of `data-model.md` as a table, and as JSON with `--json`. Reads the tags from the local repository and checks `origin` with `git ls-remote --tags`. | 0; 1 when a row is `error` |
 | `tag` | same as `plan`, plus `--push` | Creates the tags of the `tag` rows. Pushes them to `origin` only with `--push`. Creates nothing when a row is `blocked: lock changed`. | 0; 1 when nothing could be tagged because of a blocked row |
 
+`plan` and `tag` also report `error` for an adapter whose lock names a `directory` source that declares no
+`cache-keys` (critique E7), and list the paths that changed since the last tag (critique E1).
+
 Messages name the adapter and the reason, for example
 `peeringmanager: changed since peeringmanager/v1.0.0, but peeringmanager/v1.0.0 exists: needs a new version`.
 
@@ -22,7 +25,10 @@ Messages name the adapter and the reason, for example
 - Trigger: `workflow_dispatch` only. Inputs:
     - `sync-ref` (required): a tag, branch or commit of `opsmill/infrahub-sync`;
     - `push-tags` (boolean, default `false`).
-- Permissions: `contents: write` only when tags are pushed; the job otherwise needs `contents: read`.
+- Permissions: `contents: read` for the workflow. Only the job that pushes tags gets `contents: write`, and it runs
+  only when `push-tags` is true.
+- `sync-ref` reaches the steps only as `ref:` of `actions/checkout` and through an environment variable, never
+  inside a `run:` script (critique E4).
 - Steps:
     1. check out this repository with all history and tags;
     2. check out `opsmill/infrahub-sync` at `sync-ref` into `sync/`;

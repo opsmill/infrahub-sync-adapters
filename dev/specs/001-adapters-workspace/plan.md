@@ -41,6 +41,7 @@ with registered-adapter support (`2efb2cdaa` tonight); pytest for the release sc
 - No lock shared by several adapters (FR-001); no `editable` or `virtual` source in an adapter lock (FR-008).
 - No write to `opsmill/infrahub-sync` in this run.
 - No tag pushed in this run; the workflow runs with a dry run by default.
+- Sync keeps one checksum for each adapter name and version, so changed source needs a new version (research R9).
 - The repository has no CI, and the workflow of FR-015 only runs once it is on the default branch.
 
 **Scale/Scope**: ten adapters; two of them (`peeringmanager`, `webex`) gain a dependency on a third.
@@ -56,7 +57,7 @@ with registered-adapter support (`2efb2cdaa` tonight); pytest for the release sc
 | III. Shared adapter code has one source | The two copies are removed; the code lives in `genericrestapi` only. | Pass |
 | IV. Credentials and settings are declared | No declaration changes. The release workflow uses the `GITHUB_TOKEN` of the run only. | Pass |
 | V. Tests with locked dependencies | Each adapter's tests run with `uv run --locked` on 3.11, 3.12 and 3.13; the release script has its own tests. | Pass, with the exception under Complexity Tracking |
-| VI. Each adapter is released on its own | The release script tags `<name>/v<version>`, never publishes to PyPI, and refuses a tag when the version is already tagged. No version changes in this pull request. | Pass |
+| VI. Each adapter is released on its own | The release script tags `<name>/v<version>`, never publishes to PyPI, and refuses a tag when the version is already tagged. Each adapter whose checksummed files change gets a new version in this pull request (research R9). | Pass |
 | Development workflow | Changelog fragments for `peeringmanager` and `webex` (FR-018); out-of-date text removed (FR-006). | Pass |
 
 Re-check after Phase 1: unchanged.
@@ -96,7 +97,8 @@ adapters/
 │   ├── tests/test_peeringmanager_client_settings.py   # import changed, assertions unchanged
 │   └── changelog/+depends-on-genericrestapi.changed.md
 ├── webex/                                  # the same changes as peeringmanager
-└── */pyproject.toml, *.py, README.md, changelog/*   # out-of-date text reworded
+└── */pyproject.toml, *.py, README.md, changelog/*   # out-of-date text reworded; versions raised where the
+                                                    # checksummed files changed (research R9)
 development/adapter_release/
 ├── pyproject.toml, uv.lock
 ├── adapter_release.py                      # lock, test, changed, tag

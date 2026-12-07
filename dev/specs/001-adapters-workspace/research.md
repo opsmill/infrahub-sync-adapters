@@ -99,3 +99,14 @@ Each entry gives the decision, the reason, and the alternatives that were consid
   READMEs and changelog fragments are reworded; no lint exception is removed. The command is in
   [`quickstart.md`](./quickstart.md).
 - Reason: advisor decision 2 in [`overnight-2026-12-07.md`](./overnight-2026-12-07.md).
+
+## R9. Versions of the adapters whose source changes
+
+- Decision: raise the version of each adapter whose checksummed files differ from `c1d2b95`: `1.1.0` for
+  `peeringmanager` and `webex`, `1.0.1` for the others. The version changes in `pyproject.toml` and in the
+  declaration together, and the locks are updated after, `genericrestapi` first.
+- Reason: Sync keeps one checksum for each adapter name and version, and the checksum covers `pyproject.toml`,
+  `uv.lock`, `infrahub-sync-adapter.json` and the files of the package (`source_archive.py`, lines 457-487, alpha
+  worktree at `2efb2cdaa`). New source under `1.0.0` would be refused for a deployment that installed `1.0.0`
+  before. Critique finding E2; advisor decision 3 in [`overnight-2026-12-07.md`](./overnight-2026-12-07.md).
+- Alternatives: no version change in this pull request (advisor decision 2, replaced).
