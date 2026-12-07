@@ -114,3 +114,53 @@ The published 3.0.0a6 wheel predates those interfaces. From an adapter directory
 ```bash
 PYTHONPATH=/path/to/infrahub-sync uv run --locked pytest
 ```
+
+## Releasing an adapter
+
+Each adapter is released on its own, with the tag `<name>/v<version>`, for example `netbox/v1.2.0`. The version is
+the `version` of the adapter's `pyproject.toml` and of its `infrahub-sync-adapter.json`, which must be equal. The
+adapters are not published to PyPI: Sync installs them from a commit or a tag of this repository.
+
+Before each Sync release, a maintainer runs the workflow "Release adapters"
+(`.github/workflows/release-adapters.yml`) from the Actions tab. It has two inputs:
+
+- `sync-ref` (required): the tag, branch or commit of `opsmill/infrahub-sync` whose libraries the adapters are locked
+  against, as listed in `infrahub_sync/provided_libraries.json` of that reference;
+- `push-tags` (default false): when false, the workflow only reports; when true, it also creates the tags and pushes
+  them.
+
+The workflow locks each adapter again with each library that Sync provides held at its version
+(`uv lock --upgrade-package <name>==<version>`), runs the tests of each adapter on Python 3.11, 3.12 and 3.13, and
+writes a release report to the job summary. The report gives one row per adapter and one of these actions:
+
+- `tag`: the adapter changed since its last tag, or has no tag, and `<name>/v<version>` will be created;
+- `none`: nothing changed since the last tag;
+- `needs a new version`: the adapter changed, but `<name>/v<version>` already exists here or on `origin`. Raise the
+  version in `pyproject.toml` and in the declaration, then run the workflow again;
+- `blocked: lock changed`: locking again changed the adapter's `uv.lock`. The workflow uploads the new locks as the
+  artifact `changed-locks`. Commit them through a pull request, then run the workflow again;
+- `blocked: tests failed`: the tests failed on at least one Python version, or did not run;
+- `error`: for example, the two versions differ, or the lock names a `directory` source whose `pyproject.toml`
+  declares no `[tool.uv] cache-keys`.
+
+An adapter counts as changed when a file changed since its last tag, in its own directory or in a directory that its
+`uv.lock` records as a `directory` source. A change to `genericrestapi` therefore also changes `peeringmanager` and
+`webex`. The report lists the paths that changed. Only committed changes count, because a tag points to a commit.
+
+A tag is blocked in these cases:
+
+- the adapter's tests failed or did not run;
+- the tag `<name>/v<version>` already exists;
+- the adapter's row is `error`;
+- any adapter's lock changed. Then no tag is created for any adapter, because each tag must point to a commit that
+  holds the current locks.
+
+GitHub runs a manually triggered workflow only when its file is on the default branch, so the workflow can run only
+after it is merged there. To view the report locally, run from the repository root:
+
+```bash
+uv run --project development/adapter_release adapter-release plan --sync /path/to/infrahub-sync
+```
+
+The commands `lock`, `test` and `tag` take the same `--sync` option; `uv run --project development/adapter_release
+adapter-release --help` lists their options. `tag` pushes the tags only with `--push`.

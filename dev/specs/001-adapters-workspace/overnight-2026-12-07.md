@@ -155,6 +155,37 @@ question, its answer and what was done next, the blocked items, the progress and
           `git status` shows no change in `adapters/genericrestapi/`.
         - Step 3 printed `no shared lock`, then `adapters/peeringmanager/uv.lock` and `adapters/webex/uv.lock`,
           then `no editable sibling`.
+- User Story 4 (tasks T017 to T022):
+    - Release script (T017 to T019): `development/adapter_release/`, 31 tests, passed on Python 3.11, 3.12 and 3.13
+      (`uv run --locked --python <version> pytest`, environment outside the repository). `ruff check`,
+      `ruff format --check` and `ty check` pass in the project.
+    - Decisions of the script:
+        - "Changed since last tag" counts committed changes only (`git diff --name-only <tag> HEAD`), because a tag
+          points to `HEAD`. A lock that `lock` changed in the working tree gives `blocked: lock changed`.
+        - Actions are decided in this order: `error`, `blocked: lock changed`, `none`, `blocked: tests failed`,
+          `needs a new version`, `tag`.
+        - `plan` without `--test-results` shows the tests as `not run`. `tag` requires `--test-results`, and an
+          adapter without a recorded result is `blocked: tests failed`.
+        - When `origin` exists but `git ls-remote` fails, `plan` and `tag` stop with exit status 2 instead of taking
+          the tag for absent. A repository without `origin` is checked locally only.
+        - `tag` creates lightweight tags on `HEAD` and pushes them with one `git push --atomic`. It returns 1 when a
+          row is `error`, after creating the other tags.
+    - Workflow (T020): `.github/workflows/release-adapters.yml`, checked with `actionlint` 1.7.12 (with
+      `shellcheck` installed): no finding. The tag job starts from a fresh checkout, so it runs `lock` again before
+      `tag --push`. It runs only when `push-tags` is true; without it, step 7 of the contract (`tag` without
+      `--push`) does not run, and the job summary holds the report of `plan`. Actions pinned by commit, from
+      `gh api repos/<owner>/<repo>/releases/latest` and `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` (each a
+      lightweight tag that points to a commit): `actions/checkout` v7.0.1
+      `3d3c42e5aac5ba805825da76410c181273ba90b1`, `astral-sh/setup-uv` v10.4.2
+      `36300bab3f61b84e19f32b6bd26b7897f3c7e951`, `actions/upload-artifact` v7.0.2
+      `cf430e030ddbb5b0abf93d22962f4752f3646cd9`, `actions/download-artifact` v8.0.2
+      `9000827ccba6bdab643e8b6fd33ac0654aef8333`.
+    - Local plan (T021), 2026-12-07T17:08:05Z, from the repository root:
+      `uv run --project development/adapter_release adapter-release plan --sync <Sync export at 2efb2cdaa>`, exit
+      status 0. `git ls-remote` on `origin` succeeded and found no adapter tag. Every adapter is at 1.0.0, has no
+      tag, lock not changed, tests not run, action `tag`, reason `no tag yet: <name>/v1.0.0 will be created`, for
+      aci, genericrestapi, ipfabricsync, msgraphsync, nautobot, netbox, peeringmanager, prometheus, slurpitsync and
+      webex. `lock` and `tag` were not run on this repository, so no lock changed and no tag was created.
 
 ## Review comments
 

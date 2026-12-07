@@ -143,6 +143,7 @@ def test_action_tag(workspace: Workspace, capsys: pytest.CaptureFixture[str]) ->
     _, rows = plan_json(workspace, capsys)
     assert {row["action"] for row in rows.values()} == {"tag"}
     assert rows["netbox"]["tag"] == "netbox/v1.0.0"
+    assert rows["netbox"]["reason"] == "no tag yet: netbox/v1.0.0 will be created"
 
 
 def test_action_none(workspace: Workspace, capsys: pytest.CaptureFixture[str]) -> None:

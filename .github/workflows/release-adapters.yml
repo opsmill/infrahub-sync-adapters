@@ -1,0 +1,137 @@
+# Locks each adapter again against the libraries of a Sync release, runs the tests of each adapter, and tags each
+# adapter whose result changed with `<name>/v<version>`. See "Releasing an adapter" in README.md and
+# dev/specs/001-adapters-workspace/contracts/release-script.md.
+#
+# The input `sync-ref` reaches the steps only as `ref:` of actions/checkout and through the environment variable
+# SYNC_REF, never inside a `run:` script, so that a crafted reference cannot run commands.
+name: Release adapters
+
+on:
+  workflow_dispatch:
+    inputs:
+      sync-ref:
+        description: "Tag, branch or commit of opsmill/infrahub-sync whose libraries the adapters are locked against"
+        required: true
+        type: string
+      push-tags:
+        description: "Create the tags and push them to this repository"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-adapters
+  cancel-in-progress: false
+
+# With an explicit `bash`, each step runs with `-o pipefail`, so a failure before `| tee` fails the step.
+defaults:
+  run:
+    shell: bash
+
+env:
+  RELEASE: uv run --locked --project development/adapter_release adapter-release
+
+jobs:
+  release:
+    name: Lock, test and plan
+    runs-on: ubuntu-latest
+    outputs:
+      locked: ${{ steps.lock.outputs.locked }}
+    steps:
+      - name: Check out this repository with all history and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Check out opsmill/infrahub-sync
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: opsmill/infrahub-sync
+          ref: ${{ inputs.sync-ref }}
+          path: sync
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install Python 3.11, 3.12 and 3.13
+        run: uv python install 3.11 3.12 3.13
+
+      - name: Lock each adapter against the libraries of the Sync reference
+        id: lock
+        run: |
+          $RELEASE lock --sync sync
+          echo "locked=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git status --porcelain -- 'adapters/*/uv.lock')" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload the locks that changed
+        if: steps.lock.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: changed-locks
+          path: adapters/*/uv.lock
+
+      - name: Run the tests of each adapter on Python 3.11, 3.12 and 3.13
+        run: $RELEASE test --sync sync --output results.json
+
+      - name: Write the release report to the job summary
+        if: ${{ !cancelled() && steps.lock.outcome == 'success' }}
+        env:
+          SYNC_REF: ${{ inputs.sync-ref }}
+        run: |
+          echo "Sync reference: \`$SYNC_REF\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          $RELEASE plan --sync sync --test-results results.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the test results
+        if: ${{ !cancelled() && steps.lock.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: results.json
+
+  tag:
+    name: Create and push the tags
+    needs: release
+    # Runs after failed tests too: the script tags only the adapters whose tests passed.
+    if: ${{ !cancelled() && inputs.push-tags && needs.release.outputs.locked == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out this repository with all history and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Check out opsmill/infrahub-sync
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: opsmill/infrahub-sync
+          ref: ${{ inputs.sync-ref }}
+          path: sync
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Download the test results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-results
+
+      # This job starts from a fresh checkout. Locking again shows the script whether a lock changed, so that it
+      # creates no tag against an old lock.
+      - name: Lock each adapter again
+        run: $RELEASE lock --sync sync
+
+      - name: Create the tags and push them
+        run: $RELEASE tag --sync sync --test-results results.json --push | tee -a "$GITHUB_STEP_SUMMARY"

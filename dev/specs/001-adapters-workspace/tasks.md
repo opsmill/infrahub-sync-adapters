@@ -135,17 +135,17 @@ directory (FR-002 to FR-005).
   `lock`, `test`, `plan` and `tag` of contract `release-script.md`, until the tests of T018 pass. Run commands with
   `subprocess.run` and argument lists, never a shell string. Then run `ruff check`, `ruff format --check` and
   `ty check` in the project.
-- [ ] T020 [US4] Write `.github/workflows/release-adapters.yml` as contract `release-script.md` describes: trigger
+- [X] T020 [US4] Write `.github/workflows/release-adapters.yml` as contract `release-script.md` describes: trigger
   `workflow_dispatch` only, inputs `sync-ref` (required, string) and `push-tags` (boolean, default false);
   `permissions: contents: read` at the top; the tag step in its own job with `contents: write` and
   `if: inputs.push-tags`; `sync-ref` used only as `ref:` of `actions/checkout` and through `env:`, never inside a
   `run:` script; actions pinned to full commit SHAs. Check the syntax with `actionlint` if it is installed, otherwise
   with a YAML parser, and record which.
-- [ ] T021 [US4] Run the script locally from the repository root: `uv run --project development/adapter_release
+- [X] T021 [US4] Run the script locally from the repository root: `uv run --project development/adapter_release
   adapter-release plan --sync /private/tmp/claude-503/s/914787415839/scratchpad/sync-2efb2cdaa` and record the
   report under Progress. Do not run `tag --push`. Do not run `lock` on the committed tree unless you restore every
   lock afterwards with `git checkout -- adapters/*/uv.lock`, and record that you did.
-- [ ] T022 [US4] In `README.md`, add a section "Releasing an adapter": the tag format `<name>/v<version>`, the
+- [X] T022 [US4] In `README.md`, add a section "Releasing an adapter": the tag format `<name>/v<version>`, the
   workflow and its inputs, what blocks a tag, that adapters are not published to PyPI, and that the workflow runs
   only from the default branch.
 

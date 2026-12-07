@@ -295,7 +295,7 @@ def build_report(repo: Path, test_results: TestResults | None, *, require_tests:
 
 def decide(repo: Path, row: Row, problems: Sequence[str], *, require_tests: bool) -> None:
     """Set the action of `row` and the reason for it."""
-    since = row.last_tag or "no tag"
+    since = f"changed since {row.last_tag}" if row.last_tag else "no tag yet"
     tests = tests_status(row.tests)
     if problems:
         row.action, row.reason = ERROR, "; ".join(problems)
@@ -303,15 +303,15 @@ def decide(repo: Path, row: Row, problems: Sequence[str], *, require_tests: bool
         row.action = BLOCKED_LOCK
         row.reason = f"adapters/{row.name}/uv.lock changed: merge the new lock before tagging"
     elif not row.changed:
-        row.action, row.reason = NONE, f"not changed since {since}"
+        row.action, row.reason = NONE, f"not changed since {row.last_tag}"
     elif tests == "failed" or (tests == "not run" and require_tests):
         failed = [python for python, result in sorted(row.tests.items()) if result != "passed"]
         row.action = BLOCKED_TESTS
         row.reason = f"tests failed on Python {', '.join(failed)}" if failed else "no test result on record"
     elif tag_exists(repo, row.tag):
-        row.action, row.reason = NEW_VERSION, f"changed since {since}, but {row.tag} exists: needs a new version"
+        row.action, row.reason = NEW_VERSION, f"{since}, but {row.tag} exists: needs a new version"
     else:
-        row.action, row.reason = TAG, f"changed since {since}: {row.tag} will be created"
+        row.action, row.reason = TAG, f"{since}: {row.tag} will be created"
 
 
 def format_table(rows: Sequence[Row], sync_version: str) -> str:
