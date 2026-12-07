@@ -94,7 +94,25 @@ question, its answer and what was done next, the blocked items, the progress and
 
 ## Progress
 
-- Phase 1 (specify) committed as `bc52cde`.
+- Phase 1 (specify) committed as `bc52cde`; phase 2 (plan) as `d2e153b`; phase 3 (critique) as `2263860`.
+- Trial of User Story 1 (research R2): without `cache-keys` on `genericrestapi`, a change to its `adapter.py` did not
+  reach the environment of `peeringmanager`; with `cache-keys` it did, and the lock still recorded a `directory`
+  source.
+- Trial of reuse from another repository (research R7), with a local Git repository holding the changed
+  `peeringmanager` and `genericrestapi`, tagged `genericrestapi/v1.0.0` and `peeringmanager/v1.0.0`:
+    - a project that depends on `genericrestapi` by `{ git = ..., subdirectory = "adapters/genericrestapi", tag =
+      "genericrestapi/v1.0.0" }` locks; the lock records `source = { git = "<address>?subdirectory=adapters%2Fgenericrestapi&tag=genericrestapi%2Fv1.0.0#<full commit>" }`;
+    - a project that depends on `peeringmanager` the same way also locks: uv resolves the `../genericrestapi` path
+      of `peeringmanager` inside the same Git commit, and records `genericrestapi` as a `git` source with
+      `subdirectory=adapters%2Fgenericrestapi` at that commit. `uv sync` installs both, and
+      `import infrahub_sync_genericrestapi.adapter` works.
+  The first run of this trial hung at `git commit` because commit signing was on; the rerun turned signing off for
+  the scratch repository only.
+- Baseline before any change: this repository at `c1d2b95` (full `git archive`), tests run with `PYTHONPATH` set to an
+  export of `opsmill/infrahub-sync` at `2efb2cdaa`, `uv run --locked --python <version> pytest`. Every suite passed
+  on 3.11, 3.12 and 3.13: aci 83, genericrestapi 41, ipfabricsync 16, msgraphsync 183, nautobot 66, netbox 88,
+  peeringmanager 13, prometheus 10, slurpitsync 43, webex 146 passed and 2 skipped. A first run had failures in
+  `netbox` only because the export left out `examples/`; it was discarded.
 
 ## Review comments
 
