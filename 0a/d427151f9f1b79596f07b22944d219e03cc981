@@ -1,0 +1,245 @@
+CLAUDE.md
+  s_b01bac2147913e::t_17913777d2e0a6 1-6
+.gitignore
+  s_b01bac2147913e::t_17913777d2e0a6 8-11
+.specify/memory/constitution.md
+  s_b01bac2147913e::t_ebec0bf51020f3 1-50
+.agents/skills/speckit-agent-context-update/SKILL.md
+  s_b01bac2147913e::t_9d7e57963fd8af 1-32
+.agents/skills/speckit-analyze/SKILL.md
+  s_b01bac2147913e::t_201a2d24a05e90 1-262
+.agents/skills/speckit-checklist/SKILL.md
+  s_b01bac2147913e::t_5bcc2dc1db274e 1-386
+.agents/skills/speckit-checkpoint-commit/SKILL.md
+  s_b01bac2147913e::t_9cbd10c7e74517 1-58
+.agents/skills/speckit-clarify/SKILL.md
+  s_b01bac2147913e::t_8e2a06675dcc7e 1-294
+.agents/skills/speckit-constitution/SKILL.md
+  s_b01bac2147913e::t_aba56d334508a9 1-182
+.agents/skills/speckit-converge/SKILL.md
+  s_b01bac2147913e::t_3b36bfd0927ccc 1-285
+.agents/skills/speckit-critique-run/SKILL.md
+  s_b01bac2147913e::t_be8c0810609e68 1-240
+.agents/skills/speckit-git-commit/SKILL.md
+  s_b01bac2147913e::t_9445abf1a96df7 1-53
+.agents/skills/speckit-git-feature/SKILL.md
+  s_b01bac2147913e::t_26aa126719922a 1-73
+.agents/skills/speckit-git-initialize/SKILL.md
+  s_b01bac2147913e::t_76643e9e3fc95a 1-54
+.agents/skills/speckit-git-remote/SKILL.md
+  s_b01bac2147913e::t_be01138da1d568 1-50
+.agents/skills/speckit-git-validate/SKILL.md
+  s_b01bac2147913e::t_58ff8247a05fef 1-54
+.agents/skills/speckit-implement/SKILL.md
+  s_b01bac2147913e::t_06deb83664e95a 1-229
+.agents/skills/speckit-opsmill-auto/SKILL.md
+  s_b01bac2147913e::t_051be7c4612cc4 1-79
+.agents/skills/speckit-opsmill-extract/SKILL.md
+  s_b01bac2147913e::t_3636bb087f8a2c 1-356
+.agents/skills/speckit-opsmill-implement/SKILL.md
+  s_b01bac2147913e::t_d183afd023d7f9 1-183
+.agents/skills/speckit-opsmill-prep/SKILL.md
+  s_b01bac2147913e::t_9a29e39543f9eb 1-183
+.agents/skills/speckit-opsmill-qa/SKILL.md
+  s_b01bac2147913e::t_c1a49ca408789e 1-371
+.agents/skills/speckit-opsmill-retrospect/SKILL.md
+  s_b01bac2147913e::t_e0cab4e4e7c25e 1-180
+.agents/skills/speckit-opsmill-summary/SKILL.md
+  s_b01bac2147913e::t_28e1ef295e60a8 1-141
+.agents/skills/speckit-plan/SKILL.md
+  s_b01bac2147913e::t_66a9d27f716b21 1-169
+.agents/skills/speckit-specify/SKILL.md
+  s_b01bac2147913e::t_cd35b4f9cea469 1-348
+.agents/skills/speckit-tasks/SKILL.md
+  s_b01bac2147913e::t_f7c29568078b61 1-218
+.agents/skills/speckit-taskstoissues/SKILL.md
+  s_b01bac2147913e::t_70f8b816164f2e 1-194
+.claude/commands
+  s_b01bac2147913e::t_23fa09e32d3472 1
+.claude/rules
+  s_b01bac2147913e::t_e4942f140a9cf8 1
+.claude/settings.json
+  s_b01bac2147913e::t_d84d865e8a6434 1-15
+.claude/skills
+  s_b01bac2147913e::t_4b175b971e0f4e 1
+.specify/.gitignore
+  s_b01bac2147913e::t_b75447d45236a5 1-14
+.specify/extensions.yml
+  s_b01bac2147913e::t_14ef02efbec5f2 1-186
+.specify/extensions/.registry
+  s_b01bac2147913e::t_0380dd5358aedc 1-125
+.specify/extensions/agent-context/README.md
+  s_b01bac2147913e::t_e4ffc2626cb39e 1-63
+.specify/extensions/agent-context/agent-context-config.yml
+  s_b01bac2147913e::t_ef838b1094bf03 1-5
+.specify/extensions/agent-context/agent-context-defaults.json
+  s_b01bac2147913e::t_aaec8fd992e06c 1-44
+.specify/extensions/agent-context/commands/speckit.agent-context.update.md
+  s_b01bac2147913e::t_e1cea7316ef54a 1-27
+.specify/extensions/agent-context/extension.yml
+  s_b01bac2147913e::t_69b2fcdd52ed88 1-34
+.specify/extensions/agent-context/scripts/bash/update-agent-context.sh
+  s_b01bac2147913e::t_94cf37f8254166 1-453
+.specify/extensions/agent-context/scripts/powershell/update-agent-context.ps1
+  s_b01bac2147913e::t_a425db8e6b6dd5 1-509
+.specify/extensions/agent-context/scripts/python/update_agent_context.py
+  s_b01bac2147913e::t_dda8b19e83b619 1-368
+.specify/extensions/checkpoint/LICENSE
+  s_b01bac2147913e::t_39ffce186d8acc 1-21
+.specify/extensions/checkpoint/README.md
+  s_b01bac2147913e::t_d2b924b3ca94a4 1-68
+.specify/extensions/checkpoint/commands/commit.md
+  s_b01bac2147913e::t_ac555aab8d38a8 1-55
+.specify/extensions/checkpoint/extension.yml
+  s_b01bac2147913e::t_07e76e9048e3e9 1-23
+.specify/extensions/critique/.gitignore
+  s_b01bac2147913e::t_5c0a98249d6b0d 1-4
+.specify/extensions/critique/CHANGELOG.md
+  s_b01bac2147913e::t_dd6a8c650ace21 1-27
+.specify/extensions/critique/LICENSE
+  s_b01bac2147913e::t_96b00172dbcc68 1-21
+.specify/extensions/critique/README.md
+  s_b01bac2147913e::t_53aed2ac075da5 1-44
+.specify/extensions/critique/commands/critique-template.md
+  s_b01bac2147913e::t_52319d911dad3e 1-135
+.specify/extensions/critique/commands/run.md
+  s_b01bac2147913e::t_80301fc64467b8 1-238
+.specify/extensions/critique/extension.yml
+  s_b01bac2147913e::t_b910b963410021 1-32
+.specify/extensions/git/README.md
+  s_b01bac2147913e::t_982fda3a0ac828 1-100
+.specify/extensions/git/commands/speckit.git.commit.md
+  s_b01bac2147913e::t_cc2ef5f07d2c27 1-48
+.specify/extensions/git/commands/speckit.git.feature.md
+  s_b01bac2147913e::t_cb01281496c2ac 1-68
+.specify/extensions/git/commands/speckit.git.initialize.md
+  s_b01bac2147913e::t_d5865a4dc369cc 1-49
+.specify/extensions/git/commands/speckit.git.remote.md
+  s_b01bac2147913e::t_a33d859f94b9a7 1-45
+.specify/extensions/git/commands/speckit.git.validate.md
+  s_b01bac2147913e::t_00ff859ac55267 1-49
+.specify/extensions/git/config-template.yml
+  s_b01bac2147913e::t_7eb2a3a4fe8570 1-62
+.specify/extensions/git/extension.yml
+  s_b01bac2147913e::t_610e466b7a5b77 1-140
+.specify/extensions/git/git-config.yml
+  s_b01bac2147913e::t_e99cd94d05431a 1-62
+.specify/extensions/git/scripts/bash/auto-commit.sh
+  s_b01bac2147913e::t_3ae2711b1f93ba 1-140
+.specify/extensions/git/scripts/bash/create-new-feature-branch.sh
+  s_b01bac2147913e::t_0bab2c95d72822 1-464
+.specify/extensions/git/scripts/bash/git-common.sh
+  s_b01bac2147913e::t_851e943497da15 1-54
+.specify/extensions/git/scripts/bash/initialize-repo.sh
+  s_b01bac2147913e::t_de09e42e50b499 1-54
+.specify/extensions/git/scripts/powershell/auto-commit.ps1
+  s_b01bac2147913e::t_4fbed5355ce827 1-169
+.specify/extensions/git/scripts/powershell/create-new-feature-branch.ps1
+  s_b01bac2147913e::t_008270af9156a8 1-416
+.specify/extensions/git/scripts/powershell/git-common.ps1
+  s_b01bac2147913e::t_e843a181cbf233 1-51
+.specify/extensions/git/scripts/powershell/initialize-repo.ps1
+  s_b01bac2147913e::t_401cdb588086be 1-69
+.specify/extensions/opsmill/CHANGELOG.md
+  s_b01bac2147913e::t_a97258899368d0 1-232
+.specify/extensions/opsmill/LICENSE
+  s_b01bac2147913e::t_3ff9568137a611 1-201
+.specify/extensions/opsmill/README.md
+  s_b01bac2147913e::t_d2dcf826e55aa8 1-357
+.specify/extensions/opsmill/commands/auto.md
+  s_b01bac2147913e::t_500b7ed67f37bf 1-74
+.specify/extensions/opsmill/commands/extract.md
+  s_b01bac2147913e::t_05132b344654af 1-351
+.specify/extensions/opsmill/commands/implement.md
+  s_b01bac2147913e::t_f6602f6c6e07fe 1-178
+.specify/extensions/opsmill/commands/prep.md
+  s_b01bac2147913e::t_61b3c54bee1e07 1-178
+.specify/extensions/opsmill/commands/qa.md
+  s_b01bac2147913e::t_3832d8331aa0e6 1-369
+.specify/extensions/opsmill/commands/retrospect.md
+  s_b01bac2147913e::t_3b52a461c6ab26 1-175
+.specify/extensions/opsmill/commands/summary.md
+  s_b01bac2147913e::t_d5791648b3e1b3 1-139
+.specify/extensions/opsmill/extension.yml
+  s_b01bac2147913e::t_f8e84a29282baa 1-59
+.specify/extensions/opsmill/scripts/bash/python-env.sh
+  s_b01bac2147913e::t_de0b6e49b04132 1-34
+.specify/extensions/opsmill/scripts/bash/python-run.sh
+  s_b01bac2147913e::t_74d15fb6bbd40f 1-43
+.specify/extensions/opsmill/scripts/bash/route-codex.sh
+  s_b01bac2147913e::t_566a08750392c8 1-3
+.specify/extensions/opsmill/scripts/python/route_codex.py
+  s_b01bac2147913e::t_a8771af3fc0bdb 1-71
+.specify/init-options.json
+  s_b01bac2147913e::t_99d4498493f679 1-9
+.specify/integration.json
+  s_b01bac2147913e::t_213fc9bc02730d 1-15
+.specify/integrations/claude.manifest.json
+  s_b01bac2147913e::t_a5c26c6b8df2e5 1-17
+.specify/integrations/speckit.manifest.json
+  s_b01bac2147913e::t_3b1e281a10b39a 1-19
+.specify/presets/.registry
+  s_b01bac2147913e::t_205af5d3d6b78d 1-33
+.specify/presets/critique-opsmill/LICENSE
+  s_b01bac2147913e::t_016a1efdad98ff 1-21
+.specify/presets/critique-opsmill/README.md
+  s_b01bac2147913e::t_fefe6e4bf52428 1-20
+.specify/presets/critique-opsmill/commands/speckit.critique.run.md
+  s_b01bac2147913e::t_d967e938490993 1-238
+.specify/presets/critique-opsmill/preset.yml
+  s_b01bac2147913e::t_f0594e1ccc1a9a 1-27
+.specify/presets/taskstoissues-jira/README.md
+  s_b01bac2147913e::t_4b0c1089b3e4d1 1-56
+.specify/presets/taskstoissues-jira/commands/speckit.taskstoissues.md
+  s_b01bac2147913e::t_fccdf77802ef25 1-190
+.specify/presets/taskstoissues-jira/preset.yml
+  s_b01bac2147913e::t_5239512f73d188 1-28
+.specify/presets/taskstoissues-jira/templates/jira.example.yml
+  s_b01bac2147913e::t_3168c8795846b4 1-38
+.specify/scripts/bash/check-prerequisites.sh
+  s_b01bac2147913e::t_f9698298867bef 1-249
+.specify/scripts/bash/common.sh
+  s_b01bac2147913e::t_a3dfd5d297ffeb 1-942
+.specify/scripts/bash/create-new-feature.sh
+  s_b01bac2147913e::t_83982e127ee435 1-504
+.specify/scripts/bash/detect-changed-files.sh
+  s_b01bac2147913e::t_9b025f14a2e3b8 1-8
+.specify/scripts/bash/resolve-template.sh
+  s_b01bac2147913e::t_b648c94d69d22b 1-57
+.specify/scripts/bash/setup-plan.sh
+  s_b01bac2147913e::t_6a07299d37b997 1-89
+.specify/scripts/bash/setup-tasks.sh
+  s_b01bac2147913e::t_3190a5ceae0b5c 1-94
+.specify/templates/checklist-template.md
+  s_b01bac2147913e::t_2127a60edabbd7 1-45
+.specify/templates/constitution-template.md
+  s_b01bac2147913e::t_932e60cddb2356 1-50
+.specify/templates/plan-template.md
+  s_b01bac2147913e::t_42c1acf84ec9e3 1-113
+.specify/templates/spec-template.md
+  s_b01bac2147913e::t_6859e4b42e5d63 1-131
+.specify/templates/tasks-template.md
+  s_b01bac2147913e::t_13f309e7454d35 1-252
+.specify/workflows/speckit/workflow.yml
+  s_b01bac2147913e::t_c56b2ca567b8fa 1-63
+.specify/workflows/workflow-registry.json
+  s_b01bac2147913e::t_0e51dde8f25974 1-13
+specs
+  s_b01bac2147913e::t_9becb9cd835f39 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0ad427151f9f1b79596f07b22944d219e03cc981",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
