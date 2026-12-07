@@ -14,6 +14,13 @@ infrahub-sync adapters install adapters/netbox --reason "Install the NetBox sour
 The other projects are aci, genericrestapi, ipfabricsync, msgraphsync, nautobot, peeringmanager, prometheus, slurpitsync and webex.
 The IP Fabric project also needs the urllib3-future isolation index configured on the build worker.
 
+The locks of `peeringmanager` and `webex` record `genericrestapi` as a `directory` source, as described in
+"Dependencies between adapters" below. To install `peeringmanager` or `webex` from a commit where their locks record
+this source, you need a Sync version that accepts a `directory` source inside the fetched repository. No Sync release accepts it
+yet. An earlier Sync version refuses the install with the error `adapter-source-local-path`, because it refuses every
+local source in a lock. The locks of the other adapters record no `directory` source, so those adapters install as
+before.
+
 ## Dependencies between adapters
 
 An adapter can use the code of another adapter of this repository by declaring it as a dependency. Peering Manager

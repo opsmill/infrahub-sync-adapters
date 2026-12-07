@@ -89,7 +89,7 @@ directory (FR-002 to FR-005).
   [contracts/sync-install-rules.md](./contracts/sync-install-rules.md).
 - [ ] T013 [US2] **BLOCKED** (opsmill/infrahub-sync): read, from the same commit, the adapter directories that the lock
   names, in `infrahub_sync/adapter_files/git_source.py` and the stored source of spec 031; rule 1.
-- [ ] T014 [US2] In `README.md`, in the install instructions, state that installing `peeringmanager` or `webex` from a
+- [X] T014 [US2] In `README.md`, in the install instructions, state that installing `peeringmanager` or `webex` from a
   commit after this change needs a Sync version that accepts `directory` sources (FR-008), and that earlier Sync
   versions refuse it with an error about a local path (critique P2).
 
