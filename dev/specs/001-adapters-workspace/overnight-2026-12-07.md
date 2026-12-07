@@ -156,7 +156,7 @@ question, its answer and what was done next, the blocked items, the progress and
         - Step 3 printed `no shared lock`, then `adapters/peeringmanager/uv.lock` and `adapters/webex/uv.lock`,
           then `no editable sibling`.
 - User Story 4 (tasks T017 to T022):
-    - Release script (T017 to T019): `development/adapter_release/`, 31 tests, passed on Python 3.11, 3.12 and 3.13
+    - Release script (T017 to T019): `development/adapter_release/`, 33 tests, passed on Python 3.11, 3.12 and 3.13
       (`uv run --locked --python <version> pytest`, environment outside the repository). `ruff check`,
       `ruff format --check` and `ty check` pass in the project.
     - Decisions of the script:
@@ -168,7 +168,8 @@ question, its answer and what was done next, the blocked items, the progress and
           adapter without a recorded result is `blocked: tests failed`.
         - When `origin` exists but `git ls-remote` fails, `plan` and `tag` stop with exit status 2 instead of taking
           the tag for absent. A repository without `origin` is checked locally only.
-        - `tag` creates lightweight tags on `HEAD` and pushes them with one `git push --atomic`. It returns 1 when a
+        - `tag` creates no tag when any lock changed, also in an `error` row. It creates lightweight tags on `HEAD`
+          and pushes them with one `git push --atomic`. It returns 1 when a
           row is `error`, after creating the other tags.
     - Workflow (T020): `.github/workflows/release-adapters.yml`, checked with `actionlint` 1.7.12 (with
       `shellcheck` installed): no finding. The tag job starts from a fresh checkout, so it runs `lock` again before

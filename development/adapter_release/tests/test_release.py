@@ -375,3 +375,30 @@ def test_test_command_writes_results(
 
 def test_test_command_unknown_adapter_exits_with_2(workspace: Workspace, fake_uv: Path) -> None:  # noqa: ARG001
     assert main(["test", "--sync", str(workspace.sync), "--repo", str(workspace.repo), "--adapter", "nope"]) == 2
+
+
+def test_tag_creates_nothing_when_an_error_row_has_a_changed_lock(workspace: Workspace, tmp_path: Path) -> None:
+    workspace.write_adapter("netbox", version="1.1.0", declaration_version="1.0.0")
+    workspace.commit()
+    with (workspace.repo / "adapters" / "netbox" / "uv.lock").open("a", encoding="utf-8") as lock:
+        lock.write("# relocked\n")
+    results = write_results(tmp_path / "results.json", all_passed("genericrestapi", "peeringmanager", "netbox"))
+    assert run_tag(workspace, results) == 1
+    assert workspace.tags() == []
+
+
+def test_directory_source_outside_adapters_is_an_error(
+    workspace: Workspace, capsys: pytest.CaptureFixture[str]
+) -> None:
+    lock = workspace.repo / "adapters" / "netbox" / "uv.lock"
+    lock.write_text(
+        lock.read_text(encoding="utf-8")
+        + '\n[[package]]\nname = "outside"\nsource = { directory = "../../../elsewhere" }\n',
+        encoding="utf-8",
+    )
+    workspace.commit()
+    status, rows = plan_json(workspace, capsys)
+    assert status == 1
+    assert rows["netbox"]["action"] == "error"
+    assert "../../../elsewhere" in rows["netbox"]["reason"]
+    assert "outside adapters/" in rows["netbox"]["reason"]

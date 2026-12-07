@@ -182,10 +182,10 @@ def check_adapter(repo: Path, adapter: Path) -> tuple[str, list[Path], list[str]
     sources: list[Path] = []
     for source in directory_sources(adapter):
         resolved = (adapter / source).resolve()
-        label = relative(repo, resolved)
         if not resolved.is_relative_to(adapters_root):
-            problems.append(f"uv.lock names the directory source {label}, which is outside adapters/")
+            problems.append(f"uv.lock names the directory source {source}, which is outside adapters/")
             continue
+        label = relative(repo, resolved)
         sources.append(resolved)
         pyproject = resolved / "pyproject.toml"
         cache_keys = (
@@ -406,13 +406,14 @@ def print_report(rows: Sequence[Row], sync_version: str, *, as_json: bool) -> No
 def tag(repo: Path, sync: Path, test_results: Path, *, push: bool, as_json: bool) -> int:
     """Create the tags of the `tag` rows on `HEAD`, and push them to `origin` with `push`.
 
-    Creates nothing when a row is `blocked: lock changed`, because a tag must point to a commit that holds the new
+    Creates nothing when a lock changed, even in an `error` row, because a tag must point to a commit that holds the new
     lock. Returns 1 in that case, and when a row is `error`.
     """
     sync_version = str(read_provided_libraries(sync).get("sync_version", "unknown"))
     rows = build_report(repo, read_test_results(test_results), require_tests=True)
     print_report(rows, sync_version, as_json=as_json)
-    blocking = [row for row in rows if row.action == BLOCKED_LOCK]
+    # Every changed lock blocks, also the lock of an adapter whose row is `error`.
+    blocking = [row for row in rows if row.lock_changed]
     if blocking:
         locks = ", ".join(f"adapters/{row.name}/uv.lock" for row in blocking)
         print(f"No tag created: these locks changed: {locks}. Merge the new locks, then run the release again.")
