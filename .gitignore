@@ -5,3 +5,7 @@ __pycache__/
 .ruff_cache/
 dist/
 .env
+# spec-kit transient download cache (extensions/presets)
+.specify/**/.cache/
+# spec-kit per-feature working state
+.specify/feature.json
