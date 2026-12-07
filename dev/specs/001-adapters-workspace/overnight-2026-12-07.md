@@ -304,6 +304,43 @@ question, its answer and what was done next, the blocked items, the progress and
       and the reuse from another repository (User Story 3) need the Sync changes of `contracts/sync-install-rules.md`,
       and `.github/workflows/release-adapters.yml` runs only once it is on the default branch.
 
+- Review findings of decision 4, fixed in `26f455a` (findings 1 to 10, 12 to 15, A, B and C; finding 11 is in the
+  Blocked section). The 68 tests of the release script passed on Python 3.11 (2026-12-07T17:54:37Z), 3.12
+  (17:55:01Z) and 3.13 (17:55:24Z), with `UV_PROJECT_ENVIRONMENT` outside the repository. `ruff check`,
+  `ruff format --check` and `ty check` passed. `actionlint .github/workflows/release-adapters.yml` reported nothing.
+- Verification with the real `uv`, 2026-12-07T17:56Z, on a scratch clone of `26f455a` (branch
+  `001-adapters-workspace`). Before any push, the clone's `origin` was set to a bare scratch repository that holds
+  `main` and `001-adapters-workspace`, then fetched. `R` is
+  `uv run --project <clone>/development/adapter_release adapter-release`, and `A` is
+  `--repo <clone> --sync <Sync export at 2efb2cdaa> --test-results results.json --lock-results locks.json`.
+    - `$R lock --repo <clone> --sync <export> --output locks.json`: exit 0, all ten locks `unchanged`, and the file
+      records `unchanged` for each adapter.
+    - `$R test ... --adapter genericrestapi --adapter peeringmanager --output results.json`: exit 0, both passed on
+      3.11, 3.12 and 3.13. The file records commit `26f455a4fe21...`, `uncommitted_paths: []` and the three versions.
+    - `$R plan $A`: exit 0. `genericrestapi` (1.0.1) and `peeringmanager` (1.1.0) show `tag`; the eight other
+      adapters show `blocked: tests failed` with "no test result on Python 3.11, 3.12, 3.13". `plan --json` gives the
+      same actions. The table ends with a blank line.
+    - `$R tag $A`: exit 1, "No tag created: HEAD is not on origin/main. ...", no tag.
+    - `$R tag $A --branch 001-adapters-workspace`: exit 0, "Created genericrestapi/v1.0.1", "Created
+      peeringmanager/v1.1.0", "Not pushed: ... Push them with --push." Both tags are lightweight (`git cat-file -t`
+      prints `commit`) on `26f455a`, although the Git configuration of this machine sets `tag.gpgsign=true`. The bare
+      repository had no tag.
+    - `$R tag $A --branch 001-adapters-workspace --push --json`: exit 0, stdout is JSON with `created: []` and
+      `to_push` and `pushed` both `[genericrestapi/v1.0.1, peeringmanager/v1.1.0]`. The two rows show `tag` with
+      "... is on HEAD here but not on origin: it will be pushed with --push". The bare repository then held both
+      tags.
+    - A second `$R tag $A --branch 001-adapters-workspace --push`: both rows `none` ("not changed since ..."), "No tag
+      to create or push.", nothing new in the bare repository. Exit 1, as the contract says, because the eight other
+      adapters are blocked and nothing was tagged.
+    - The path of the workflow's tag job, after both tags were deleted in the clone and in the bare repository:
+      `$R tag $A --local-tags --branch 001-adapters-workspace --tags-file tags.txt` exited 0, created both tags and
+      wrote their two names to `tags.txt`. The commands of the step "Push the tags", without the token header
+      (`mapfile -t tags < tags.txt`, then `git push --atomic origin refs/tags/<tag> ...`), pushed both tags to the
+      bare repository.
+    - Not verified: that `astral-sh/setup-uv` installs uv with `github-token: ""`, which the tag job now passes so
+      that the action does not receive the write token. Its source at the pinned commit sends the token only to
+      `https://github.com` download URLs.
+
 ## Review comments
 
 ## Risks

@@ -108,8 +108,8 @@ jobs:
           name: test-results
           path: results.json
 
-  # Only the last step of this job gets the write token. The steps before it run `uv` and the release script with a
-  # checkout that keeps no credentials.
+  # Among the steps of this job, only the checkouts and the last step get the write token. The checkouts keep no
+  # credentials, so the steps that run `uv` and the release script have none.
   tag:
     name: Create and push the tags
     needs: release
@@ -139,6 +139,9 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        # No token: setup-uv would otherwise receive the write token of this job to download uv.
+        with:
+          github-token: ""
 
       - name: Download the test results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

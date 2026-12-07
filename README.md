@@ -162,9 +162,9 @@ A tag is blocked in these cases:
   script refuses a commit that is not on `origin/main` (or the branch given with `--branch`).
 
 The tags are lightweight tags: they name a commit and carry no message or signature. The script creates them even
-where the Git configuration signs every tag (`tag.gpgsign`). In the workflow, the steps that run `uv` and the
-release script have no credentials; only the last step receives the write token, and it runs `git push --atomic` for
-the tags that the script created.
+where the Git configuration signs every tag (`tag.gpgsign`). In the workflow, the checkouts keep no credentials, so
+the steps that run `uv` and the release script have none; the last step alone receives the write token, and it runs
+`git push --atomic` for the tags that the script created.
 
 GitHub runs a manually triggered workflow only when its file is on the default branch, so the workflow can run only
 after it is merged there. To run the release locally, from the repository root:

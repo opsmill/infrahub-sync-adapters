@@ -64,11 +64,19 @@ Expected: `no match`.
 
 ```bash
 (cd development/adapter_release && uv run --locked pytest -q)
-uv run --project development/adapter_release adapter-release plan --sync "$SYNC"
+release="uv run --project development/adapter_release adapter-release"
+$release plan --sync "$SYNC"
+$release lock --sync "$SYNC" --output /tmp/locks.json
+$release test --sync "$SYNC" --adapter genericrestapi --adapter peeringmanager --output /tmp/results.json
+$release plan --sync "$SYNC" --test-results /tmp/results.json --lock-results /tmp/locks.json
 ```
 
-Expected: the tests pass. The plan prints one row per adapter. With no tag in the repository, every adapter shows
-`tag`; nothing is created by `plan`.
+Expected: the tests pass. Each `plan` prints one row per adapter and creates nothing. Without test results, every
+adapter shows `blocked: tests failed`. With the results, on a commit with no tag, `genericrestapi` and
+`peeringmanager` show `tag` and the other adapters show `blocked: tests failed` with "no test result on Python 3.11,
+3.12, 3.13". To check `tag`, use a scratch clone whose `origin` is a bare scratch repository: `tag` refuses a commit
+that is not on `origin/main` unless `--branch` names its branch, creates lightweight tags, and pushes them only with
+`--push`; a second `tag --push` pushes nothing.
 
 ## 7. Not verifiable in this repository alone
 
