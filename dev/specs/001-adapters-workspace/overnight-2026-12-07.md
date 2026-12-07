@@ -90,7 +90,44 @@ question, its answer and what was done next, the blocked items, the progress and
   worktree at `2efb2cdaa`). `git ls-remote --tags origin` lists no tag.
 - Done next: updated the plan, the research and the critique resolution.
 
+### 4. Review findings of `/code-review` over `785202f..3a348ad`
+
+- Context: the review returned 11 findings rated important and 4 minor ones. One asks to raise the lower bound of
+  `sync_versions` of `peeringmanager` and `webex`, which touches the intent of the spec. Before the review, a run of
+  the release script with the real `uv` on a scratch clone also showed that `plan` gives the action `tag` to adapters
+  with no test results, or with results on 3.11 only, while `tag` blocks them.
+- Options considered: raise `sync_versions` now, add a rule that holds back these two adapters, or record a follow-up
+  (recommended); for the other findings, fix them all in one pass.
+- Answer:
+    - `sync_versions`: no change and no hold rule. No Sync version accepts `directory` sources yet, so there is no
+      bound to write, and Principle I requires the same range on the `infrahub-sync` dependency. Record the
+      follow-up in the contract, the pull request description and the Blocked section.
+    - Fix the ten other important findings. The remote tag check moves behind an option that reads local tags only,
+      which the workflow uses after fetching every tag; no token in a job that runs adapter tests. `tag` keeps
+      creating local tags; `--push` also pushes a tag on `HEAD` that is missing on `origin`. Only the last workflow
+      step gets the write token and runs a plain `git push --atomic`. Tags are lightweight, created with
+      `-c tag.gpgsign=false`, with stdin closed. `plan` and `tag` give the same action and require results for
+      3.11, 3.12 and 3.13 on the current commit. Make `git` and `url` sources an `error` only after checking the
+      locks (checked: the ten locks hold only `registry`, `editable` for the project itself, and the two `directory`
+      sources). Bring the contract and quickstart step 6 in line afterwards.
+    - Minor findings: record them, except the earlier `peeringmanager` changelog fragment, which is reworded because
+      it contradicts the FR-018 fragment. Changelog files are outside the checksum, so no version changes.
+    - Verify with the real `uv` on the scratch clone, with its `origin` pointed to a bare scratch repository before
+      any `--push`, and rerun `actionlint`.
+    - Commits carry no session link: the commit skill says to strip it, and a pushed commit cannot be rewritten
+      without a force push.
+- Done next: dispatched one fix subagent with these rules.
+
 ## Blocked
+
+- FR-008 to FR-012d (tasks T012, T013 and T016): the rules of `contracts/sync-install-rules.md` change
+  `opsmill/infrahub-sync`, where another unattended run changes the same code tonight (PR #465). Recommended answer:
+  implement them in a follow-up pull request on `opsmill/infrahub-sync` after PR #465 settles, and change spec 031
+  (decision 6, questions 3 and 19) to one lock per adapter.
+- Lower bound of `sync_versions` for `peeringmanager` and `webex`: both declare `>=3.0.0a1,<4`, but no Sync release
+  installs them since they depend on a `directory` source. Recommended answer: before their first tag, raise the
+  lower bound in `infrahub-sync-adapter.json` and in the `infrahub-sync` dependency of `pyproject.toml` to the first
+  Sync version that accepts `directory` sources.
 
 ## Progress
 
