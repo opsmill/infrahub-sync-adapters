@@ -1,6 +1,6 @@
 [project]
 name = "infrahub-sync-ipfabricsync"
-version = "1.0.0"
+version = "1.0.1"
 description = "IP Fabric source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
 # The dependencies list what Sync does not provide: `ipfabric` and the libraries that `ipfabric` needs.

@@ -78,7 +78,7 @@ The line numbers are those of `infrahub_sync_webex/client.py`, unless the cell n
 | `rules` | `relative-mapping-endpoints` | `mapping` is a request path, as it is for `genericrestapi` and `peeringmanager`, and the request carries the credential. The rule refuses a `mapping` with a scheme, a host, a query or a fragment when the package is validated. See below for the query. |
 | `request_error_modules` | none | Sync uses a prefix to read the HTTP status of a class named `RequestError` that holds the response as `req` (`infrahub_sync/service/failure_cause.py`). The client raises `WebexHTTPError`, which has `status` and no `req` (line 131). |
 | `entry` | `infrahub_sync_webex.adapter:WebexAdapter`, `:WebexModel` | The two classes of `adapter.py`. |
-| `version`, `sync_versions` | `1.0.0`, `>=3.0.0a1,<4` | Equal to `pyproject.toml`. |
+| `version`, `sync_versions` | `1.1.0`, `>=3.0.0a1,<4` | Equal to `pyproject.toml`. |
 
 Facts that are a choice, and the other option:
 

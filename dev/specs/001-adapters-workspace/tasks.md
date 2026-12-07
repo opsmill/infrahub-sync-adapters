@@ -180,11 +180,11 @@ exception and every setting.
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T029 Add the changelog fragments of FR-018: `adapters/peeringmanager/changelog/+depends-on-genericrestapi.changed.md`
+- [X] T029 Add the changelog fragments of FR-018: `adapters/peeringmanager/changelog/+depends-on-genericrestapi.changed.md`
   and `adapters/webex/changelog/+depends-on-genericrestapi.changed.md`, each saying that the adapter now depends on
   the `genericrestapi` adapter of this repository instead of carrying a copy of its code, and that installing it
   needs a Sync version that accepts that dependency.
-- [ ] T030 Raise the versions (research R9, advisor decision 3), as the last change to the adapters: for each adapter,
+- [X] T030 Raise the versions (research R9, advisor decision 3), as the last change to the adapters: for each adapter,
   compare `pyproject.toml`, `uv.lock`, `infrahub-sync-adapter.json` and the files of its package with `c1d2b95`
   (`git diff --stat c1d2b95 -- <those paths>`). Where they differ: `1.1.0` for `peeringmanager` and `webex`, `1.0.1`
   for the others. Change `version` in `pyproject.toml` and in `infrahub-sync-adapter.json` together. Then run

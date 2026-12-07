@@ -1,6 +1,6 @@
 [project]
 name = "infrahub-sync-nautobot"
-version = "1.0.0"
+version = "1.0.1"
 description = "Nautobot source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
 # The dependencies list what Sync does not provide: `pynautobot`. Sync provides every other library that

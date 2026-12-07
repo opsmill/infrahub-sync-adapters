@@ -1,6 +1,6 @@
 [project]
 name = "infrahub-sync-genericrestapi"
-version = "1.0.0"
+version = "1.0.1"
 description = "Generic REST API source adapter for Infrahub Sync."
 requires-python = ">=3.11,<3.14"
 dependencies = ["infrahub-sync>=3.0.0a1,<4"]

@@ -1,6 +1,6 @@
 [project]
 name = "infrahub-sync-msgraphsync"
-version = "1.0.0"
+version = "1.0.1"
 description = "Microsoft Graph (Microsoft Entra ID) source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
 # The dependencies list what Sync does not provide: `msgraph-sdk`, `azure-identity` and the libraries that

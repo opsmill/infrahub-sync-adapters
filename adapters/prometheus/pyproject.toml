@@ -1,6 +1,6 @@
 [project]
 name = "infrahub-sync-prometheus"
-version = "1.0.0"
+version = "1.0.1"
 description = "Prometheus source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
 # The dependencies list `prometheus-client` for a Sync that does not provide it. Sync provides every

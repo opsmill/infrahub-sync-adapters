@@ -187,6 +187,33 @@ question, its answer and what was done next, the blocked items, the progress and
       tag, lock not changed, tests not run, action `tag`, reason `no tag yet: <name>/v1.0.0 will be created`, for
       aci, genericrestapi, ipfabricsync, msgraphsync, nautobot, netbox, peeringmanager, prometheus, slurpitsync and
       webex. `lock` and `tag` were not run on this repository, so no lock changed and no tag was created.
+- Versions (tasks T029 and T030):
+    - Changelog (T029): `adapters/peeringmanager/changelog/+depends-on-genericrestapi.changed.md` and
+      `adapters/webex/changelog/+depends-on-genericrestapi.changed.md`.
+    - No test and nothing under `examples/` holds an adapter version `1.0.0`. The tables of
+      `adapters/msgraphsync/README.md` and `adapters/webex/README.md` named `1.0.0` as the version of the
+      declaration; they now name the new version.
+    - The files that the checksum covers differ from `c1d2b95` in all ten adapters
+      (`git diff --stat c1d2b95 HEAD -- pyproject.toml uv.lock infrahub-sync-adapter.json <package>`):
+
+      | Adapter | Old | New | Files that differ from `c1d2b95` |
+      |---|---|---|---|
+      | aci | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only) |
+      | genericrestapi | 1.0.0 | 1.0.1 | `pyproject.toml` (`[tool.uv] cache-keys` and comments) |
+      | ipfabricsync | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only), `adapter.py` (docstring only) |
+      | msgraphsync | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only), `adapter.py` (docstring only) |
+      | nautobot | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only) |
+      | netbox | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only) |
+      | peeringmanager | 1.0.0 | 1.1.0 | `pyproject.toml`, `uv.lock`, `adapter.py`, `genericrestapi.py` removed |
+      | prometheus | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only) |
+      | slurpitsync | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only) |
+      | webex | 1.0.0 | 1.1.0 | `pyproject.toml`, `uv.lock`, `adapter.py`, `genericrestapi.py` removed |
+
+    - No changelog fragment was added for the comment-only changes. `genericrestapi` has no `changelog` directory, and
+      none was added for `cache-keys`.
+    - `uv lock` ran in `genericrestapi` first, then in the nine others. Each lock changes only the version of its own
+      adapter; the locks of `peeringmanager` and `webex` also change `infrahub-sync-genericrestapi` from 1.0.0 to
+      1.0.1. No other package changed version.
 
 ## Review comments
 

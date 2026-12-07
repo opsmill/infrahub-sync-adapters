@@ -303,7 +303,7 @@ wheels = [
 
 [[package]]
 name = "infrahub-sync-genericrestapi"
-version = "1.0.0"
+version = "1.0.1"
 source = { directory = "../genericrestapi" }
 dependencies = [
     { name = "infrahub-sync" },
@@ -317,7 +317,7 @@ dev = [{ name = "pytest", specifier = ">=9.0.2,<10" }]
 
 [[package]]
 name = "infrahub-sync-peeringmanager"
-version = "1.0.0"
+version = "1.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "infrahub-sync" },
