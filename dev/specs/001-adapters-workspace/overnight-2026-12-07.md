@@ -1,0 +1,80 @@
+# Overnight run of 2026-12-07: spec 001, adapters reuse each other's code without copies
+
+The user asked for an unattended run on the evening of 2026-12-07: `/speckit-opsmill-prep`, then
+`/speckit-opsmill-implement`, then a draft pull request, CI and review comments. This file records every advisor
+question, its answer and what was done next, the blocked items, the progress and the risks.
+
+## Advisor decisions
+
+### 1. Scope of tonight's run, given the concurrent spec 031 run
+
+- Context: at 17:21 another unattended session started implementing spec 031 on branch
+  `feat/git-only-adapter-alpha` of `opsmill/infrahub-sync` (PR #465). FR-008 to FR-012d of this spec change the same
+  Sync code: `lock.py`, `git_source.py`, the install flow, the web interface and the API.
+- Options considered:
+    - implement the Sync part on a new branch from `2efb2cdaa`;
+    - message the other session about the change to one lock per adapter;
+    - implement only the part in this repository and record the Sync part as blocked (recommended).
+- Answer: implement only what is in this repository. Put FR-008 to FR-012d in "Blocked", do not write to
+  `opsmill/infrahub-sync`, do not message the other run, and add one Hivemind `issue` note naming PR #465. Guards:
+    - in `tasks.md`, put the Sync tasks in a phase marked blocked, and tell every implement subagent to write only in
+      this repository;
+    - a critique finding must not rewrite a decision recorded under Clarifications; such findings go under Risks;
+    - skip the alignment check (the prep input is empty, rule 5a.3).
+
+  Before the plan is fixed:
+    - run the test of User Story 1 literally, to check that a change in `genericrestapi` reaches the tests of
+      `peeringmanager` with no version change;
+    - take a baseline of the ten test suites against a fixed `git archive` export of `opsmill/infrahub-sync`;
+    - for FR-015, reuse the method of `invoke adapters.lock`, as a GitHub Actions workflow with a manual trigger
+      and a dry run, and push no tag tonight.
+
+  For the pull request:
+    - this repository has no workflow, so there is no check to watch, and none is added to create one;
+    - push `chore/speckit-setup` and use it as the base;
+    - the first line of the description says not to merge before the Sync change, and that User Stories 2 and 3
+      are not verified.
+- Done next: started this log, then the trial and the baseline.
+
+### 2. Design points of the plan
+
+- Context: five points were open while writing the plan.
+    - FR-006 names the README and the `pyproject.toml` files, but SC-007 searches the whole repository.
+    - Whether to change any adapter version in this pull request.
+    - The shape of the release workflow of FR-014 to FR-016.
+    - What the README says about reuse outside OpsMill (FR-007), while Sync does not accept it yet.
+    - Guards for the plan.
+- Options considered: the narrow or the wide reading of FR-006; version changes now or at release; logic in the
+  workflow file or in a script; a README section now or later. Recommended: wide reading, no version change, a
+  script with tests, a README section that says Sync does not accept it yet.
+- Answer:
+    - Out-of-date text: take the wide reading. Cover `.py` comments, adapter READMEs, `ruff.toml` and the changelog
+      fragments; exclude `dev/specs/`, `.specify/` and `.agents/`; write the search command in `quickstart.md`.
+      Reword comments only, keep every lint exception, reword fragments rather than delete them, and add one
+      fragment for `peeringmanager` and one for `webex` (FR-018).
+    - Versions: change none. Record under Risks that version `1.0.0` of `peeringmanager`, `webex` and
+      `genericrestapi` now names a different source than at `c1d2b95`.
+    - Release workflow: logic in a script with unit tests, a thin workflow with a manual trigger, a required Sync
+      reference and a dry run by default. The script fails clearly when the reference has no
+      `provided_libraries.json`. If locking again changes a lock, report and create no tag. Tag only when the
+      locks are current, the tests pass on 3.11, 3.12 and 3.13, and the version has no tag. "Changed" means the
+      lock, the adapter's own directory, or a directory its lock names changed since its last tag (the own
+      directory part is an assumption). An adapter with no earlier tag counts as changed. A manual trigger only
+      works once the file is on the default branch, so the workflow is not verified tonight.
+    - README: write the section and say Sync does not accept it yet. Document only what a scratch trial shows,
+      with a local clone as the Git source, and also try a Git dependency on `peeringmanager`.
+    - Guards: wait for the baseline before editing `adapters/`, and repeat it on 3.12 and 3.13. Lock
+      `peeringmanager` and `webex` with a plain `uv lock` and check that the diff adds only `genericrestapi`. The
+      test that imports the removed module imports `infrahub_sync_genericrestapi.adapter`, with its assertions
+      unchanged. A contract in `contracts/` specifies FR-008 to FR-012d for the later `infrahub-sync` pull request.
+- Done next: started the baseline on three Python versions and the Git dependency trial, and wrote the plan.
+
+## Blocked
+
+## Progress
+
+- Phase 1 (specify) committed as `bc52cde`.
+
+## Review comments
+
+## Risks
