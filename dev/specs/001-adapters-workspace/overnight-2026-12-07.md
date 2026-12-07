@@ -118,6 +118,19 @@ question, its answer and what was done next, the blocked items, the progress and
       without a force push.
 - Done next: dispatched one fix subagent with these rules.
 
+### 5. Marking the pull request ready with no check on the branch
+
+- Context: draft pull request #1 was opened against `chore/speckit-setup`. This repository has no workflow that runs on
+  a pull request, so no check exists. The instruction says to mark the pull request ready when all checks pass.
+- Options considered: keep it as a draft until a check exists; mark it ready, since no check fails or is pending
+  (recommended).
+- Answer: mark it ready after a second look at the check runs and statuses of the head commit, and after searching
+  the pushed commits for a session link. Start no monitoring agent while there is nothing to watch; check again
+  after each push. Request no reviewer. Wait for comments with a polling monitor and handle each wake with
+  `opsmill-product-addressing-review`.
+- Checked: the head commit has 0 check runs and 0 statuses; no commit message holds a session link.
+- Done next: recorded the risks below, pushed, marked the pull request ready.
+
 ## Blocked
 
 - FR-008 to FR-012d (tasks T012, T013 and T016): the rules of `contracts/sync-install-rules.md` change
@@ -344,3 +357,18 @@ question, its answer and what was done next, the blocked items, the progress and
 ## Review comments
 
 ## Risks
+
+- Pull request #1 targets `chore/speckit-setup`, which is itself not merged into `main`.
+- The spec files contain local paths (`/Users/...`, the scratchpad under `/private/tmp/...`, the Codex worktree):
+  `spec.md`, `research.md`, `tasks.md`, `opsmill-implement-report.md` and this log. The repository is expected to
+  become public; replacing them is a decision for the user.
+- Versions: all ten adapters were raised (`1.1.0` for `peeringmanager` and `webex`, `1.0.1` for the others), chosen by
+  the advisor (decision 3). Eight of them changed only in comments.
+- The release workflow has never run on GitHub; only `actionlint` checked it. The `setup-uv` step of the tag job gets
+  an empty `github-token`, which was not tested; the checkout steps of that job still use the job's write token to
+  fetch, although they keep no credentials.
+- Registering a second repository as an adapter source (FR-012b) makes Sync trust it for every later install that
+  needs it (critique E5).
+- `adapters/msgraphsync/README.md` and `adapters/webex/README.md` link to `adapters/README.md` and to
+  `docs/docs/adapters/*.mdx`, which do not exist in this repository. These links were there before this change.
+- The earlier changelog fragments of several adapters were reworded; their facts are unchanged.
