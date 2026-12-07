@@ -1,0 +1,47 @@
+development/adapter_release/adapter_release/cli.py
+  s_b01bac2147913e::t_74d174f77f4f27 8,11-13
+  s_b01bac2147913e::t_d4a94c7a45a380 1-7,9-10,14-78
+development/adapter_release/pyproject.toml
+  s_b01bac2147913e::t_74d174f77f4f27 46,57
+  s_b01bac2147913e::t_8a8922c18dc14e 1-45,47-56,58-60
+dev/specs/001-adapters-workspace/tasks.md
+  s_b01bac2147913e::t_a8136fdacb52af 117,121,134
+development/adapter_release/adapter_release/__init__.py
+  s_b01bac2147913e::t_3ce0c163de5088 1-5
+development/adapter_release/tests/conftest.py
+  s_b01bac2147913e::t_74d174f77f4f27 10,14-16,61
+  s_b01bac2147913e::t_d2e8c8138e771a 1-9,11-13,17-60,62-139
+development/adapter_release/adapter_release/release.py
+  s_b01bac2147913e::t_41046f6fa40683 1-109,111-116,120-174,178-190,194-261,263-286,290-298,300-355,357-429
+  s_b01bac2147913e::t_d8859cdcaf6f55 262,299
+  s_b01bac2147913e::t_74d174f77f4f27 110,117-119,175-177,191-193,287-289,356
+development/adapter_release/tests/test_release.py
+  s_b01bac2147913e::t_4e6ee0f6a9077a 1-6,8-20,23,25-213,215-237,250-290,292-345,365-376
+  s_b01bac2147913e::t_74d174f77f4f27 7,21-22,24,214,238-249,291,346-364
+development/adapter_release/uv.lock
+  s_a92f64a5701aea::t_d3449284c1aea8 1-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ccb3c2e2310b4e5e21fb9ecfa10433b784634543",
+  "prompts": {},
+  "sessions": {
+    "s_a92f64a5701aea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b6646cdc-761f-49ae-8ecb-fd1a240d5946",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    },
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
