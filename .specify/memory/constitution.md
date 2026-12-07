@@ -49,9 +49,9 @@ library that Sync already provides can install a second version that conflicts w
 - Adding a new copy of another adapter's code is not allowed.
 
 **Rationale:** Copies drift apart and a fix reaches only one of them. Today `peeringmanager` and
-`webex` each keep a copy of the Generic REST code of `genericrestapi`. The decision of 2026-12-07
-in spec 031 of `opsmill/infrahub-sync` replaces those copies with a dependency on `genericrestapi`
-as a member of one uv workspace.
+`webex` each keep a copy of the Generic REST code of `genericrestapi`. Spec 001 of this repository
+(session of 2026-12-07) replaces those copies with a dependency on the `genericrestapi` directory.
+Each adapter keeps its own lock, and that lock includes only the adapters it depends on.
 
 ### IV. Credentials and settings are declared, never committed
 
@@ -128,4 +128,4 @@ This constitution is the reference for how adapters are built, tested and releas
 - **Runtime guidance:** `README.md`, `CLAUDE.md` and the specs under `dev/specs/` hold the
   day-to-day instructions. Where they conflict with this constitution, the constitution governs.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
+**Version**: 1.0.1 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
