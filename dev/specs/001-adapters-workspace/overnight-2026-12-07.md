@@ -113,6 +113,25 @@ question, its answer and what was done next, the blocked items, the progress and
   on 3.11, 3.12 and 3.13: aci 83, genericrestapi 41, ipfabricsync 16, msgraphsync 183, nautobot 66, netbox 88,
   peeringmanager 13, prometheus 10, slurpitsync 43, webex 146 passed and 2 skipped. A first run had failures in
   `netbox` only because the export left out `examples/`; it was discarded.
+- Lint baseline before any change (task T001), at `785202f`. In each of the nine adapters whose development group
+  holds `ruff` and `ty` (all except `genericrestapi`), `uv run --locked ruff check .`, `uv run --locked ruff format
+  --check .` and `uv run --locked ty check` were run from `adapters/<name>/`, with the environment kept outside the
+  repository. Nothing was fixed.
+    - `ruff format --check` passed in all nine adapters.
+    - `ruff check` passed in seven adapters and failed in two:
+        - `peeringmanager`: 6 errors, all in `infrahub_sync_peeringmanager/genericrestapi.py` (I001 once, ANN002
+          once, ANN401 once, PLR6201 once, PLR6301 twice);
+        - `webex`: 5 errors, I001 in `infrahub_sync_webex/adapter.py` and four in
+          `infrahub_sync_webex/genericrestapi.py` (I001, ANN002, ANN003, PLR6201).
+    - `ty check` passed in six adapters and failed in three, only in test files:
+        - `aci`: 4 errors in `tests/test_aci_verify_precedence.py` (3 `unresolved-import`, 1 `unknown-argument`);
+        - `msgraphsync`: 4 errors in `tests/test_msgraphsync_registered_credentials.py` (3 `unresolved-import`,
+          1 `unknown-argument`);
+        - `netbox`: 2 `unresolved-import` errors in `tests/test_netbox_benchmark_changes.py`, which imports
+          `development.netbox.datasets`.
+    - The `aci` and `msgraphsync` errors name `infrahub_sync.adapter_files` and `PACKAGED_DECLARATIONS`, which the
+      `infrahub-sync` version in each lock does not provide. The test baseline above passed only because
+      `PYTHONPATH` pointed to `opsmill/infrahub-sync` at `2efb2cdaa`; `ty` ran without that path.
 
 ## Review comments
 

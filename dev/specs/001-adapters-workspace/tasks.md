@@ -24,7 +24,7 @@ the only test change is the import of T008.
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the lint baseline: for each adapter whose `[dependency-groups] dev` holds `ruff` and `ty` (every
+- [X] T001 Record the lint baseline: for each adapter whose `[dependency-groups] dev` holds `ruff` and `ty` (every
   adapter except `genericrestapi`), run `uv run --locked ruff check .`, `uv run --locked ruff format --check .` and
   `uv run --locked ty check` from `adapters/<name>/`, and write the results under Progress in
   `dev/specs/001-adapters-workspace/overnight-2026-12-07.md`. Fix nothing at this step.
