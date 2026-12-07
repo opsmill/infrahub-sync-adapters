@@ -191,10 +191,10 @@ exception and every setting.
   `uv lock` in `adapters/genericrestapi/` first, then in every other adapter whose version changed or whose lock
   names `genericrestapi`. Add no changelog fragment for a comment-only change. Record the version table under
   Progress.
-- [ ] T031 Run the full test command on 3.11, 3.12 and 3.13 for all ten adapters and for
+- [X] T031 Run the full test command on 3.11, 3.12 and 3.13 for all ten adapters and for
   `development/adapter_release/`, and `ruff check`, `ruff format --check` and `ty check` where available. Compare
   with the baseline and the lint baseline of T001; record the table under Progress.
-- [ ] T032 Run every step of `quickstart.md` and record the output under Progress, including which steps cannot be
+- [X] T032 Run every step of `quickstart.md` and record the output under Progress, including which steps cannot be
   verified (step 7).
 
 ## Dependencies

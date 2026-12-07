@@ -200,7 +200,7 @@ question, its answer and what was done next, the blocked items, the progress and
       |---|---|---|---|
       | aci | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only) |
       | genericrestapi | 1.0.0 | 1.0.1 | `pyproject.toml` (`[tool.uv] cache-keys` and comments) |
-      | ipfabricsync | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only), `adapter.py` (docstring only) |
+      | ipfabricsync | 1.0.0 | 1.0.1 | `pyproject.toml` and `adapter.py` (comments only) |
       | msgraphsync | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only), `adapter.py` (docstring only) |
       | nautobot | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only) |
       | netbox | 1.0.0 | 1.0.1 | `pyproject.toml` (comments only) |
@@ -214,6 +214,58 @@ question, its answer and what was done next, the blocked items, the progress and
     - `uv lock` ran in `genericrestapi` first, then in the nine others. Each lock changes only the version of its own
       adapter; the locks of `peeringmanager` and `webex` also change `infrahub-sync-genericrestapi` from 1.0.0 to
       1.0.1. No other package changed version.
+- Final tests (task T031). Command from each adapter directory: `PYTHONPATH=<Sync export at 2efb2cdaa>
+  UV_PROJECT_ENVIRONMENT=<directory outside the repository> uv run --locked --python <version> pytest -p no:cacheprovider`;
+  in `development/adapter_release/` the same without `PYTHONPATH`. Every run exited with status 0. Runs started at
+  2026-12-07T17:19:15Z (3.11), 2026-12-07T17:19:40Z (3.12) and 2026-12-07T17:20:57Z (3.13).
+
+  | Project | 3.11 | 3.12 | 3.13 | Baseline |
+  |---|---|---|---|---|
+  | aci | 83 passed | 83 passed | 83 passed | 83 passed |
+  | genericrestapi | 41 passed | 41 passed | 41 passed | 41 passed |
+  | ipfabricsync | 16 passed | 16 passed | 16 passed | 16 passed |
+  | msgraphsync | 183 passed | 183 passed | 183 passed | 183 passed |
+  | nautobot | 66 passed | 66 passed | 66 passed | 66 passed |
+  | netbox | 88 passed | 88 passed | 88 passed | 88 passed |
+  | peeringmanager | 13 passed | 13 passed | 13 passed | 13 passed |
+  | prometheus | 10 passed | 10 passed | 10 passed | 10 passed |
+  | slurpitsync | 43 passed | 43 passed | 43 passed | 43 passed |
+  | webex | 146 passed, 2 skipped | 146 passed, 2 skipped | 146 passed, 2 skipped | 146 passed, 2 skipped |
+  | adapter_release | 33 passed | 33 passed | 33 passed | 33 passed (T017 to T019) |
+
+- Final lint (task T031), `uv run --locked ruff check .`, `ruff format --check .` and `ty check`, without `PYTHONPATH`,
+  environment outside the repository. `genericrestapi` has no `ruff` or `ty` in its development group.
+
+  | Project | `ruff check` | `ruff format --check` | `ty check` | Compared with T001 |
+  |---|---|---|---|---|
+  | aci | passed | passed | 4 errors | same 4 errors in `tests/test_aci_verify_precedence.py` |
+  | ipfabricsync | passed | passed | passed | same |
+  | msgraphsync | passed | passed | 4 errors | same 4 errors in `tests/test_msgraphsync_registered_credentials.py` |
+  | nautobot | passed | passed | passed | same |
+  | netbox | passed | passed | 2 errors | same 2 errors in `tests/test_netbox_benchmark_changes.py` |
+  | peeringmanager | passed | passed | passed | `ruff check` failed before (6 errors in the removed copy) |
+  | prometheus | passed | passed | passed | same |
+  | slurpitsync | passed | passed | passed | same |
+  | webex | passed | passed | passed | `ruff check` failed before (5 errors, four in the removed copy) |
+  | adapter_release | passed | passed | passed | not in T001; passed at T017 to T019 |
+
+- Quickstart (task T032), 2026-12-07T17:22:44Z, with `UV_PROJECT_ENVIRONMENT` set outside the repository:
+    - Step 1 printed only `adapters/genericrestapi/infrahub_sync_genericrestapi/adapter.py`.
+    - Step 2 printed `peeringmanager True` and `webex True`. `git checkout` removed the marker, and `git status`
+      showed no change under `adapters/`.
+    - Step 3 printed `no shared lock`, then `adapters/peeringmanager/uv.lock` and `adapters/webex/uv.lock`, then
+      `no editable sibling`.
+    - Step 4 is the test run of task T031 above: no failure.
+    - Step 5 printed `no match`.
+    - Step 6: the 33 tests of the release script passed. `adapter-release plan --sync <Sync export at 2efb2cdaa>`
+      exited with status 0 and printed "Release report against the libraries of Sync 3.0.0a6". Every adapter shows
+      lock changed `no`, tests `not run`, changed since last tag `yes (no tag)`, action `tag`, and no `error` row:
+      aci, genericrestapi, ipfabricsync, msgraphsync, nautobot, netbox, prometheus and slurpitsync at 1.0.1 (reason
+      `no tag yet: <name>/v1.0.1 will be created`), peeringmanager and webex at 1.1.0
+      (`no tag yet: <name>/v1.1.0 will be created`). No tag was created.
+    - Step 7 cannot be verified in this repository alone: the install of `peeringmanager` from a tag (User Story 2)
+      and the reuse from another repository (User Story 3) need the Sync changes of `contracts/sync-install-rules.md`,
+      and `.github/workflows/release-adapters.yml` runs only once it is on the default branch.
 
 ## Review comments
 
