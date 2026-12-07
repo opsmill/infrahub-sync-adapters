@@ -59,6 +59,53 @@ cache-keys = [{ file = "pyproject.toml" }, { file = "infrahub_sync_genericrestap
 Without this table, uv keeps the build that it made from the earlier code, and the tests of Peering Manager and
 Webex would not run against a change to `genericrestapi`.
 
+## Reusing an adapter from another repository
+
+A team that writes its own adapter in its own repository can use the code of an adapter of this repository without
+copying it. The adapters of this repository are not published to PyPI, so the team declares this repository as a Git
+dependency of its adapter.
+
+This repository is at https://github.com/opsmill/infrahub-sync-adapters. It is private today. A team outside OpsMill
+can depend on it only once the repository is public, or once the team has read access to it.
+
+In the `pyproject.toml` of its adapter, the team names the adapter package, the address of this repository, the
+directory of the adapter and a tag:
+
+```toml
+[project]
+dependencies = [
+    "infrahub-sync-genericrestapi",
+]
+
+[tool.uv.sources]
+infrahub-sync-genericrestapi = { git = "https://github.com/opsmill/infrahub-sync-adapters", subdirectory = "adapters/genericrestapi", tag = "genericrestapi/v1.0.0" }
+```
+
+The tag has the form `<name>/v<version>`. No adapter tag exists yet: the release workflow of this repository creates
+the tags, and `genericrestapi/v1.0.0` is only an example.
+
+After `uv lock`, the lock records the full commit of the tag, in the form
+`source = { git = "https://github.com/opsmill/infrahub-sync-adapters?subdirectory=adapters%2Fgenericrestapi&tag=genericrestapi%2Fv1.0.0#<full commit>" }`.
+
+A team that depends on `peeringmanager` in the same way, with `subdirectory = "adapters/peeringmanager"` and a
+`peeringmanager/v<version>` tag, also gets `genericrestapi`. uv reads the `../genericrestapi` path of `peeringmanager`
+in the same commit, and the lock records `genericrestapi` as a `git` source with
+`subdirectory=adapters%2Fgenericrestapi` at that commit. `uv sync` then installs both adapters.
+
+These results come from a trial with a local copy of this repository that held the tags `genericrestapi/v1.0.0` and
+`peeringmanager/v1.0.0`.
+
+The other way is to add this repository as a Git submodule of the team's repository, and to depend on the adapter
+directory by path. The lock then records a `directory` source. This way was not tested.
+
+Sync does not accept a Git source or a submodule at install yet. Once it does, an install that needs a repository that
+is not a registered adapter source will stop before Sync fetches that repository. Sync will show the administrator the
+address of the repository, the commit, and the dependency or submodule that names it. The administrator will then
+choose whether to register that address as an adapter source, with its own optional token, and continue the install.
+The default choice will be not to register it. Once the address is registered, later installs that need it will not
+ask again. Sync will fetch that repository with the same rules as this one: the `https` protocol only, no redirect, no
+hook, and the pinned commit only.
+
 ## Adapter tests
 
 The adapter suites that exercise registered installs require the Sync checkout with registered-adapter support.

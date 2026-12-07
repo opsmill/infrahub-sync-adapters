@@ -97,7 +97,7 @@ directory (FR-002 to FR-005).
 
 **Goal**: reuse from another repository without a copy (FR-012 to FR-013).
 
-- [ ] T015 [US3] In `README.md`, add a section "Reusing an adapter from another repository" based only on the trial
+- [X] T015 [US3] In `README.md`, add a section "Reusing an adapter from another repository" based only on the trial
   recorded under Progress in the overnight log: a Git dependency with `git`, `subdirectory = "adapters/<name>"` and
   `tag = "<name>/v<version>"`; the lock pins the full commit; a dependency on `peeringmanager` also brings the
   `genericrestapi` directory of the same commit. Mention a Git submodule with a path dependency as the other way.
