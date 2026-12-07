@@ -46,9 +46,5 @@
     "adapter": "infrahub_sync_prometheus.adapter:PrometheusAdapter",
     "model": "infrahub_sync_prometheus.adapter:PrometheusModel"
   },
-  "credential_environment_hints": [
-    "PROM_URL",
-    "PROM_TOKEN"
-  ],
   "request_error_modules": []
 }

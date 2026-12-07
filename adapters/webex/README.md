@@ -75,7 +75,6 @@ The line numbers are those of `infrahub_sync_webex/client.py`, unless the cell n
 | `credential_fields` | `fixed`: `token` filled by the stored field `token` | A registered run authenticates with one access token (line 169). `by_setting` is not used: see below. |
 | `incremental_extraction` | `false` | Neither module defines `cursor_tier_for` or `list_changed_since`. Every run reads the full resources (`model_loader`, `adapter.py:163`). The parity test applies the rule of `tests/configuration/test_adapter_setting_conformance.py` to the project. |
 | `rules` | `relative-mapping-endpoints` | `mapping` is a request path, as it is for `genericrestapi` and `peeringmanager`, and the request carries the credential. The rule refuses a `mapping` with a scheme, a host, a query or a fragment when the package is validated. See below for the query. |
-| `credential_environment_hints` | `WEBEX_TOKEN`, `WEBEX_CLIENT_ID`, `WEBEX_CLIENT_SECRET`, `WEBEX_REFRESH_TOKEN` | The default variables that the client reads outside a registered run (lines 42-45). A registered run does not read them. |
 | `request_error_modules` | none | Sync uses a prefix to read the HTTP status of a class named `RequestError` that holds the response as `req` (`infrahub_sync/service/failure_cause.py`). The client raises `WebexHTTPError`, which has `status` and no `req` (line 131). |
 | `entry` | `infrahub_sync_webex.adapter:WebexAdapter`, `:WebexModel` | The two classes of `adapter.py`. |
 | `version`, `sync_versions` | `1.0.0`, `>=3.0.0a1,<4` | Equal to `pyproject.toml`. |

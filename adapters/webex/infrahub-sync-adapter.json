@@ -34,11 +34,5 @@
     "adapter": "infrahub_sync_webex.adapter:WebexAdapter",
     "model": "infrahub_sync_webex.adapter:WebexModel"
   },
-  "credential_environment_hints": [
-    "WEBEX_TOKEN",
-    "WEBEX_CLIENT_ID",
-    "WEBEX_CLIENT_SECRET",
-    "WEBEX_REFRESH_TOKEN"
-  ],
   "request_error_modules": []
 }

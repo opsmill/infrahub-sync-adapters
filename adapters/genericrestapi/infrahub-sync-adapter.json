@@ -54,12 +54,6 @@
     "adapter": "infrahub_sync_genericrestapi.adapter:GenericrestapiAdapter",
     "model": "infrahub_sync_genericrestapi.adapter:GenericrestapiModel"
   },
-  "credential_environment_hints": [
-    "GENERICRESTAPI_URL",
-    "GENERICRESTAPI_TOKEN",
-    "GENERICRESTAPI_USERNAME",
-    "GENERICRESTAPI_PASSWORD"
-  ],
   "request_error_modules": [],
   "version": "1.0.0",
   "sync_versions": ">=3.0.0a1,<4"

@@ -56,11 +56,5 @@
     "adapter": "infrahub_sync_peeringmanager.adapter:PeeringmanagerAdapter",
     "model": "infrahub_sync_peeringmanager.adapter:PeeringmanagerModel"
   },
-  "credential_environment_hints": [
-    "PEERING_MANAGER_ADDRESS",
-    "PEERING_MANAGER_TOKEN",
-    "PEERING_MANAGER_USERNAME",
-    "PEERING_MANAGER_PASSWORD"
-  ],
   "request_error_modules": []
 }

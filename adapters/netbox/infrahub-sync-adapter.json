@@ -26,10 +26,6 @@
     "adapter": "infrahub_sync_netbox.adapter:NetboxAdapter",
     "model": "infrahub_sync_netbox.adapter:NetboxModel"
   },
-  "credential_environment_hints": [
-    "NETBOX_ADDRESS",
-    "NETBOX_TOKEN"
-  ],
   "request_error_modules": [
     "pynetbox."
   ]

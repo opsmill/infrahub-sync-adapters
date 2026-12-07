@@ -30,10 +30,5 @@
     "adapter": "infrahub_sync_aci.adapter:AciAdapter",
     "model": "infrahub_sync_aci.adapter:AciModel"
   },
-  "credential_environment_hints": [
-    "CISCO_APIC_URL",
-    "CISCO_APIC_USERNAME",
-    "CISCO_APIC_PASSWORD"
-  ],
   "request_error_modules": []
 }

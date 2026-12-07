@@ -33,10 +33,5 @@
     "adapter": "infrahub_sync_msgraphsync.adapter:MsgraphsyncAdapter",
     "model": "infrahub_sync_msgraphsync.adapter:MsgraphsyncModel"
   },
-  "credential_environment_hints": [
-    "MSGRAPH_TENANT_ID",
-    "MSGRAPH_CLIENT_ID",
-    "MSGRAPH_CLIENT_SECRET"
-  ],
   "request_error_modules": []
 }
