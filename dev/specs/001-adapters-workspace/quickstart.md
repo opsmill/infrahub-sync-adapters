@@ -10,7 +10,7 @@ git -C /path/to/infrahub-sync archive 2efb2cdaa | tar -x -C /tmp/sync-2efb2cdaa
 ## 1. The Generic REST code exists once (SC-001, User Story 1)
 
 ```bash
-grep -rln 'class GenericrestapiAdapter' adapters --include=*.py
+grep -rln 'class GenericrestapiAdapter' adapters --include=*.py --exclude-dir=.venv
 ```
 
 Expected: `adapters/genericrestapi/infrahub_sync_genericrestapi/adapter.py` only.
