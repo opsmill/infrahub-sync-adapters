@@ -3,9 +3,9 @@ name = "infrahub-sync-ipfabricsync"
 version = "1.0.0"
 description = "IP Fabric source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
-# The adapter file carries `ipfabric` and the libraries that `ipfabric` needs and Sync does not provide.
-# Sync provides `infrahub-sync` and every other library that the adapter imports (`diffsync`,
-# `structlog`): the build command leaves them out of the file.
+# The dependencies list what Sync does not provide: `ipfabric` and the libraries that `ipfabric` needs.
+# Sync provides every other library that the adapter imports (`diffsync`, `structlog`), so they are not
+# dependencies of the adapter.
 # The range of `infrahub-sync` must agree with `sync_versions` in `infrahub-sync-adapter.json`.
 dependencies = [
     "infrahub-sync>=3.0.0a1,<4",
@@ -26,8 +26,8 @@ dev = [
 
 # `ipfabric` needs `niquests`, which needs `urllib3-future`. The wheel of `urllib3-future` on PyPI
 # installs a second copy of itself under the module name `urllib3`, and a `.pth` file that replaces
-# the `urllib3` of Sync. An adapter file with either is refused (`adapter-module-collision`, and the
-# rule on `.pth` files). The project of `urllib3-future` publishes a wheel without both, with the local
+# the `urllib3` of Sync. Sync refuses an adapter that installs either (`adapter-module-collision`, and
+# the rule on `.pth` files). The project of `urllib3-future` publishes a wheel without both, with the local
 # version `+isolation`, on its own package index. `[tool.uv.sources]` below takes `urllib3-future` from
 # that index, and `uv.lock` records that version and the SHA-256 of that wheel.
 # The build installs the versions and the SHA-256 values of `uv.lock`, and does not read `[tool.uv]`:
@@ -76,8 +76,9 @@ extend = "../../ruff.toml"
 known-first-party = ["infrahub_sync", "infrahub_sync_ipfabricsync"]
 
 [tool.ruff.lint.extend-per-file-ignores]
-# The adapter module was a copy of `infrahub_sync/adapters/ipfabricsync.py` until that module left the
-# Sync package (spec 031, T072); it keeps the exceptions of `infrahub_sync/**.py` that the copy needed.
+# The adapter module came from `infrahub_sync/adapters/ipfabricsync.py` of opsmill/infrahub-sync, which no
+# longer holds it (spec 031, T072). This project is the only source of the adapter; the module keeps the
+# exceptions of `infrahub_sync/**.py` that it had there.
 "infrahub_sync_ipfabricsync/**.py" = [
     "ANN002",   # Missing type annotation for `*args`
     "ANN003",   # Missing type annotation for `**kwargs`

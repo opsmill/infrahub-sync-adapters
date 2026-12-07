@@ -3,9 +3,9 @@ name = "infrahub-sync-aci"
 version = "1.0.0"
 description = "Cisco ACI source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
-# The adapter has no vendor client. Sync provides `infrahub-sync` and every library that the adapter
-# imports (`diffsync`, `structlog`, `requests`, `urllib3`): the build command leaves them out of the
-# file, so the adapter file holds the adapter alone.
+# The dependencies list what Sync does not provide. The adapter has no vendor client, and Sync provides
+# every library that the adapter imports (`diffsync`, `structlog`, `requests`, `urllib3`), so the only
+# dependency is `infrahub-sync`.
 # The range of `infrahub-sync` must agree with `sync_versions` in `infrahub-sync-adapter.json`.
 dependencies = [
     "infrahub-sync>=3.0.0a1,<4",
@@ -49,8 +49,9 @@ extend = "../../ruff.toml"
 known-first-party = ["infrahub_sync", "infrahub_sync_aci"]
 
 [tool.ruff.lint.extend-per-file-ignores]
-# The adapter module was a copy of `infrahub_sync/adapters/aci.py` until that module left the Sync
-# package (spec 031, T068); it keeps the exceptions of `infrahub_sync/**.py` that the copy needed.
+# The adapter module came from `infrahub_sync/adapters/aci.py` of opsmill/infrahub-sync, which no longer
+# holds it (spec 031, T068). This project is the only source of the adapter; the module keeps the
+# exceptions of `infrahub_sync/**.py` that it had there.
 "infrahub_sync_aci/**.py" = [
     "ANN002",   # Missing type annotation for `*args`
     "ANN003",   # Missing type annotation for `**kwargs`

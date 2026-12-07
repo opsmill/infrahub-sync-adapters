@@ -154,26 +154,26 @@ directory (FR-002 to FR-005).
 **Goal**: no out-of-date text (FR-006, SC-007, research R8). Reword comments and text only; keep every lint
 exception and every setting.
 
-- [ ] T023 [P] [US5] Reword the comments of the `pyproject.toml` files that mention "the adapter file", "the build
+- [X] T023 [P] [US5] Reword the comments of the `pyproject.toml` files that mention "the adapter file", "the build
   command" or "a copy of `infrahub_sync/adapters/...`": `adapters/aci/pyproject.toml`,
   `adapters/ipfabricsync/pyproject.toml`, `adapters/msgraphsync/pyproject.toml`, `adapters/nautobot/pyproject.toml`,
   `adapters/netbox/pyproject.toml`, `adapters/prometheus/pyproject.toml`, `adapters/slurpitsync/pyproject.toml`, and
   the remaining lines of `adapters/peeringmanager/pyproject.toml` and `adapters/webex/pyproject.toml`. Say what holds
   now: the dependencies list what Sync does not provide, and the code of the package is the only source of the
   adapter.
-- [ ] T024 [P] [US5] Reword the comments and docstrings in `adapters/ipfabricsync/infrahub_sync_ipfabricsync/adapter.py`
+- [X] T024 [P] [US5] Reword the comments and docstrings in `adapters/ipfabricsync/infrahub_sync_ipfabricsync/adapter.py`
   (line 23), `adapters/msgraphsync/infrahub_sync_msgraphsync/adapter.py` (line 7) and
   `adapters/aci/tests/test_aci_verify_precedence.py` (line 4). Comments only; no code change.
-- [ ] T025 [P] [US5] Reword `adapters/msgraphsync/README.md` and `adapters/webex/README.md` where they describe the
+- [X] T025 [P] [US5] Reword `adapters/msgraphsync/README.md` and `adapters/webex/README.md` where they describe the
   adapter file, the build, or the Generic REST code of the Sync package; `adapters/webex/README.md` must say that
   the adapter depends on the `genericrestapi` adapter of this repository.
-- [ ] T026 [P] [US5] Reword the comment at `ruff.toml` line 74 without changing any rule.
-- [ ] T027 [P] [US5] Reword the changelog fragments that use the out-of-date terms, without deleting them:
+- [X] T026 [P] [US5] Reword the comment at `ruff.toml` line 74 without changing any rule.
+- [X] T027 [P] [US5] Reword the changelog fragments that use the out-of-date terms, without deleting them:
   `adapters/netbox/changelog/+carries-pynetbox.changed.md`, `adapters/nautobot/changelog/+carries-pynautobot.changed.md`,
   `adapters/prometheus/changelog/+prometheus-module-left-sync.changed.md`,
   `adapters/peeringmanager/changelog/+peeringmanager-module-left-sync.changed.md`, and any other match of quickstart
   step 5.
-- [ ] T028 [US5] Run quickstart step 5 and fix each remaining match, then run `ruff check` and `ruff format --check`
+- [X] T028 [US5] Run quickstart step 5 and fix each remaining match, then run `ruff check` and `ruff format --check`
   in every adapter that has `ruff`.
 
 **Checkpoint**: commit "Remove text about adapter files and builds".

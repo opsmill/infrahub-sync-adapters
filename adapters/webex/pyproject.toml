@@ -18,8 +18,8 @@ dev = [
     "ty==0.0.32",
 ]
 
-# Development and tests use the Sync of this repository. This table is read by `uv` only: the adapter
-# file states the range above and no path.
+# `uv` reads this table: it takes `infrahub-sync-genericrestapi` from its directory in this repository,
+# and the lock records it as `source = { directory = "../genericrestapi" }`.
 # The path names the directory of the `genericrestapi` adapter in this repository. It is not editable and the
 # repository has no uv workspace, because both would make the lock record an `editable` source, which Sync refuses.
 [tool.uv.sources]
@@ -56,9 +56,9 @@ extend = "../../ruff.toml"
 known-first-party = ["infrahub_sync", "infrahub_sync_webex"]
 
 [tool.ruff.lint.extend-per-file-ignores]
-# The two modules were copies of `infrahub_sync/adapters/webex.py` and `webex_client.py` until those
-# modules left the Sync package (spec 031, T069); they keep the exceptions of `infrahub_sync/**.py` that
-# the copies needed.
+# The two modules came from `infrahub_sync/adapters/webex.py` and `webex_client.py` of
+# opsmill/infrahub-sync, which no longer holds them (spec 031, T069). This project is the only source of
+# the adapter; the modules keep the exceptions of `infrahub_sync/**.py` that they had there.
 "infrahub_sync_webex/**.py" = [
     "ANN401",   # Dynamically typed expressions (typing.Any) are disallowed
     "PLR0914",  # Too many local variables

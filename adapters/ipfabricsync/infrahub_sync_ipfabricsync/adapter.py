@@ -20,7 +20,7 @@ from infrahub_sync.configuration.credentials import declared_settings, is_regist
 logger = structlog.get_logger(__name__)
 
 try:
-    # The adapter file carries `ipfabric`; the Sync image does not install it.
+    # `ipfabric` is a dependency of this project; the Sync image does not install it.
     from ipfabric import IPFClient
 except ImportError:
     logger.exception("Failed to import ipfabric")

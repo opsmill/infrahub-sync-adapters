@@ -1,23 +1,24 @@
 # Webex adapter project
 
-This project builds the adapter file of the `webex` source adapter, which reads locations, workspaces,
+This project is the source of the `webex` source adapter, which reads locations, workspaces,
 devices and other JSON resources from the Webex API with GET requests. The recipe for an adapter project
 is [`adapters/README.md`](../README.md). The page for a user of the adapter is
 [`docs/docs/adapters/webex.mdx`](../../docs/docs/adapters/webex.mdx).
 
 ```bash
-uv run infrahub-sync adapters build adapters/webex --output /tmp/adapter-files   # from the repository root
-cd adapters/webex && uv run pytest                                               # the unit tests
+infrahub-sync adapters install adapters/webex --reason "Install the Webex source adapter"   # from the repository root
+cd adapters/webex && uv run pytest                                                     # the unit tests
 ```
 
 ## How this project differs from the recipe
 
-- **The adapter is built on the generic REST API adapter of the Sync package.** The adapter subclasses
-  `GenericrestapiAdapter` and `GenericrestapiModel` of `infrahub_sync.adapters.genericrestapi`, which is
-  part of Sync (specification 031, FR-076). The adapter file does not carry it: a run uses the version of
-  the Sync release that runs it.
-- **Two modules moved.** `infrahub_sync_webex/adapter.py` was a copy of `infrahub_sync/adapters/webex.py`,
-  and `infrahub_sync_webex/client.py` was a copy of `infrahub_sync/adapters/webex_client.py`. Both modules
+- **The adapter depends on the `genericrestapi` adapter of this repository.** The adapter subclasses
+  `GenericrestapiAdapter` and `GenericrestapiModel` of `infrahub_sync_genericrestapi.adapter`. The project
+  declares `infrahub-sync-genericrestapi` as a dependency and names its directory, `../genericrestapi`, in
+  `[tool.uv.sources]`; the lock records it as a `directory` source. See "Dependencies between adapters" in
+  the [README of the repository](../../README.md#dependencies-between-adapters).
+- **Two modules moved.** `infrahub_sync_webex/adapter.py` came from `infrahub_sync/adapters/webex.py`,
+  and `infrahub_sync_webex/client.py` came from `infrahub_sync/adapters/webex_client.py`. Both modules
   left the Sync package with task T069 of specification 031, so this project is the only source of the
   Webex adapter. The client subclasses `RestApiClient` of `infrahub_sync.adapters.rest_api_client`, and
   the adapter imports `get_value` of `infrahub_sync.adapters.utils`. Both helpers stay in the Sync package.

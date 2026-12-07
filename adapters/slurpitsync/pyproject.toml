@@ -3,9 +3,9 @@ name = "infrahub-sync-slurpitsync"
 version = "1.0.0"
 description = "Slurp'it source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
-# The adapter file carries `slurpit-sdk` and `python-toon`, which `slurpit-sdk` requires. Sync provides
-# `infrahub-sync` and every other library that the adapter or the client imports (`diffsync`,
-# `structlog`, `httpx`, `python-dotenv`): the build command leaves them out of the file.
+# The dependencies list what Sync does not provide: `slurpit-sdk` and `python-toon`, which `slurpit-sdk`
+# requires. Sync provides every other library that the adapter or the client imports (`diffsync`,
+# `structlog`, `httpx`, `python-dotenv`), so they are not dependencies of the adapter.
 # The range of `infrahub-sync` must agree with `sync_versions` in `infrahub-sync-adapter.json`.
 dependencies = [
     "infrahub-sync>=3.0.0a1,<4",
@@ -52,9 +52,9 @@ extend = "../../ruff.toml"
 known-first-party = ["infrahub_sync", "infrahub_sync_slurpitsync"]
 
 [tool.ruff.lint.extend-per-file-ignores]
-# The adapter module was a copy of `infrahub_sync/adapters/slurpitsync.py` until that module left the
-# Sync package (spec 031, T070); it keeps the exceptions of `infrahub_sync/**.py` and of
-# `infrahub_sync/adapters/**.py` that the copy needed.
+# The adapter module came from `infrahub_sync/adapters/slurpitsync.py` of opsmill/infrahub-sync, which no
+# longer holds it (spec 031, T070). This project is the only source of the adapter; the module keeps the
+# exceptions of `infrahub_sync/**.py` and of `infrahub_sync/adapters/**.py` that it had there.
 "infrahub_sync_slurpitsync/**.py" = [
     "ANN001",   # Missing type annotation for function argument
     "ANN002",   # Missing type annotation for `*args`

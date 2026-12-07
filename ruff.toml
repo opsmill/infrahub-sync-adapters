@@ -71,7 +71,7 @@ max-complexity = 33
 ]
 
 # Each version directory of the test adapter is the root of a standalone adapter project, not a
-# package: an `__init__.py` there would make it one and change what the build command reads.
+# package: an `__init__.py` there would make the directory a package, which an adapter project is not.
 "tests/fixtures/adapter_projects/**.py" = [
     "INP001",  # File is part of an implicit namespace package
 ]
