@@ -12,7 +12,8 @@ infrahub-sync adapters install adapters/netbox --reason "Install the NetBox sour
 ```
 
 The other projects are aci, genericrestapi, ipfabricsync, msgraphsync, nautobot, peeringmanager, prometheus, slurpitsync and webex.
-The IP Fabric project also needs the urllib3-future isolation index configured on the build worker.
+Installing the IP Fabric adapter needs access to the urllib3-future isolation index
+(https://jawah.github.io/urllib3.future/isolation/simple/), which its lock names.
 
 The locks of `peeringmanager` and `webex` record `genericrestapi` as a `directory` source, as described in
 "Dependencies between adapters" below. To install `peeringmanager` or `webex` from a commit where their locks record

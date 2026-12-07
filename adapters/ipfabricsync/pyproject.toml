@@ -30,12 +30,9 @@ dev = [
 # the rule on `.pth` files). The project of `urllib3-future` publishes a wheel without both, with the local
 # version `+isolation`, on its own package index. `[tool.uv.sources]` below takes `urllib3-future` from
 # that index, and `uv.lock` records that version and the SHA-256 of that wheel.
-# The build installs the versions and the SHA-256 values of `uv.lock`, and does not read `[tool.uv]`:
-# a project cannot name an index (spec 031, FR-066). The caller of the build names that index as an
-# additional index: the image build, CI and `invoke adapters.build-all` do, and a deployment adds it to
-# its package index setting to build this adapter from source (FR-082). The index cannot give the build
-# another file, for `urllib3-future` or for any other library: the download step refuses a wheel whose
-# SHA-256 `uv.lock` does not record.
+# `uv.lock` also records the address of that index. An install from the lock downloads that wheel
+# from that index and refuses a file whose SHA-256 differs from the one the lock records. The
+# computer that installs this adapter must therefore be able to reach that index.
 
 [tool.uv.sources]
 urllib3-future = { index = "urllib3-future-isolation" }
