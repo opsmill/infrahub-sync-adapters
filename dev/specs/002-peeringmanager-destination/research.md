@@ -54,7 +54,10 @@ Sources read on 2026-12-08:
   not JSON raises `ValueError` with a fixed message.
 - Reason: contract `destination-adapter.md` lists the exceptions that Sync classifies, and `failure-types.md` says that
   the adapter retries a 429 and Sync classifies what is left. `requests.RequestException` is an `OSError`, which
-  `verify` catches (`service/flow.py:1504`).
+  `verify` catches (`service/flow.py:1504`). The `ValueError` of an answer that is not JSON, or of a `next` chain
+  that loops, is not caught there and reaches Sync as a defect, with a fixed message (critique E3).
+- The schema-read method turns every failure into `DestinationSchemaReadError`, including a `TypeError`,
+  `KeyError` or `AttributeError` that a document with unexpected member types causes (critique E2).
 
 ## R5. Request and response components
 
@@ -86,8 +89,9 @@ Sources read on 2026-12-08:
   refuses a mapped attribute whose kind is outside the table (`_attribute_field`), with its own message, so the reader
   does not need to refuse it. `_choices` refuses a non-text choice (`runtime_schema/domain.py`), so integer enums are
   numbers without choices.
-- A dotted mapping (`status.value`) is written to its first segment. The kind comes from the request property of that
-  segment when it exists, otherwise from the response property at the full path.
+- A dotted mapping (`status.value`) is written to its first segment. Its kind comes from the response property at the
+  full path, which is the value that Sync reads back and compares, and from the request property of the first
+  segment when the response does not describe the full path (critique E9).
 - `optional` is true when the request component does not require the property, or when it is nullable, or when it is
   read-only. `default_value` is the request property's `default` when it is JSON text, number or boolean.
 

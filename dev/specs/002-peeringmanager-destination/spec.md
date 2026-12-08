@@ -226,7 +226,8 @@ a destination adapter outside its package yet, and because only the lead may wri
   variables.
 - **FR-014**: A failed read MUST raise Sync's `DestinationSchemaReadError` with a short reason (`unconfigured`,
   `credentials`, `timeout`, `unreachable`, `unauthorized`, `forbidden`, `invalid`) and a message that holds
-  exception type names only.
+  exception type names only. It MUST raise no other exception: a document whose members have unexpected types is
+  `invalid`.
 
 #### Shared Django REST Framework destination base
 
