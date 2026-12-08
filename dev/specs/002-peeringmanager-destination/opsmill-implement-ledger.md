@@ -112,3 +112,29 @@ Lint and format: `uv run --locked ruff check .`, `ruff format --check .` and `PY
 | Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
 |---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
 | test_peeringmanager_source_pages | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_source_pages.py | 2026-12-08T22:23:11Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 2 passed, 1 warning in 0.13s |
+
+## Chunk: Phase 6: User Story 4 - NetBox and Nautobot read their destination schema (NetBox)
+
+| Task | Outcome | Reason when not done |
+|------|---------|----------------------|
+| T022 | ✅ done | |
+
+Decisions worth flagging: NetBox sends a v2 token (`nbt_`) as `Bearer`, a v1 token as `Token`. Version 1.1.0; the lock records `genericrestapi` as a `directory` source, which no Sync version installs yet (research R1). The whole NetBox suite passes (92 tests).
+Lint and format: `uv run --locked ruff check .`, `ruff format --check .` and `PYTHONPATH=<sync> uv run --locked ty check` pass in `adapters/netbox`.
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
+| test_netbox_destination_schema | unit | cd adapters/netbox && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_netbox_destination_schema.py | 2026-12-08T22:23:42Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 4 passed, 1 warning in 0.14s |
+
+## Chunk: Phase 6: User Story 4 - NetBox and Nautobot read their destination schema (Nautobot)
+
+| Task | Outcome | Reason when not done |
+|------|---------|----------------------|
+| T023 | ✅ done | |
+
+Decisions worth flagging: Nautobot reads `api/swagger.json`; its fixture is written by hand (no published document). Version 1.1.0; the lock records `genericrestapi` as a `directory` source. The whole Nautobot suite passes (69 tests).
+Lint and format: `uv run --locked ruff check .`, `ruff format --check .` and `PYTHONPATH=<sync> uv run --locked ty check` pass in `adapters/nautobot`.
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
+| test_nautobot_destination_schema | unit | cd adapters/nautobot && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_nautobot_destination_schema.py | 2026-12-08T22:23:42Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 3 passed, 1 warning in 0.13s |

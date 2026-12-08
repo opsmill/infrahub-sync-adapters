@@ -89,8 +89,8 @@ description: "Tasks of Peering Manager as a Sync destination, and the destinatio
 
 **Independent Test**: the two test files below.
 
-- [ ] T022 [P] [US4] Give `NetboxAdapter` the mixin in `adapters/netbox/infrahub_sync_netbox/adapter.py`, with `schema/?format=json` and `Bearer` for a v2 token; add the `genericrestapi` dependency and path source to `adapters/netbox/pyproject.toml`; write `adapters/netbox/tests/test_netbox_destination_schema.py`
-- [ ] T023 [P] [US4] Give `NautobotAdapter` the mixin in `adapters/nautobot/infrahub_sync_nautobot/adapter.py`, with `swagger.json`; add the dependency and path source to `adapters/nautobot/pyproject.toml`; write `adapters/nautobot/tests/test_nautobot_destination_schema.py`
+- [X] T022 [P] [US4] Give `NetboxAdapter` the mixin in `adapters/netbox/infrahub_sync_netbox/adapter.py`, with `schema/?format=json` and `Bearer` for a v2 token; add the `genericrestapi` dependency and path source to `adapters/netbox/pyproject.toml`; write `adapters/netbox/tests/test_netbox_destination_schema.py`
+- [X] T023 [P] [US4] Give `NautobotAdapter` the mixin in `adapters/nautobot/infrahub_sync_nautobot/adapter.py`, with `swagger.json`; add the dependency and path source to `adapters/nautobot/pyproject.toml`; write `adapters/nautobot/tests/test_nautobot_destination_schema.py`
 
 ---
 
