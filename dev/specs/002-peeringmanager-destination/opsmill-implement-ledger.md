@@ -85,3 +85,17 @@ Lint and format: `uv run --locked ruff check .`: All checks passed; `ruff format
 | test_peeringmanager_client_settings | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_client_settings.py | 2026-12-08T22:22:41Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 20 passed, 1 warning in 0.14s (the three files together) |
 | test_peeringmanager_declaration | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_declaration.py | 2026-12-08T22:22:41Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 20 passed, 1 warning in 0.14s (the three files together) |
 | test_peeringmanager_apply | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_apply.py | 2026-12-08T22:22:41Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 20 passed, 1 warning in 0.14s (the three files together) |
+
+## Chunk: Phase 4: User Story 2 - The plan carries type checks from the live Peering Manager schema
+
+| Task | Outcome | Reason when not done |
+|------|---------|----------------------|
+| T019 | ✅ done | |
+| T020 | ✅ done | |
+
+Decisions worth flagging: the fingerprint test removes `affiliated` from the request component (it becomes read-only), a change that the plan consumes; a change to a nullable property's `required` does not change what Sync consumes, so it was not used.
+Lint and format: `uv run --locked ruff check .`, `ruff format --check .` and `PYTHONPATH=<sync> uv run --locked ty check` pass in `adapters/peeringmanager`.
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
+| test_peeringmanager_destination_schema | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_destination_schema.py | 2026-12-08T22:23:03Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 6 passed, 1 warning in 0.20s |

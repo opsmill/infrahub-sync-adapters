@@ -68,8 +68,8 @@ description: "Tasks of Peering Manager as a Sync destination, and the destinatio
 
 **Independent Test**: `adapters/peeringmanager/tests/test_peeringmanager_destination_schema.py`.
 
-- [ ] T019 [US2] Write `examples/infrahub_to_peering-manager/config.yml` for Peering Manager 1.11.1: `bgp/` endpoints, required slugs through transforms, writable identifiers, no connections (FR-023, research R15)
-- [ ] T020 [US2] Write `adapters/peeringmanager/tests/test_peeringmanager_destination_schema.py`: the document address, Sync's normalization and model building for each entry, every identifier writable, a computed property read-only, the fingerprint changes with a consumed property and not otherwise, every required property mapped
+- [X] T019 [US2] Write `examples/infrahub_to_peering-manager/config.yml` for Peering Manager 1.11.1: `bgp/` endpoints, required slugs through transforms, writable identifiers, no connections (FR-023, research R15)
+- [X] T020 [US2] Write `adapters/peeringmanager/tests/test_peeringmanager_destination_schema.py`: the document address, Sync's normalization and model building for each entry, every identifier writable, a computed property read-only, the fingerprint changes with a consumed property and not otherwise, every required property mapped
 
 ---
 
