@@ -1,0 +1,52 @@
+adapters/djangorestapi/infrahub_sync_djangorestapi/openapi.py
+  s_0d23ea8744f689::t_6c9087c1653184 14-17,348-349,374-375,425-426
+  s_0d23ea8744f689::t_23f2f54822e35e 29,356-373,376-377,379,388-401,411-412,418-420,429-430,433,440,442-443
+adapters/djangorestapi/tests/test_openapi_reader.py
+  s_0d23ea8744f689::t_c2b63a34e40fc2 5,15,386-467
+adapters/djangorestapi/tests/test_djangorestapi_destination.py
+  s_0d23ea8744f689::t_c2b63a34e40fc2 467-514
+  s_0d23ea8744f689::t_bfe7bf179a049c 13,452-466,515-540
+adapters/peeringmanager/infrahub_sync_peeringmanager/adapter.py
+  s_0d23ea8744f689::t_6c9087c1653184 37
+adapters/djangorestapi/tests/test_http_client.py
+  s_0d23ea8744f689::t_c2b63a34e40fc2 187
+  s_0d23ea8744f689::t_2304c5e16cbae6 5-7,178-186,188-202
+dev/specs/002-peeringmanager-destination/plan.md
+  s_0d23ea8744f689::t_840dda27b69e53 74
+dev/specs/002-peeringmanager-destination/spec.md
+  s_0d23ea8744f689::t_840dda27b69e53 219-224
+dev/specs/002-peeringmanager-destination/tasks.md
+  s_0d23ea8744f689::t_840dda27b69e53 125-135,148-149
+dev/specs/002-peeringmanager-destination/contracts/openapi-reader.md
+  s_0d23ea8744f689::t_840dda27b69e53 64-65
+dev/specs/002-peeringmanager-destination/research.md
+  s_0d23ea8744f689::t_840dda27b69e53 116-118,220-236
+adapters/djangorestapi/pyproject.toml
+  s_0d23ea8744f689::t_6c9087c1653184 58-63
+adapters/djangorestapi/infrahub_sync_djangorestapi/adapter.py
+  s_0d23ea8744f689::t_6c9087c1653184 26-28,44,109-111,125-128,166-167,207-208,231-232,331-337,390-391,419-428,437-438,457-458
+  s_0d23ea8744f689::t_c2b63a34e40fc2 45
+adapters/djangorestapi/infrahub_sync_djangorestapi/http_client.py
+  s_0d23ea8744f689::t_6c9087c1653184 69,143-148,150-161
+  s_0d23ea8744f689::t_23f2f54822e35e 61
+adapters/djangorestapi/changelog/+django-rest-framework-destination-base.added.md
+  s_0d23ea8744f689::t_2e7c9d48f802be 2
+dev/specs/002-peeringmanager-destination/opsmill-implement-ledger.md
+  s_0d23ea8744f689::t_0218c556144dc6 227-256
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1f04e136286f8533abc9783e51c6255820b03651",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
