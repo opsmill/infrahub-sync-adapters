@@ -1,0 +1,184 @@
+# Research: Peering Manager as a Sync destination
+
+Sources read on 2026-12-08:
+
+- Sync worktree `/Users/bkohler/automation/opsmill/infrahub-sync/.worktrees/write-non-infrahub-destinations`, branch
+  `036-write-non-infrahub-destinations`, commit `ce6da46eb`: the design
+  `docs/superpowers/specs/2026-12-08-write-non-infrahub-destinations-design.md`, `dev/specs/036-write-non-infrahub-destinations/`
+  (`spec.md`, `contracts/`), `infrahub_sync/plan/peer_resolver.py`, `plan/write_surface.py`,
+  `plan/destination_check.py`, `plan/models.py`, `plan/keying.py`, `plan/derive.py:508-519`,
+  `runtime_schema/domain.py`, `runtime_schema/models.py`, `runtime_schema/projection.py:148-162`,
+  `configuration/capabilities.py:35-41, 194-263`, `generator/__init__.py:45-75`, `service/flow.py:1474-1509`,
+  `service/failure_cause.py:245-283`, `adapters/infrahub.py:469-653, 1907-1986`,
+  `tests/adapter_files/destination_adapters.py`.
+- The OpenAPI document of the Peering Manager demo, `https://demo.peering-manager.net/api/schema/?format=json`,
+  version 1.11.1, downloaded read-only on 2026-12-08 (2 001 270 bytes).
+- `contrib/openapi.json` of NetBox at tag `v4.7.6` (14 860 527 bytes).
+- The URL configuration of Nautobot `v3.3.0` (`nautobot/core/api/urls.py`), NetBox `v4.7.6` (`netbox/netbox/urls.py`)
+  and Peering Manager (`peering_manager/urls.py`).
+
+## R1. Where the shared code lives
+
+- Decision: in the `genericrestapi` adapter project, as `http_client.py`, `openapi.py` and `drf.py`. NetBox and
+  Nautobot declare a dependency on `infrahub-sync-genericrestapi` with a path source, as Peering Manager does.
+- Reason: constitution Principle I requires each directory under `adapters/` to hold a declaration and an adapter, so a
+  library-only project is not allowed. Principle III requires one source for shared code. Peering Manager and Webex
+  already depend on `genericrestapi`, and design decision 5 says to reuse genericrestapi.
+- Consequence: the NetBox and Nautobot locks record `source = { directory = "../genericrestapi" }`. Sync refuses every
+  local source in a lock (`adapter-source-local-path`, `infrahub_sync/adapter_files/source_archive.py:26` at
+  `ce6da46eb`) until spec 001 FR-008 lands. Peering Manager and Webex are already in that state. The README states it.
+- Alternatives: a new project `adapters/openapi` (breaks Principle I, and needs the same `directory` source); a copy
+  in each adapter (breaks Principle III).
+
+## R2. The Generic REST adapter keeps Sync's client for its own reads
+
+- Decision: `GenericrestapiAdapter._create_rest_client` keeps building Sync's `RestApiClient`. The destination base
+  overrides it and builds the new client.
+- Reason: the design says genericrestapi keeps importing `RestApiClient` from Sync until the move of the Infrahub
+  module decides where it goes. Webex, which subclasses the Generic REST adapter, keeps its behavior.
+
+## R3. Pagination
+
+- Decision: a list read follows `next` until it is empty. Each next request is built from the configured scheme, host
+  and port, plus the path and query of `next`. The read stops with an error after 10 000 pages, or when a `next`
+  address repeats.
+- Reason: the token must never go to another host, and a Peering Manager behind a TLS proxy often writes `http://` in
+  `next`. Django REST Framework builds `next` from the request, so its path and query are correct.
+- A page is a mapping with `results`; an answer that is a list is one page.
+
+## R4. Retries and errors
+
+- Decision: a 429 is retried at most 3 times. The delay is `Retry-After` in seconds, capped at 60, or 1 second when the
+  header is missing or is a date. No other status is retried. A failed request raises the exception of `requests`
+  (`HTTPError` after `raise_for_status`, so it carries its response; `ConnectionError`; `Timeout`). An answer that is
+  not JSON raises `ValueError` with a fixed message.
+- Reason: contract `destination-adapter.md` lists the exceptions that Sync classifies, and `failure-types.md` says that
+  the adapter retries a 429 and Sync classifies what is left. `requests.RequestException` is an `OSError`, which
+  `verify` catches (`service/flow.py:1504`).
+
+## R5. Request and response components
+
+- Decision: the endpoint of a mapping entry is the path of the document that ends with `/<mapping>/` and holds no
+  `{`. The request component is the schema of the path's POST request body; the response component is the item
+  schema of `results` in the GET answer, or the POST answer when there is no GET. Wrappers are removed in this
+  order: `$ref` (local `#/components/schemas/` only), `oneOf` or `anyOf` (the first branch that is not null; an array
+  branch is skipped for a request body), `allOf` with one item.
+- Reason: names differ by endpoint: Peering Manager uses `WritableConnectionRequest` and also `CommunityRequest`;
+  NetBox wraps the request body in `oneOf` with an array branch.
+
+## R6. Attribute kinds
+
+| OpenAPI property | Kind |
+|---|---|
+| `string` with `enum` | `Dropdown`, choices are the text values (null is left out and makes the attribute optional) |
+| `string`, format `email` | `Email` |
+| `string`, format `uri` | `URL` |
+| `string`, format `date-time` | `DateTime` |
+| `string`, format `ipv4`, `ipv6` | `IPHost` |
+| other `string` (including formats `date`, `uuid`, `decimal`) | `Text` |
+| `integer` (with or without `enum`) | `Number` |
+| `boolean` | `Boolean` |
+| `array` of a scalar | `List` |
+| `number` | `Float`, outside `ATTRIBUTE_TYPE_DOMAIN` |
+| object, or no type (JSON) | `JSON`, outside `ATTRIBUTE_TYPE_DOMAIN` |
+
+- Reason: `ATTRIBUTE_TYPE_DOMAIN` (`runtime_schema/models.py:36-54`) has no decimal number and no JSON object. Sync
+  refuses a mapped attribute whose kind is outside the table (`_attribute_field`), with its own message, so the reader
+  does not need to refuse it. `_choices` refuses a non-text choice (`runtime_schema/domain.py`), so integer enums are
+  numbers without choices.
+- A dotted mapping (`status.value`) is written to its first segment. The kind comes from the request property of that
+  segment when it exists, otherwise from the response property at the full path.
+- `optional` is true when the request component does not require the property, or when it is nullable, or when it is
+  read-only. `default_value` is the request property's `default` when it is JSON text, number or boolean.
+
+## R7. Identity
+
+- Decision: `human_friendly_id` lists the mapping's `identifiers`: `<field>__value` for an attribute, and
+  `<field>__<component>` for each component of the peer kind's human-friendly ID for a relationship (bare `<field>`
+  when the peer has none). `uniqueness_constraints` is empty and no attribute is unique.
+- Reason: Sync reads identity paths in the Infrahub form in several places: `plan/keying.py:152-200`,
+  `plan/destination_only_peer.py:155` (`f"{identifier_field}__value"`). `get_identifiers` takes the mapping's
+  `identifiers` first (`generator/__init__.py:58-66`). OpenAPI does not describe uniqueness, and a false `unique` would
+  make Sync add collision rules that the tool does not enforce.
+
+## R8. The schema-read class method
+
+- Decision: one mixin, `OpenApiSchemaReadMixin`, gives `read_destination_schema(package, branch)`. Each adapter sets
+  the schema address and its default settings as class attributes: `schema/?format=json` under `/api` for Peering
+  Manager and NetBox, `swagger.json` under `/api` for Nautobot. With a stored credential the token comes from the
+  context variable `_DESTINATION_TOKEN` of `infrahub_sync/configuration/capabilities.py`; not given gives the reason
+  `credentials`, and `None` reads without a token. Without a stored credential the token comes from the destination
+  setting `token`. Environment variables are never read.
+- Reason: contract FR-003; `_resolved_client_settings` (`capabilities.py:229-263`) shows the same rules for Infrahub.
+  Sync has no public reader of the variable: reported to the lead.
+- Error reasons: `unconfigured` (no `url`), `credentials`, `timeout`, `unreachable` (connection failure, or a status
+  other than 401 and 403), `unauthorized` (401), `forbidden` (403), `invalid` (not JSON, not OpenAPI 3).
+
+## R9. Peer lookup
+
+- Decision: the resolver sends a GET to the peer kind's endpoint with one query parameter for each identity component
+  that is a direct value on a one-segment mapping, named by the API property. It leaves out the names that Django REST
+  Framework reserves (`limit`, `offset`, `ordering`, `format`, `fields`, `exclude`, `brief`, `q`). It reads every page,
+  and keeps only the records whose values equal every identity component, comparing with Sync's `comparable_value`. A
+  component that refers to a peer is resolved first, and compared with the id of the record's peer. With no
+  component to filter or compare, it refuses with `PeerNotFoundError` before any request.
+- Reason: the document is not read at apply time, so the adapter cannot know which filters an endpoint accepts.
+  Django filter backends ignore an unknown parameter and return the whole list, so the comparison decides.
+
+## R10. Convergent write
+
+- Decision: a create looks its node up with the resolver's lookup. One match: PATCH that node. None: POST. Several:
+  `PeerAmbiguousError` naming the kind. An update sends a PATCH to `destination_id`. A delete raises
+  `SkippedDeleteOperation`. After the write, the resolver remembers the node id. Ids are text everywhere; an id made
+  of digits is sent as an integer.
+- Reason: a resume sends the uncertain operation again (`potenda/__init__.py:1318`), so a create that succeeded
+  before an interruption must not create a second node. Only the adapter calls `remember`
+  (`adapters/infrahub.py:2129`).
+
+## R11. Node reader
+
+- Decision: `read_planned_nodes` reads an update's node with a GET on `destination_id` (404 gives no node) and a
+  create's node with the lookup of R10. `DestinationNode.attributes` holds each planned attribute read at its full
+  mapping path; `peers` holds each relationship as the text ids of its peers. `planned_peers` resolves each planned
+  peer with a new resolver; a peer not found or ambiguous gives `None`.
+- Reason: `compare_planned_operation` (`plan/destination_check.py:104-137`).
+
+## R12. Reading a list of ids
+
+- Decision: the reference conversion of the Generic REST adapter reads each item of a many-peer field as a peer id when
+  it is not a mapping.
+- Reason: Peering Manager 1.11.1 answers `communities`, `import_routing_policies` and `export_routing_policies` as
+  lists of integers. The current code calls `.get` on each item and fails.
+
+## R13. Versions
+
+- Decision: `genericrestapi` 1.1.0, `peeringmanager` 1.2.0, `webex` 1.1.1 (lock only), `netbox` 1.1.0, `nautobot`
+  1.1.0, each with a changelog fragment. `sync_versions` stays `>=3.0.0a1,<4`.
+- Reason: spec 001 research R9: Sync keeps one checksum for each adapter name and version, and the checksum covers
+  the lock and the package. The versions of PR #1 are not tagged, but PR #1 and this pull request merge separately.
+  A higher lower bound would refuse the install on the spec 036 checkout that the lead uses, since no Sync release
+  holds spec 036 yet.
+
+## R14. Fixtures and the fake API
+
+- Decision: `development/trim_openapi.py` cuts a document down to the given paths and every component they refer to,
+  and writes the source address, version and paths into `info.x-recorded`. The Peering Manager fixture keeps the six
+  endpoints of the example; the NetBox fixture keeps sites, prefixes and their peers. The Nautobot fixture is written
+  by hand. The answers of the tests come from `tests/fake_api.py`, an in-memory API that answers GET (list with
+  pages and filters, detail), POST and PATCH like Django REST Framework, and records each request.
+- Reason: the lead allowed only the download of the demo's OpenAPI document. Nautobot publishes no document.
+
+## R15. The example
+
+- Decision: `examples/infrahub_to_peering-manager/config.yml` maps autonomous systems, BGP communities, routing
+  policies, BGP groups and internet exchanges to the 1.11.1 endpoints (`bgp/communities`, `bgp/routing-policies`),
+  maps the required `slug` and `value` fields, and leaves connections out.
+- Reason: in 1.11.1, `Connection.name` is read-only and no writable property identifies a connection, so a create
+  could never be keyed.
+
+## R16. Process notes
+
+- The context-mode tool failed (database version mismatch), so outputs were bounded with shell commands.
+- Hivemind failed to connect (certificate error), so no project memory was read or written.
+- The `before_specify` git hook was skipped (the branch existed). The agent-context hook was skipped because
+  `CLAUDE.md` is hand-written.
