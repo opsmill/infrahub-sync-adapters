@@ -2,7 +2,8 @@
 
 Moved from `tests/configuration/test_registered_adapter_authority.py` of the Sync repository, where it
 built the Peering Manager module of the Sync package (spec 031, T066). The adapter adds its own
-defaults to the settings and hands them to the generic REST adapter, which builds the client.
+defaults to the settings and hands them to the destination base of the `genericrestapi` adapter, which builds
+the client that writes and reads every page (`infrahub_sync_genericrestapi.http_client.HttpApiClient`).
 
 In a registered run, the settings are the whole authority: the adapter reads no variable of the worker
 for an address or a credential. Without the mark of a registered run, the variables of the
@@ -14,8 +15,8 @@ from __future__ import annotations
 
 from typing import Any
 
-import infrahub_sync_genericrestapi.adapter as generic_rest
 import pytest
+from infrahub_sync_genericrestapi import drf
 
 from infrahub_sync import SyncAdapter, SyncConfig
 from infrahub_sync_peeringmanager.adapter import PeeringmanagerAdapter
@@ -30,14 +31,14 @@ NAMESPACED_NAMES = tuple(f"{PREFIX}_{name}" for name in BARE_NAMES)
 
 @pytest.fixture
 def clients(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
-    """The arguments of each client that the generic REST adapter builds, in order."""
+    """The arguments of each client that the destination base builds, in order."""
     built: list[dict[str, Any]] = []
 
     def capture(**kwargs: Any) -> object:  # noqa: ANN401 - the arguments of the client, as the adapter passes them
         built.append(kwargs)
         return object()
 
-    monkeypatch.setattr(generic_rest, "RestApiClient", capture)
+    monkeypatch.setattr(drf, "HttpApiClient", capture)
     for name in (*BARE_NAMES, *NAMESPACED_NAMES):
         monkeypatch.delenv(name, raising=False)
     return built

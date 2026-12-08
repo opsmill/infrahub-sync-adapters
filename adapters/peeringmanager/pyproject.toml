@@ -1,7 +1,7 @@
 [project]
 name = "infrahub-sync-peeringmanager"
-version = "1.1.0"
-description = "Peering Manager source adapter of infrahub-sync."
+version = "1.2.0"
+description = "Peering Manager source and destination adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
 # The adapter depends on the `genericrestapi` adapter of this repository, which it names by its directory
 # in `[tool.uv.sources]` below.

@@ -57,3 +57,31 @@ formatted; `PYTHONPATH=<sync> uv run --locked ty check`: no diagnostic. Whole pr
 | test_openapi_reader | unit | cd adapters/genericrestapi && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_openapi_reader.py | 2026-12-08T22:21:45Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | ======================== 96 passed, 1 warning in 0.16s ========================= (the four files together) |
 | test_drf_destination | unit | cd adapters/genericrestapi && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_drf_destination.py | 2026-12-08T22:21:45Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | ======================== 96 passed, 1 warning in 0.16s ========================= (the four files together) |
 | test_genericrestapi_reference_conversion | unit | cd adapters/genericrestapi && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_genericrestapi_reference_conversion.py | 2026-12-08T22:21:45Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | ======================== 96 passed, 1 warning in 0.16s ========================= (the four files together) |
+
+## Chunk: Phase 3: User Story 1 - A team syncs Infrahub data into Peering Manager with a saved plan
+
+| Task | Outcome | Reason when not done |
+|------|---------|----------------------|
+| T014 | ✅ done | |
+| T015 | ✅ done | |
+| T016 | ✅ done | |
+| T017 | ✅ done | |
+| T018 | ✅ done | |
+
+Decisions worth flagging:
+- `PeeringmanagerAdapter` keeps its defaults in one table (`DEFAULT_SETTINGS`); the configuration's settings override
+  them, as before.
+- The example configuration (T019) is committed with this chunk, because the apply test reads it; T019 is ticked
+  with the schema test of the next chunk.
+- Version 1.2.0 in `pyproject.toml` and the declaration; `uv.lock` updated (genericrestapi 1.1.0 and its development
+  group).
+- The declaration test reads the declaration as Sync reads a source project: it adds `python_tag` and `platform`
+  (`infrahub_sync/adapter_files/source_archive.py:173-196`).
+Lint and format: `uv run --locked ruff check .`: All checks passed; `ruff format`: clean; `PYTHONPATH=<sync> uv run
+--locked ty check`: All checks passed.
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
+| test_peeringmanager_client_settings | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_client_settings.py | 2026-12-08T22:22:41Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 20 passed, 1 warning in 0.14s (the three files together) |
+| test_peeringmanager_declaration | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_declaration.py | 2026-12-08T22:22:41Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 20 passed, 1 warning in 0.14s (the three files together) |
+| test_peeringmanager_apply | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_apply.py | 2026-12-08T22:22:41Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 20 passed, 1 warning in 0.14s (the three files together) |

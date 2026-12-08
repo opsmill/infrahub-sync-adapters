@@ -54,11 +54,11 @@ description: "Tasks of Peering Manager as a Sync destination, and the destinatio
 
 **Independent Test**: `adapters/peeringmanager/tests/test_peeringmanager_apply.py` against the fake API.
 
-- [ ] T014 [US1] Make `PeeringmanagerAdapter` in `adapters/peeringmanager/infrahub_sync_peeringmanager/adapter.py` subclass `DjangoRestDestinationAdapter`, with its defaults in one table and the schema address `schema/?format=json`
-- [ ] T015 [US1] State `roles: ["source", "destination"]`, `destination_write_operations: ["create", "update"]` and `destination_schema_read: true` in `adapters/peeringmanager/infrahub-sync-adapter.json` (FR-021)
-- [ ] T016 [P] [US1] Point `adapters/peeringmanager/tests/test_peeringmanager_client_settings.py` at the new client of the destination base
-- [ ] T017 [P] [US1] Write `adapters/peeringmanager/tests/test_peeringmanager_declaration.py`: Sync parses the declaration as a source project, versions agree, the class offers the members of the contract
-- [ ] T018 [US1] Write `adapters/peeringmanager/tests/example_config.py` and `adapters/peeringmanager/tests/test_peeringmanager_apply.py`: the apply of the example under Peering Manager names, a resume that creates no second node, `verify` finds every operation matching, an update
+- [X] T014 [US1] Make `PeeringmanagerAdapter` in `adapters/peeringmanager/infrahub_sync_peeringmanager/adapter.py` subclass `DjangoRestDestinationAdapter`, with its defaults in one table and the schema address `schema/?format=json`
+- [X] T015 [US1] State `roles: ["source", "destination"]`, `destination_write_operations: ["create", "update"]` and `destination_schema_read: true` in `adapters/peeringmanager/infrahub-sync-adapter.json` (FR-021)
+- [X] T016 [P] [US1] Point `adapters/peeringmanager/tests/test_peeringmanager_client_settings.py` at the new client of the destination base
+- [X] T017 [P] [US1] Write `adapters/peeringmanager/tests/test_peeringmanager_declaration.py`: Sync parses the declaration as a source project, versions agree, the class offers the members of the contract
+- [X] T018 [US1] Write `adapters/peeringmanager/tests/example_config.py` and `adapters/peeringmanager/tests/test_peeringmanager_apply.py`: the apply of the example under Peering Manager names, a resume that creates no second node, `verify` finds every operation matching, an update
 
 ---
 

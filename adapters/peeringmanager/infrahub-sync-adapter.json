@@ -1,11 +1,17 @@
 {
   "format_version": 1,
   "name": "peeringmanager",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "sync_versions": ">=3.0.0a1,<4",
   "roles": [
-    "source"
+    "source",
+    "destination"
   ],
+  "destination_write_operations": [
+    "create",
+    "update"
+  ],
+  "destination_schema_read": true,
   "allowed_settings": [
     "api_endpoint",
     "auth_method",
