@@ -1,0 +1,55 @@
+adapters/djangorestapi/infrahub_sync_djangorestapi/openapi.py
+  s_0d23ea8744f689::t_732eabd17b30a0 350-378,417
+  s_0d23ea8744f689::t_f3e0a11a56c8f3 406
+  s_0d23ea8744f689::t_b3bbe2909afc32 449
+  s_0d23ea8744f689::t_ca8ae8689242d8 407-416,418-434,438-439,441-444,446-448,450-452,560-561
+adapters/djangorestapi/changelog/+django-rest-framework-destination-base.added.md
+  s_0d23ea8744f689::t_b4bb332290ccb9 2
+dev/specs/002-peeringmanager-destination/tasks.md
+  s_0d23ea8744f689::t_b4bb332290ccb9 144-147
+adapters/djangorestapi/tests/test_openapi_reader.py
+  s_0d23ea8744f689::t_68a7218486d1d7 24,500-513
+  s_0d23ea8744f689::t_d012cd65c22ed3 7,514-522
+dev/specs/002-peeringmanager-destination/research.md
+  s_0d23ea8744f689::t_b4bb332290ccb9 287-305
+adapters/djangorestapi/infrahub_sync_djangorestapi/adapter.py
+  s_0d23ea8744f689::t_22ce92174cd981 268,353-354,358-359
+  s_0d23ea8744f689::t_1df22237b3d287 40,64-65,122-123,223-232,235-251,365-366,372-375,475-476
+adapters/djangorestapi/infrahub_sync_djangorestapi/testing.py
+  s_0d23ea8744f689::t_68a7218486d1d7 71
+  s_0d23ea8744f689::t_87edd95a94b129 175
+  s_0d23ea8744f689::t_732eabd17b30a0 25-26,54-70,123-125,139-145,176-177
+  s_0d23ea8744f689::t_3f030e3c257661 146
+dev/specs/002-peeringmanager-destination/contracts/drf-destination.md
+  s_0d23ea8744f689::t_b4bb332290ccb9 48-51
+dev/specs/002-peeringmanager-destination/contracts/http-client.md
+  s_0d23ea8744f689::t_b4bb332290ccb9 49-50
+adapters/djangorestapi/tests/test_djangorestapi_destination.py
+  s_0d23ea8744f689::t_1f19fbc2712efd 14,663,685,689-693,695-696,700-747,749-753
+adapters/peeringmanager/tests/test_peeringmanager_apply.py
+  s_0d23ea8744f689::t_78aa713bbd2562 260,271-280
+  s_0d23ea8744f689::t_5b7ac42869b523 13,223-259,261-270
+dev/specs/002-peeringmanager-destination/opsmill-implement-report.md
+  s_0d23ea8744f689::t_b4bb332290ccb9 4,22,24-25,82-86,104,127
+  s_0d23ea8744f689::t_abd6157cf9b04f 128
+adapters/djangorestapi/infrahub_sync_djangorestapi/http_client.py
+  s_0d23ea8744f689::t_569ce03cc8df1f 205-208
+adapters/genericrestapi/tests/test_genericrestapi_reference_conversion.py
+  s_0d23ea8744f689::t_61db27a3c796e1 406-409
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8f33ffd535569d22ef46ddc9bedbe6f76637687b",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
