@@ -36,8 +36,10 @@ Prerequisites:
 
 The demo is shared and can be reset. Record its address and the time of each step in `quickstart-results.md`.
 
-1. Register `examples/infrahub_to_peering-manager/config.yml` as a configuration, with the stored credential as the
-   destination credential. Expected: no error finding.
+1. Create the stored credential `peering-manager-demo` with the demo token (the example's destination block names it),
+   then register `examples/infrahub_to_peering-manager/config.yml` as a configuration. Expected: no error finding.
+   If the Infrahub source refuses the `slug` fields that the transforms fill (critique P3), adjust the example and
+   record the change.
 2. `infrahub-sync configs validate <config> <version> --destination`. Expected: the job ends `done`, with the
    destination schema read.
 3. `infrahub-sync plan <config>`. Expected: create and update operations, a schema fingerprint, and a destination

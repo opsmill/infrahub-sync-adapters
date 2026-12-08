@@ -96,7 +96,7 @@ description: "Tasks of Peering Manager as a Sync destination, and the destinatio
 
 ## Phase 7: User Story 5 - The lead runs the example against the live systems (Priority: P3)
 
-- [ ] T024 [US5] Check that `dev/specs/002-peeringmanager-destination/quickstart.md` matches the final example, versions and commands
+- [X] T024 [US5] Check that `dev/specs/002-peeringmanager-destination/quickstart.md` matches the final example, versions and commands
 
 ---
 
