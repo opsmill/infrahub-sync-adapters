@@ -403,7 +403,10 @@ def test_a_list_of_only_empty_peer_entries_emits_an_empty_list(adapter: str) -> 
 @pytest.mark.parametrize("blank", BLANK_PEER_ENTRIES)
 def test_genericrestapi_skips_blank_peer_entries(blank: object) -> None:
     """Generic REST passes decoded JSON straight through, so a blank entry stays blank and is
-    skipped by the falsy check while the real peer beside it still resolves."""
+    skipped while the real peer beside it still resolves.
+
+    Note: until version 1.1.0, `0` was in `BLANK_PEER_ENTRIES` and was skipped as blank. From 1.1.0 an id of 0 is a
+    peer (`test_a_list_peer_whose_id_is_zero_is_kept`), and the empty object took its place here."""
     first, _ = PEER_IDS["genericrestapi"]
     payload = _peer_list_payload("genericrestapi", [blank, {"id": first, "name": FIRST_PEER_NAME}])
 

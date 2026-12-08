@@ -46,5 +46,6 @@ An authentication method that needs a value it was not given raises `ValueError`
 - A 429 is retried at most 3 times; the delay is `Retry-After` in seconds capped at 60, else 1 second.
 - Any status of 400 or more, after the retries, raises `requests.HTTPError` from `raise_for_status()`.
 - A transport failure raises the `requests` exception unchanged.
-- An answer that is not JSON raises `ValueError("The answer of the API is not JSON.")`.
+- A GET answer that is not JSON raises `ValueError("The answer of the API is not JSON.")`; a POST or PATCH answer that
+  is not JSON raises `requests.HTTPError` with that message and the response (critique E5).
 - No message of the client holds a token, a header, a body or an address.

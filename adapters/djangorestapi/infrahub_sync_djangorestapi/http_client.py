@@ -202,6 +202,10 @@ class HttpApiClient:
             return response.json()
         except requests.exceptions.JSONDecodeError:
             msg = "The answer of the API is not JSON."
+            if method in {"POST", "PATCH"}:
+                # A write whose answer cannot be read may have been applied: an `HTTPError` with the response lets
+                # Sync record a failed operation and classify it, instead of a defect.
+                raise requests.HTTPError(msg, response=response) from None
             raise ValueError(msg) from None
 
 

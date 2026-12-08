@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+import requests
 from diffsync import Adapter
 from example_config import example_config, recorded_document
 from infrahub_sync_djangorestapi import http_client
@@ -219,3 +220,61 @@ def test_a_second_plan_with_no_source_change_holds_no_operation(api: FakeDjangoR
     )
     reloaded.load()
     assert source.diff_to(reloaded).has_diffs()
+
+
+# --- Critique E9: a fake that applies only the filters and choices of the recorded document ----------------------
+
+
+@pytest.fixture
+def recorded_api(monkeypatch: pytest.MonkeyPatch) -> FakeDjangoRestApi:
+    fake = FakeDjangoRestApi.from_document(recorded_document(), list(ENDPOINTS), page_size=2)
+    monkeypatch.setattr(http_client.requests, "Session", lambda: fake)
+    return fake
+
+
+def test_the_apply_of_the_example_against_the_recorded_filters_and_choices(recorded_api: FakeDjangoRestApi) -> None:
+    operations = _plan()
+    _apply(_adapter(), operations)
+
+    _apply(_adapter(), operations)
+
+    assert {endpoint: len(recorded_api.records[endpoint]) for endpoint in ENDPOINTS} == {
+        "peering/autonomous-systems": 1,
+        "bgp/communities": 2,
+        "bgp/routing-policies": 1,
+        "peering/bgp-groups": 0,
+        "peering/internet-exchanges": 1,
+    }
+    reads = _adapter().read_planned_nodes(operations)
+    assert {compare_planned_operation(operation, reads[operation.operation_id]) for operation in operations} == {
+        "matches"
+    }
+
+
+def test_a_choice_that_peering_manager_does_not_list_is_refused_with_400(recorded_api: FakeDjangoRestApi) -> None:
+    operation = _operation(
+        "create",
+        "InfraBGPCommunity",
+        {"name": "odd"},
+        {"name": "odd", "label": "Odd", "value": "64500:1", "community_type": "sideways"},
+    )
+
+    with pytest.raises(requests.HTTPError) as raised:
+        _apply(_adapter(), [operation])
+
+    assert raised.value.response is not None
+    assert raised.value.response.status_code == 400
+    assert recorded_api.records["bgp/communities"] == []
+
+
+def test_a_filter_that_the_recorded_document_does_not_list_is_ignored(recorded_api: FakeDjangoRestApi) -> None:
+    """The 1.11.1 document lists no `import_routing_policies` filter for BGP groups, so the fake ignores it."""
+    recorded_api.add("peering/bgp-groups", {"name": "Group A", "slug": "group-a", "import_routing_policies": [1]})
+    recorded_api.add("peering/bgp-groups", {"name": "Group B", "slug": "group-b", "import_routing_policies": [2]})
+
+    answer = recorded_api.request(
+        "GET", "https://demo.peering-manager.net/api/peering/bgp-groups/?import_routing_policies=1"
+    )
+
+    assert "import_routing_policies" not in recorded_api.filters["peering/bgp-groups"]
+    assert answer.json()["count"] == 2

@@ -45,4 +45,8 @@ The body holds:
 After a successful write, the resolver remembers the node id under the operation's kind and identity. A failed
 request raises the `requests` exception with its response.
 
+A lookup sends only the filters that the list operation declares; without one, the kind's whole list is read once for
+the apply with `limit=1000` and kept up to date with the apply's writes (critique E8). A failed download of the
+OpenAPI document during an apply raises `DestinationSchemaReadError` before any write.
+
 `list_records` and every read let a `requests` exception through unchanged. Every read takes `""` as `null`.

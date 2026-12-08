@@ -11,6 +11,7 @@ import pytest
 import requests
 
 from infrahub_sync import SyncAdapter, SyncConfig
+from infrahub_sync.configuration.capabilities import DestinationSchemaReadError
 from infrahub_sync.plan.destination_check import DestinationNodeReader, compare_planned_operation
 from infrahub_sync.plan.errors import (
     MissingDestinationIdError,
@@ -659,7 +660,7 @@ def test_a_filter_that_the_list_operation_does_not_declare_is_not_sent(api: Fake
     node_id = resolver.resolve(peer_kind="TestCommunity", identity={"name": "a"}, referring_operation_id="op")
 
     lookups = [request for request in api.received if request.path == "/api/bgp/communities/"]
-    assert lookups[0].params == {}
+    assert lookups[0].params == {"limit": "1000"}
     assert node_id == "1"
 
 
@@ -681,17 +682,72 @@ def test_a_lookup_refused_with_400_reads_the_whole_list(monkeypatch: pytest.Monk
     node_id = resolver.resolve(peer_kind="TestCommunity", identity={"name": "a"}, referring_operation_id="op")
 
     lookups = [request.params for request in fake.received if request.path == "/api/bgp/communities/"]
-    assert lookups == [{"slug": "a"}, {}]
+    assert lookups == [{"slug": "a"}, {"limit": "1000"}]
     assert node_id == "1"
 
 
-def test_a_null_is_sent_as_null_when_the_document_cannot_be_read(api: FakeDjangoRestApi) -> None:
-    """The document fetch failing (here 404) is not reported as a refused write: the write itself decides."""
+@pytest.mark.parametrize(("status", "reason"), [(403, "forbidden"), (401, "unauthorized"), (500, "unreachable")])
+def test_a_failed_document_download_during_an_apply_is_a_schema_read_failure(
+    api: FakeDjangoRestApi, status: int, reason: str
+) -> None:
+    """The document is needed to write a `null`; a failed download is a failed schema read, raised before any write."""
     api.add("bgp/communities", {"id": 7, "slug": "a", "value": "1"})
+    api.documents["/api/schema/"] = COMMUNITY_DOCUMENT
+    api.fail_next(status, method="GET")
     adapter = _adapter()
     operation = _operation("update", "TestCommunity", {"name": "a"}, {"name": "a", "value": None}, None, "7")
 
-    node_id = adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
+    with pytest.raises(DestinationSchemaReadError) as raised:
+        adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
 
-    assert node_id == "7"
-    assert api.writes()[-1].body == {"slug": "a", "value": None}
+    assert raised.value.reason == reason
+    assert raised.value.__cause__ is None
+    assert api.writes() == []
+
+
+def test_a_write_answer_that_is_not_json_raises_an_http_error_with_its_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Critique E5: the write may have been applied, so Sync must record a failed operation, not a defect."""
+
+    class HtmlOnWrite(FakeDjangoRestApi):
+        def request(self, method: str, url: str, **kwargs: Any) -> requests.Response:  # noqa: ANN401
+            response = super().request(method, url, **kwargs)
+            if method == "POST":
+                response._content = b"<html>proxy page</html>"
+            return response
+
+    fake = HtmlOnWrite()
+    for endpoint in ("bgp/communities", "bgp/routing-policies", "net/connections", "peering/internet-exchanges"):
+        fake.records.setdefault(endpoint, [])
+    monkeypatch.setattr(http_client.requests, "Session", lambda: fake)
+    adapter = _adapter()
+
+    with pytest.raises(requests.HTTPError) as raised:
+        adapter.apply_planned_operation(operation=_community("transit"), peers=adapter.new_peer_resolver())
+
+    assert raised.value.response is not None
+    assert raised.value.response.status_code == 201
+    assert "proxy page" not in str(raised.value)
+
+
+def test_a_kind_without_an_exact_filter_is_listed_once_for_the_apply(api: FakeDjangoRestApi) -> None:
+    """Critique E8: the whole list is read once, with `limit`, and the nodes that the apply writes join it."""
+    api.add("bgp/communities", {"slug": "a", "value": "1"})
+    adapter = _adapter()
+    peers = adapter.new_peer_resolver()
+
+    adapter.apply_planned_operation(operation=_community("b"), peers=peers)
+    adapter.apply_planned_operation(operation=_community("c"), peers=peers)
+    reads_before = len(api.received)
+    peers._memo.clear()
+    found = [
+        peers.resolve(peer_kind="TestCommunity", identity={"name": name}, referring_operation_id="op")
+        for name in ("a", "b", "c")
+    ]
+
+    lists = [request for request in api.received if request.path == "/api/bgp/communities/" and request.method == "GET"]
+    assert len(lists) == 1
+    assert lists[0].params == {"limit": "1000"}
+    assert len(api.received) == reads_before
+    assert found == ["1", "2", "3"]

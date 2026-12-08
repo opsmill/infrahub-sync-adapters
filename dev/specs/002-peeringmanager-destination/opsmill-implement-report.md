@@ -1,7 +1,7 @@
 # Implementation report: Peering Manager as a Sync destination, through a Django REST Framework adapter base
 
 - Spec directory: `dev/specs/002-peeringmanager-destination`
-- Base commit: `3e32008` | Head commit: the commit that adds Phase 12, after `cd9e26a`
+- Base commit: `3e32008` | Head commit: the commit that adds Phase 13, after `5079d94`
 - Status: DONE. Every task is ticked, every new or changed test has a passing run, and a review took place.
 - Sync worktree: `write-non-infrahub-destinations`, read at `ce6da46eb`; the last runs are against `7f2b9261f`.
 
@@ -19,9 +19,10 @@
 | Phase 8: Polish (versions, fragments, README) | 5 | 5 / 0 / 0 | `02d259f` | |
 | Phase 9: rework after the critique and the product owner's decision | 11 | 11 / 0 / 0 | `4d597a2` | New adapter `djangorestapi` 1.0.0; NetBox and Nautobot back to PR #1; P1, E10, E1, E4, E7, E11 |
 | Phase 10: findings of the first medium review | 8 | 8 / 0 / 0 | `1f04e13` | Lazy imports instead of a higher `sync_versions` (research R19) |
-| Phase 11: findings of the final review | 1 | 1 / 0 / 0 | `0e9a739` | Two nits deferred (research R20) |
+| Phase 11: findings of the final review | 1 | 1 / 0 / 0 | `0e9a739` | Two nits deferred then, fixed in Phases 12 and 13 (research R20, R22) |
 | After the report: registered schema read, document drift | — | — | `cd9e26a` | Review finding 2 corrected (below) |
-| Phase 12: the nine findings of the last review, none deferred | 1 | 1 / 0 / 0 | the commit after `cd9e26a` | Each fix's test fails with the fix reverted; ty clean without the Sync checkout (research R21) |
+| Phase 12: the nine findings of the last review, none deferred | 1 | 1 / 0 / 0 | `5079d94` | Each fix's test fails with the fix reverted; ty clean without the Sync checkout (research R21) |
+| Phase 13: the deferred findings | 1 | 1 / 0 / 0 | the commit after `5079d94` | Document failure, peer id 0, E5, E6, E8, E9; each test fails with its fix reverted (research R22) |
 
 ## Tasks not completed
 
@@ -30,7 +31,6 @@ None. Items that wait for the lead, outside the task list (tasks.md, "Waiting fo
 - W1: the live quickstart against the Peering Manager demo. It needs Sync spec 031 T281, and a Sync version that accepts a
   `directory` source (spec 001 FR-008).
 - W2: the NetBox and Nautobot schema read, a follow-up after FR-008.
-- W3: the deferred critique findings E5, E6, E8 and E9.
 - W4: a public reader of the destination token in Sync.
 - W5: raise `sync_versions` once a Sync release holds spec 036.
 
@@ -79,6 +79,11 @@ None. Items that wait for the lead, outside the task list (tasks.md, "Waiting fo
 | netbox suite (unchanged) | unit | cd adapters/netbox && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:05:33Z | same | 88 passed, 1 warning in 0.58s |
 | nautobot suite (unchanged) | unit | cd adapters/nautobot && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:05:33Z | same | 66 passed, 1 warning in 0.31s |
 
+| djangorestapi suite (Phase 13 tests) | unit | cd adapters/djangorestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:09:59Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 105 passed, 1 warning in 0.68s |
+| peeringmanager suite (E9 tests) | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:09:59Z | same | 32 passed, 1 warning in 0.24s |
+| genericrestapi suite | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:09:59Z | same | 42 passed, 1 warning in 0.16s |
+| webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:09:59Z | same | 146 passed, 2 skipped, 2 warnings in 1.43s |
+
 Rows of the earlier chunks name test files that later moved from `genericrestapi` to `djangorestapi` (Phase 9); the
 last rows are the runs of the final code.
 
@@ -96,7 +101,7 @@ again.
 | important | djangorestapi/openapi.py | 118 | A `BlankEnum` branch made a choice nullable, so clearing it sent `null` | Fixed (T049) |
 | important | djangorestapi/adapter.py | 269 | The source read ignored `response_key_pattern` | Fixed (T049); the `requests` exception is kept (critique E1) |
 | important | djangorestapi/adapter.py | 277 | An empty-text identifier lost its key | Fixed (T049) |
-| nit | djangorestapi/adapter.py | 286 | A failed fetch of the OpenAPI document during an apply looks like a refused write | Fixed (Phase 12): `null` is sent and the write decides |
+| nit | djangorestapi/adapter.py | 286 | A failed fetch of the OpenAPI document during an apply looks like a refused write | Fixed (Phase 13): a schema-read failure before any write |
 | nit | djangorestapi/adapter.py | 311 | A single-value relationship with several peers wrote the first | Fixed (T049) |
 | nit | djangorestapi/openapi.py | 393 | Basic authentication without credentials was sent unauthenticated | Fixed (T049) |
 | nit | genericrestapi/adapter.py | 212 | A peer id of 0 is dropped | Fixed (Phase 12); the pinned test now checks an empty object |
@@ -118,6 +123,8 @@ again.
 | 9 | `testing.py` docstring | moved (text only, no test) |
 
 The eight findings of the first review are fixed, each with a test (research R19).
+
+Critique findings E5, E6, E8 and E9 are fixed too (Phase 13, research R22). No finding is deferred.
 
 ## Autonomous decisions
 

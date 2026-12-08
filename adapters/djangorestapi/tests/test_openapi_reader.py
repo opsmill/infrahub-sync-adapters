@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import importlib
 import json
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from infrahub_sync.runtime_schema.domain import normalize_destination_schema
 from infrahub_sync.runtime_schema.errors import UnsupportedSchemaSemanticsError
 from infrahub_sync.runtime_schema.models import build_runtime_models
 from infrahub_sync_djangorestapi import http_client
+from infrahub_sync_djangorestapi import openapi as openapi_module
 from infrahub_sync_djangorestapi.adapter import DjangorestapiModel
 from infrahub_sync_djangorestapi.openapi import (
     OpenApiDocumentError,
@@ -495,3 +497,26 @@ def test_a_blank_only_choice_is_not_nullable_and_clears_with_the_empty_text() ->
 
     assert empty_value(document, "net/sites", "kind") == ""  # noqa: PLC1901 - the empty text itself
     assert empty_value(DOCUMENT, "net/sites", "kind") is None
+
+
+# --- Critique E6: the private token names of Sync ---------------------------------------------------------------
+
+
+def test_the_private_token_names_of_sync_still_exist() -> None:
+    """Pins the names that `_given_destination_token` reads; a rename in Sync fails here first."""
+    capabilities = importlib.import_module("infrahub_sync.configuration.capabilities")
+
+    assert hasattr(capabilities, openapi_module.TOKEN_VARIABLE)
+    assert hasattr(capabilities, openapi_module.NOT_GIVEN_CLASS)
+
+
+def test_a_renamed_token_variable_is_refused_as_credentials(session: _Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    capabilities = importlib.import_module("infrahub_sync.configuration.capabilities")
+    monkeypatch.delattr(capabilities, openapi_module.TOKEN_VARIABLE)
+    package = _package(credential="target-credential", settings={"url": "https://target.example.invalid"})
+
+    with pytest.raises(DestinationSchemaReadError) as raised:
+        _Reader.read_destination_schema(package, None)
+
+    assert raised.value.reason == "credentials"
+    assert session.calls == []

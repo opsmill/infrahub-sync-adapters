@@ -284,3 +284,22 @@ with its fix reverted (a scripted check that reverts one fix at a time):
 
 The eight findings of the first review (R19) are all fixed, each with a test.
 
+## R22. The deferred findings, fixed (rule of the product owner: none deferred)
+
+Each fix has a test, seen to fail with its fix reverted.
+
+- A failed download of the OpenAPI document during an apply (needed to write a `null`) raises Sync's
+  `DestinationSchemaReadError` before any write, with the reason of the schema read (`unreachable`, `unauthorized`,
+  `forbidden`, `timeout`, `invalid`) and no HTTP error in its cause chain, so it is never a refused write. This
+  replaces the fallback of R20.
+- A peer id of 0 is a peer; the test that pinned 0 as a blank entry now checks an empty object, with a note.
+- E5: a POST or PATCH answer that is not JSON raises `requests.HTTPError` with the response; a GET keeps the
+  `ValueError` with its fixed message.
+- E6: the private names (`_DESTINATION_TOKEN`, `_NoDestinationToken`) are read in one function; an import or
+  attribute error gives the reason `credentials`; a test pins that the names exist in Sync.
+- E8: a kind whose lookup has no declared filter is listed once for the apply, with `limit=1000`, and the nodes that
+  the apply writes join that list. When the OpenAPI document cannot be read, that is remembered for the adapter
+  instance, so the lookups do not ask for it again.
+- E9: `FakeDjangoRestApi.from_document` applies only the filters that the recorded document lists for each endpoint,
+  and answers a choice outside the document's enums with 400. The Peering Manager apply tests run against it.
+

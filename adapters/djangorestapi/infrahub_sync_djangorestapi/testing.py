@@ -22,6 +22,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import requests
 
+from .openapi import list_query_parameters, request_choices
+
 PROXY_ADDRESS = "http://proxy.internal"
 """The scheme and host that the fake writes in `next`, as a tool behind a proxy does."""
 
@@ -49,6 +51,24 @@ class FakeDjangoRestApi:
     """Per endpoint, the properties that a read answers as `{"id": ...}`, as a foreign key is answered."""
     documents: dict[str, Any] = field(default_factory=dict)
     """Answers of GET by exact path, for example the OpenAPI document at `/api/schema/`."""
+    filters: dict[str, frozenset[str]] = field(default_factory=dict)
+    """Per endpoint, the query parameters that filter its list. An endpoint without an entry filters on every property
+    that its records hold; with an entry, any other parameter is ignored, as a tool ignores an unknown filter."""
+    choices: dict[str, dict[str, frozenset[Any]]] = field(default_factory=dict)
+    """Per endpoint, the allowed values of each choice property; a write with another value is answered with 400."""
+
+    @classmethod
+    def from_document(cls, document: dict[str, Any], endpoints: list[str], **kwargs: Any) -> FakeDjangoRestApi:  # noqa: ANN401
+        """A fake whose filters and choices are the ones that a recorded OpenAPI document lists for `endpoints`."""
+        fake = cls(**kwargs)
+        fake.documents[f"{fake.api_path}/schema/"] = document
+        for endpoint in endpoints:
+            key = endpoint.strip("/")
+            fake.records.setdefault(key, [])
+            fake.filters[key] = list_query_parameters(document, key)
+            fake.choices[key] = request_choices(document, key)
+        return fake
+
     received: list[RecordedRequest] = field(default_factory=list)
     queued: list[tuple[int, dict[str, str], str | None]] = field(default_factory=list)
     next_id: int = 1
@@ -100,6 +120,9 @@ class FakeDjangoRestApi:
             return _response(404, {"detail": "Not found."}, url)
         if node_id is None and method == "GET":
             return self._list(endpoint, params, url)
+        refused = self._refused_choice(endpoint, body) if method in {"POST", "PATCH"} else None
+        if refused is not None:
+            return _response(400, {refused: ["The value is not a valid choice."]}, url)
         if node_id is None and method == "POST":
             stored = self.add(endpoint, body or {})
             return _response(201, self._render(endpoint, stored), url)
@@ -112,6 +135,14 @@ class FakeDjangoRestApi:
             record.update(body or {})
             return _response(200, self._render(endpoint, record), url)
         return _response(405, {"detail": "Method not allowed."}, url)
+
+    def _refused_choice(self, endpoint: str, body: Any) -> str | None:  # noqa: ANN401 - a JSON body
+        """The first property of `body` whose value is not one of the endpoint's choices, or `None`."""
+        allowed = self.choices.get(endpoint, {})
+        for name, value in (body or {}).items():
+            if name in allowed and value not in allowed[name]:
+                return name
+        return None
 
     def _split(self, path: str) -> tuple[str | None, str | None]:
         """Split a path below the API path into an endpoint and a node id."""
@@ -141,7 +172,9 @@ class FakeDjangoRestApi:
         limit = int(params.pop("limit", self.page_size))
         offset = int(params.pop("offset", 0))
         records = self.records[endpoint]
-        known = {key for record in records for key in record}
+        known = self.filters.get(endpoint)
+        if known is None:
+            known = frozenset(key for record in records for key in record)
         for key, value in params.items():
             if key in known:
                 records = [record for record in records if _text(record.get(key)) == value]

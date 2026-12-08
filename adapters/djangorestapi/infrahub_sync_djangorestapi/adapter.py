@@ -37,7 +37,7 @@ import requests
 from infrahub_sync_genericrestapi.adapter import GenericrestapiAdapter, GenericrestapiModel
 
 from .http_client import HttpApiClient
-from .openapi import OpenApiSchemaReadMixin, empty_value, list_query_parameters, property_path
+from .openapi import OpenApiSchemaReadMixin, empty_value, list_query_parameters, property_path, schema_read_error
 
 if TYPE_CHECKING:
     from infrahub_sync import SchemaMappingField, SchemaMappingModel
@@ -61,6 +61,8 @@ class PeerResolver(Protocol):
 RESERVED_QUERY_PARAMETERS = frozenset({"limit", "offset", "ordering", "format", "fields", "exclude", "brief", "q"})
 """Query parameters that Django REST Framework and the tools give another meaning than a filter on a field."""
 NOT_FOUND = 404
+LIST_PAGE_SIZE = 1000
+"""The page size that a whole-list read asks for with `limit`."""
 BAD_REQUEST = 400
 
 
@@ -117,6 +119,8 @@ class DjangorestapiPeerResolver:
     def __init__(self, adapter: DjangorestapiAdapter) -> None:
         self._adapter = adapter
         self._memo: dict[tuple[str, bytes], str] = {}
+        # The whole list of each kind that has no exact filter for the identity, read once for the apply.
+        self._lists: dict[str, list[dict[str, Any]]] = {}
 
     @staticmethod
     def _key(kind: str, identity: Mapping[str, Any]) -> tuple[str, bytes]:
@@ -216,14 +220,34 @@ class DjangorestapiPeerResolver:
         accepted = self._adapter.query_parameters(entry)
         params = {name: value for name, value in params.items() if name in accepted}
         endpoint = self._adapter.endpoint_of(entry)
-        try:
-            records = self._adapter.client.list_all(endpoint, params=params or None)
-        except requests.HTTPError as exc:
-            # A tool that refuses a filter value (400) is asked for the whole list; the comparison below decides.
-            if not params or exc.response is None or exc.response.status_code != BAD_REQUEST:
-                raise
-            records = self._adapter.client.list_all(endpoint)
+        records: list[dict[str, Any]] | None = None
+        if params:
+            try:
+                records = self._adapter.client.list_all(endpoint, params=params)
+            except requests.HTTPError as exc:
+                # A tool that refuses a filter value (400) is asked for the whole list; the comparison decides.
+                if exc.response is None or exc.response.status_code != BAD_REQUEST:
+                    raise
+        if records is None:
+            records = self._whole_list(kind, endpoint)
         return [record for record in records if all(_matches(record, check) for check in checks)]
+
+    def _whole_list(self, kind: str, endpoint: str) -> list[dict[str, Any]]:
+        """Every record of `kind`, read once for the apply in pages of `LIST_PAGE_SIZE` (critique E8)."""
+        cached = self._lists.get(kind)
+        if cached is None:
+            cached = self._adapter.client.list_all(endpoint, params={"limit": LIST_PAGE_SIZE})
+            self._lists[kind] = cached
+        return cached
+
+    def record_written(self, kind: str, record: Mapping[str, Any]) -> None:
+        """Keep the whole list of `kind`, when it was read, in step with a node that the apply just wrote."""
+        cached = self._lists.get(kind)
+        node_id = node_id_of(record)
+        if cached is None or node_id is None:
+            return
+        cached[:] = [item for item in cached if node_id_of(item) != node_id]
+        cached.append(dict(record))
 
 
 def _matches(record: Mapping[str, Any], check: tuple[list[str], Any, bool]) -> bool:
@@ -241,6 +265,7 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
     client: HttpApiClient  # the base class declares the client of Sync; this subclass builds `HttpApiClient`
     _destination_address: str = ""
     _schema_document: Any = None
+    _document_unavailable: bool = False
 
     def _create_rest_client(self, settings: dict) -> HttpApiClient:  # ty: ignore[invalid-method-override]
         """Build the client that writes and reads every page, and keep the address for the binding."""
@@ -325,23 +350,29 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
         A lookup sends only these as filters, so a parameter that the tool does not know is never sent. Without the
         document the lookup reads the whole list, and the comparison of each record decides.
         """
+        if self._document_unavailable:
+            return frozenset()
         try:
             return list_query_parameters(self._document(), str(entry.mapping))
         except (requests.RequestException, ValueError, TypeError, AttributeError):
+            # Asked once for each adapter instance: the lookups of the apply then read whole lists.
+            self._document_unavailable = True
             return frozenset()
 
     def _written_value(self, entry: SchemaMappingModel, prop: str, value: Any) -> Any:  # noqa: ANN401 - JSON
         """The value to send for `prop`: `None` becomes `""` when the tool does not let the text property be null.
 
-        When the OpenAPI document cannot be read, `None` is sent, and the write itself shows whether the tool accepts
-        it: a failed read of the document is never reported as a refused write.
+        When the OpenAPI document cannot be read, the operation fails with Sync's `DestinationSchemaReadError` before
+        any write.
         """
         if value is not None:
             return value
         try:
             document = self._document()
-        except (requests.RequestException, ValueError):
-            return None
+        except (requests.RequestException, ValueError) as exc:
+            # A failed download of the document is a failed schema read (reason `unreachable`, `unauthorized`,
+            # `forbidden`, `timeout` or `invalid`), raised before any write, never a refused write.
+            raise schema_read_error(exc) from None
         return empty_value(document, str(entry.mapping), prop)
 
     # --- The write surface -------------------------------------------------------------------------------------
@@ -441,6 +472,8 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
             msg = f"The destination answered the write of operation {operation.operation_id!r} without a node id."
             raise ValueError(msg)
         peers.remember(operation.kind, operation.identity, node_id)
+        if isinstance(peers, DjangorestapiPeerResolver) and isinstance(answer, Mapping):
+            peers.record_written(operation.kind, answer)
         return node_id
 
     # --- The node reader of `verify` ---------------------------------------------------------------------------

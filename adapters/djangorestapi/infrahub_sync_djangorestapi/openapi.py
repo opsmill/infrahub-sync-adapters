@@ -347,6 +347,35 @@ def empty_value(document: Mapping[str, Any], mapping: str, prop: str) -> str | N
     return "" if schema.get("type") == "string" and not nullable else None
 
 
+def request_choices(document: Mapping[str, Any], mapping: str) -> dict[str, frozenset[Any]]:
+    """The allowed values of each choice property of the endpoint's request component (text or integer enums).
+
+    A choice that allows null or the empty text accepts them too.
+    """
+    reader = _Document(document)
+    item = reader.endpoint(mapping)
+    if item is None:
+        return {}
+    request = reader.request_component(item)
+    properties = request.get("properties")
+    choices: dict[str, frozenset[Any]] = {}
+    for name, schema in (properties if isinstance(properties, Mapping) else {}).items():
+        allowed: set[Any] = set()
+        branches = schema.get("oneOf", schema.get("anyOf")) if isinstance(schema, Mapping) else None
+        for branch in branches if isinstance(branches, Sequence) and not isinstance(branches, str) else [schema]:
+            resolved = branch
+            if isinstance(branch, Mapping) and isinstance(branch.get("$ref"), str):
+                resolved = reader.schemas.get(str(branch["$ref"]).removeprefix(_COMPONENT_PREFIX), {})
+            enum = resolved.get("enum") if isinstance(resolved, Mapping) else None
+            if isinstance(enum, Sequence) and not isinstance(enum, str):
+                allowed.update(item for item in enum if item is None or isinstance(item, (str, int)))
+        if allowed:
+            if isinstance(schema, Mapping) and schema.get("nullable"):
+                allowed.add(None)
+            choices[name] = frozenset(allowed)
+    return choices
+
+
 def list_query_parameters(document: Mapping[str, Any], mapping: str) -> frozenset[str]:
     """The names of the query parameters that the list operation of the endpoint `mapping` declares.
 
@@ -374,16 +403,53 @@ def list_query_parameters(document: Mapping[str, Any], mapping: str) -> frozense
 # --- The schema-read class method ----------------------------------------------------------------------------
 
 
+TOKEN_VARIABLE = "_DESTINATION_TOKEN"  # noqa: S105 - the name of a Sync variable, not a secret
+NOT_GIVEN_CLASS = "_NoDestinationToken"
+"""The private names of `infrahub_sync.configuration.capabilities` that hold the destination token. Sync exposes no
+public reader (spec 036 of Sync, FR-003); a test pins these names, so a rename in Sync fails a test here."""
+
+
+def schema_read_error(exc: Exception) -> Exception:
+    """Return the `DestinationSchemaReadError` of a failed schema read, with a short reason and type names only.
+
+    Used by `read_destination_schema` and by an apply that reads the document to write a `null`, so that a failed
+    download of the document is a failed schema read, never a refused write.
+    """
+    from infrahub_sync.configuration.capabilities import DestinationSchemaReadError
+
+    if isinstance(exc, requests.Timeout):
+        return DestinationSchemaReadError(f"destination schema read timed out: {type(exc).__name__}", reason="timeout")
+    if isinstance(exc, requests.HTTPError):
+        status = exc.response.status_code if exc.response is not None else None
+        reason = {UNAUTHORIZED: "unauthorized", FORBIDDEN: "forbidden"}.get(status or 0, "unreachable")
+        return DestinationSchemaReadError(f"destination refused the schema read: {type(exc).__name__}", reason=reason)
+    if isinstance(exc, requests.RequestException):
+        return DestinationSchemaReadError(f"destination schema read failed: {type(exc).__name__}", reason="unreachable")
+    # A document whose members have unexpected types, for example a `required` list that holds objects. Sync's
+    # contract allows `DestinationSchemaReadError` and nothing else for a read that fails.
+    return DestinationSchemaReadError(
+        f"destination schema document could not be read: {type(exc).__name__}", reason="invalid"
+    )
+
+
 def _given_destination_token() -> tuple[bool, str | None]:
     """Return whether Sync gave the destination token to this read, and the token.
 
-    Sync exposes no public reader of the token that `destination_token` gives (spec 036 of Sync, FR-003). This is the
-    one place that reads its context variable.
+    The one place that reads the private context variable of Sync. When the names are gone (a renamed variable in a
+    later Sync), the read is refused with the reason `credentials`, never with an import error.
     """
-    from infrahub_sync.configuration import capabilities
+    from infrahub_sync.configuration.capabilities import DestinationSchemaReadError
 
-    given = capabilities._DESTINATION_TOKEN.get()  # noqa: SLF001 - no public reader exists; reported to Sync
-    if isinstance(given, capabilities._NoDestinationToken):  # noqa: SLF001 - see above
+    try:
+        from infrahub_sync.configuration import capabilities
+
+        variable = getattr(capabilities, TOKEN_VARIABLE)
+        not_given = getattr(capabilities, NOT_GIVEN_CLASS)
+        given = variable.get()
+    except (ImportError, AttributeError):
+        msg = "the destination token of Sync cannot be read by this adapter version"
+        raise DestinationSchemaReadError(msg, reason="credentials") from None
+    if isinstance(given, not_given):
         return False, None
     return True, given
 
@@ -491,19 +557,5 @@ class OpenApiSchemaReadMixin:
             )
             document = client.get(cls.schema_document_path, params=dict(cls.schema_document_params))
             return snapshot_from_openapi(document, package.configuration)
-        except requests.Timeout as exc:
-            msg = f"destination schema read timed out: {type(exc).__name__}"
-            raise DestinationSchemaReadError(msg, reason="timeout") from None
-        except requests.HTTPError as exc:
-            status = exc.response.status_code if exc.response is not None else None
-            reason = {UNAUTHORIZED: "unauthorized", FORBIDDEN: "forbidden"}.get(status or 0, "unreachable")
-            msg = f"destination refused the schema read: {type(exc).__name__}"
-            raise DestinationSchemaReadError(msg, reason=reason) from None
-        except requests.RequestException as exc:
-            msg = f"destination schema read failed: {type(exc).__name__}"
-            raise DestinationSchemaReadError(msg, reason="unreachable") from None
-        except (ValueError, TypeError, KeyError, AttributeError) as exc:
-            # A document whose members have unexpected types, for example a `required` list that holds objects.
-            # Sync's contract allows `DestinationSchemaReadError` and nothing else for a read that fails.
-            msg = f"destination schema document could not be read: {type(exc).__name__}"
-            raise DestinationSchemaReadError(msg, reason="invalid") from None
+        except (requests.RequestException, ValueError, TypeError, KeyError, AttributeError) as exc:
+            raise schema_read_error(exc) from None

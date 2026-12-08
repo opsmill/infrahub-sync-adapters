@@ -141,6 +141,10 @@ critique findings that the lead made required are fixed.
 
 - [X] T050 Fix the nine findings of the last review, each with a test that fails with its fix reverted: blank-only choices, declared lookup filters with a 400 fallback, ambiguous and missing identity peers in verify, empty-text identifiers, the `next` path prefix, `response_key_pattern`, the documented settings of the destination, a clean `ty` without the Sync checkout, the fake API docstring (research R21)
 
+## Phase 13: The deferred findings (none deferred)
+
+- [X] T051 Fix the deferred findings, each with a test that fails with its fix reverted: a failed document download during an apply is a schema-read failure; a peer id of 0 is a peer (pinned test updated, with a note); E5, E6, E8 and E9 (research R22)
+
 ## Waiting for the lead (not tasks of this run)
 
 These steps need a live system or a Sync change that this run may not make. They are written as documentation, and
@@ -151,7 +155,6 @@ they are not failures of this run.
   (spec 001 FR-008).
 - W2: the NetBox and Nautobot schema read, in a follow-up once Sync accepts a `directory` source (spec.md, "Out of
   scope").
-- W3: the deferred critique findings E5, E6, E8 and E9 (research R17).
 - W4: a public reader of the destination token in Sync, to replace the read of `_DESTINATION_TOKEN`.
 - W5: raise `sync_versions` of `djangorestapi` and `peeringmanager` to the first published Sync release that holds
   spec 036 (research R19, finding 5).
