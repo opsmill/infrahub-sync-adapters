@@ -79,7 +79,7 @@ description: "Tasks of Peering Manager as a Sync destination, and the destinatio
 
 **Independent Test**: `adapters/peeringmanager/tests/test_peeringmanager_source_pages.py`.
 
-- [ ] T021 [US3] Write `adapters/peeringmanager/tests/test_peeringmanager_source_pages.py`: three pages read in full, pages read from the configured host only
+- [X] T021 [US3] Write `adapters/peeringmanager/tests/test_peeringmanager_source_pages.py`: three pages read in full, pages read from the configured host only
 
 ---
 

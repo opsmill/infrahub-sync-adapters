@@ -99,3 +99,16 @@ Lint and format: `uv run --locked ruff check .`, `ruff format --check .` and `PY
 | Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
 |---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
 | test_peeringmanager_destination_schema | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_destination_schema.py | 2026-12-08T22:23:03Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 6 passed, 1 warning in 0.20s |
+
+## Chunk: Phase 5: User Story 3 - Peering Manager as a source reads every page
+
+| Task | Outcome | Reason when not done |
+|------|---------|----------------------|
+| T021 | ✅ done | |
+
+Decisions worth flagging: none; the source reads through the same `list_records` of the destination base (FR-022).
+Lint and format: `uv run --locked ruff check .`, `ruff format --check .` and `PYTHONPATH=<sync> uv run --locked ty check` pass in `adapters/peeringmanager`.
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
+| test_peeringmanager_source_pages | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_source_pages.py | 2026-12-08T22:23:11Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 2 passed, 1 warning in 0.13s |
