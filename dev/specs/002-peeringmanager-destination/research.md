@@ -251,7 +251,36 @@ Sources read on 2026-12-08:
   fake API.
 - Kept as it is, against the review's suggestion: a failed read raises the `requests` exception, not the
   `ValueError` of the Generic REST adapter, because critique E1 (required by the lead) asks for it.
-- Deferred: a failed fetch of the OpenAPI document during an apply is reported as a refused write (nit); a peer id
-  of 0 in a list stays skipped, because `genericrestapi` pins it as a blank entry
-  (`test_genericrestapi_skips_blank_peer_entries`) and Django REST Framework ids start at 1.
+- Fixed later, under the rule that no review finding is deferred (R21): when the OpenAPI document cannot be read
+  during an apply, a `null` is sent as `null` and the write itself decides, so a failed fetch is never reported as a
+  refused write; a peer id of 0 in a list is kept as a peer (only `None`, `""` and `{}` are blank entries), and the
+  test that pinned 0 as blank now checks an empty object instead.
+
+## R21. The nine findings of the last review, and the version range
+
+All nine are fixed; none is deferred (rule of the product owner). Each fix has a test, and each test was seen to fail
+with its fix reverted (a scripted check that reverts one fix at a time):
+
+1. Blank-only choices: "allows blank" and "allows null" are tracked apart (`_filler`); clearing such a choice sends `""`.
+2. Lookups send only the filters that the list operation declares as query parameters (read from the OpenAPI document,
+   once for each adapter instance); a 400 on a filtered lookup reads the whole list; without the document, no filter
+   is sent.
+3. `_planned_record` catches `PeerAmbiguousError` (gives `(None, True)`) and `PeerNotFoundError` (gives `(None, False)`).
+4. `record_to_data` never drops an identifier that holds `""`.
+5. A `next` address without the path prefix of a proxy gets it back.
+6. `response_key_pattern` is honoured by every list read; a failed read still raises the `requests` exception (E1).
+7. Documented in the README and the example: the destination needs `url`, and a stored credential or `token`, in its
+   settings. The environment is not resolved for the schema read, against the lead's preferred option, because a
+   configuration package carries no registered-run mark: resolving the environment would send a stored credential's
+   token to an address from the worker's environment, which a registered run never does (R19, finding 2).
+8. `ty check` is clean in `djangorestapi` and `peeringmanager` with the locked 3.0.0a6 wheel, without `PYTHONPATH`:
+   the base types the resolver with its own `PeerResolver` Protocol of the same two members, and the tests import
+   the spec 036 modules at run time. `sync_versions` stays `>=3.0.0a1,<4` in `djangorestapi` and `peeringmanager`:
+   no published Sync release holds the spec 036 contract (3.0.0a7 is published without it, and 3.0.0a8 does not exist
+   yet), so no lower bound can name it. `djangorestapi` loads on any of these versions (lazy imports); Peering
+   Manager's declaration field `destination_schema_read` is refused by any Sync without spec 036, which is the
+   real gate. Raise the bound when Sync publishes spec 036 (tasks W5).
+9. The misplaced docstring of `testing.py` is fixed (no test: it is text only).
+
+The eight findings of the first review (R19) are all fixed, each with a test.
 

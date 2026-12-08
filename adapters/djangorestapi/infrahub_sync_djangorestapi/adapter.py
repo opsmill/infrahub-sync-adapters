@@ -31,23 +31,37 @@ use them, so that the adapter still loads as a source on a Sync version without 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 import requests
 from infrahub_sync_genericrestapi.adapter import GenericrestapiAdapter, GenericrestapiModel
 
 from .http_client import HttpApiClient
-from .openapi import OpenApiSchemaReadMixin, empty_value, property_path
+from .openapi import OpenApiSchemaReadMixin, empty_value, list_query_parameters, property_path
 
 if TYPE_CHECKING:
     from infrahub_sync import SchemaMappingField, SchemaMappingModel
     from infrahub_sync.plan.destination_check import DestinationNode, PlannedNodeRead
     from infrahub_sync.plan.models import DestinationBindingRecord, PlannedOperation, RelationshipReference
-    from infrahub_sync.plan.peer_resolver import PeerResolver
+
+
+class PeerResolver(Protocol):
+    """The peer resolver that an apply gives the adapter: the shape of Sync's `infrahub_sync.plan.peer_resolver.PeerResolver`.
+
+    Declared here, with the same two members, so that the type check does not need a Sync version that holds spec 036.
+    """
+
+    def remember(self, kind: str, identity: Mapping[str, Any], node_id: str) -> None:
+        """Remember the node id of a completed write."""
+
+    def resolve(self, *, peer_kind: str, identity: Mapping[str, Any], referring_operation_id: str) -> str:
+        """Resolve one peer identity to one node id."""
+
 
 RESERVED_QUERY_PARAMETERS = frozenset({"limit", "offset", "ordering", "format", "fields", "exclude", "brief", "q"})
 """Query parameters that Django REST Framework and the tools give another meaning than a filter on a field."""
 NOT_FOUND = 404
+BAD_REQUEST = 400
 
 
 def api_id(node_id: str) -> int | str:
@@ -199,7 +213,16 @@ class DjangorestapiPeerResolver:
                 ),
                 peer_kind=kind,
             )
-        records = self._adapter.client.list_all(self._adapter.endpoint_of(entry), params=params or None)
+        accepted = self._adapter.query_parameters(entry)
+        params = {name: value for name, value in params.items() if name in accepted}
+        endpoint = self._adapter.endpoint_of(entry)
+        try:
+            records = self._adapter.client.list_all(endpoint, params=params or None)
+        except requests.HTTPError as exc:
+            # A tool that refuses a filter value (400) is asked for the whole list; the comparison below decides.
+            if not params or exc.response is None or exc.response.status_code != BAD_REQUEST:
+                raise
+            records = self._adapter.client.list_all(endpoint)
         return [record for record in records if all(_matches(record, check) for check in checks)]
 
 
@@ -290,13 +313,36 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
                 del data[field.name]
         return data
 
-    def _written_value(self, entry: SchemaMappingModel, prop: str, value: Any) -> Any:  # noqa: ANN401 - JSON
-        """The value to send for `prop`: `None` becomes `""` when the tool does not let the text property be null."""
-        if value is not None:
-            return value
+    def _document(self) -> Any:  # noqa: ANN401 - decoded JSON
+        """The tool's OpenAPI document, read once for the adapter instance."""
         if self._schema_document is None:
             self._schema_document = self.client.get(self.schema_document_path, params=dict(self.schema_document_params))
-        return empty_value(self._schema_document, str(entry.mapping), prop)
+        return self._schema_document
+
+    def query_parameters(self, entry: SchemaMappingModel) -> frozenset[str]:
+        """The query parameters that the list operation of `entry` declares; none when the document cannot be read.
+
+        A lookup sends only these as filters, so a parameter that the tool does not know is never sent. Without the
+        document the lookup reads the whole list, and the comparison of each record decides.
+        """
+        try:
+            return list_query_parameters(self._document(), str(entry.mapping))
+        except (requests.RequestException, ValueError, TypeError, AttributeError):
+            return frozenset()
+
+    def _written_value(self, entry: SchemaMappingModel, prop: str, value: Any) -> Any:  # noqa: ANN401 - JSON
+        """The value to send for `prop`: `None` becomes `""` when the tool does not let the text property be null.
+
+        When the OpenAPI document cannot be read, `None` is sent, and the write itself shows whether the tool accepts
+        it: a failed read of the document is never reported as a refused write.
+        """
+        if value is not None:
+            return value
+        try:
+            document = self._document()
+        except (requests.RequestException, ValueError):
+            return None
+        return empty_value(document, str(entry.mapping), prop)
 
     # --- The write surface -------------------------------------------------------------------------------------
 

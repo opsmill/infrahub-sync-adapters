@@ -29,7 +29,8 @@ source:
 destination:
   name: peeringmanager
   # A stored credential that holds a Peering Manager token. The demo address is the one that the
-  # Peering Manager documentation names.
+  # Peering Manager documentation names. The destination needs `url` here and a stored credential or a
+  # `token` setting: the schema read takes no address or token from the worker's environment variables.
   credential: peering-manager-demo
   settings:
     url: "https://demo.peering-manager.net"

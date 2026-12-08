@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import importlib
 import json
 from typing import Any
 
@@ -20,7 +21,6 @@ from infrahub_sync.plan.errors import (
 )
 from infrahub_sync.plan.identity import operation_id
 from infrahub_sync.plan.models import DestinationBindingRecord, PlannedOperation, RelationshipReference
-from infrahub_sync.plan.peer_resolver import PeerResolver
 from infrahub_sync.plan.write_surface import PlannedWriteDestination
 from infrahub_sync_djangorestapi import http_client
 from infrahub_sync_djangorestapi.adapter import DjangorestapiAdapter, DjangorestapiModel, DjangorestapiPeerResolver
@@ -123,7 +123,9 @@ def test_the_adapter_offers_the_write_surface_and_the_node_reader(api: FakeDjang
 
     assert isinstance(adapter, PlannedWriteDestination)
     assert isinstance(adapter, DestinationNodeReader)
-    assert isinstance(adapter.new_peer_resolver(), PeerResolver)
+    # Imported at run time: the Sync wheel of the lock predates spec 036, so the type check cannot resolve it.
+    sync_resolver = importlib.import_module("infrahub_sync.plan.peer_resolver").PeerResolver
+    assert isinstance(adapter.new_peer_resolver(), sync_resolver)
     assert adapter.destination_binding == DestinationBindingRecord(url=ADDRESS, branch=None)
     assert api.received == []
 
@@ -274,7 +276,7 @@ def test_a_refused_write_raises_the_http_error_with_its_response(api: FakeDjango
 
     assert raised.value.response is not None
     assert raised.value.response.status_code == 422
-    assert [request.method for request in api.received] == ["GET", "POST"]
+    assert [request.method for request in api.received if request.path != "/api/schema/"] == ["GET", "POST"]
 
 
 def test_verify_reads_matching_differing_and_missing_nodes(api: FakeDjangoRestApi) -> None:
@@ -625,3 +627,71 @@ def test_a_single_value_relationship_with_several_peers_is_refused(api: FakeDjan
         adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
 
     assert api.writes() == []
+
+
+# --- Lookup filters (final review, finding 2) ------------------------------------------------------------------
+
+
+def _community_list_document(*parameters: str) -> dict[str, Any]:
+    document = copy.deepcopy(COMMUNITY_DOCUMENT)
+    document["paths"]["/api/bgp/communities/"]["get"] = {
+        "parameters": [{"name": name, "in": "query", "schema": {"type": "string"}} for name in parameters]
+    }
+    return document
+
+
+def test_a_lookup_sends_only_the_filters_that_the_list_operation_declares(api: FakeDjangoRestApi) -> None:
+    api.add("bgp/communities", {"slug": "a", "value": "1"})
+    api.documents["/api/schema/"] = _community_list_document("slug")
+    resolver = DjangorestapiPeerResolver(_adapter())
+
+    resolver.resolve(peer_kind="TestCommunity", identity={"name": "a"}, referring_operation_id="op")
+
+    lookups = [request for request in api.received if request.path == "/api/bgp/communities/"]
+    assert lookups[0].params == {"slug": "a"}
+
+
+def test_a_filter_that_the_list_operation_does_not_declare_is_not_sent(api: FakeDjangoRestApi) -> None:
+    api.add("bgp/communities", {"slug": "a", "value": "1"})
+    api.documents["/api/schema/"] = _community_list_document("q", "id")
+    resolver = DjangorestapiPeerResolver(_adapter())
+
+    node_id = resolver.resolve(peer_kind="TestCommunity", identity={"name": "a"}, referring_operation_id="op")
+
+    lookups = [request for request in api.received if request.path == "/api/bgp/communities/"]
+    assert lookups[0].params == {}
+    assert node_id == "1"
+
+
+def test_a_lookup_refused_with_400_reads_the_whole_list(monkeypatch: pytest.MonkeyPatch) -> None:
+    class RefusesFilters(FakeDjangoRestApi):
+        def request(self, method: str, url: str, **kwargs: Any) -> requests.Response:  # noqa: ANN401
+            if "slug" in (kwargs.get("params") or {}):
+                self.fail_next(400)
+            return super().request(method, url, **kwargs)
+
+    fake = RefusesFilters()
+    for endpoint in ("bgp/routing-policies", "net/connections", "peering/internet-exchanges"):
+        fake.records.setdefault(endpoint, [])
+    fake.add("bgp/communities", {"slug": "a", "value": "1"})
+    fake.documents["/api/schema/"] = _community_list_document("slug")
+    monkeypatch.setattr(http_client.requests, "Session", lambda: fake)
+    resolver = DjangorestapiPeerResolver(_adapter())
+
+    node_id = resolver.resolve(peer_kind="TestCommunity", identity={"name": "a"}, referring_operation_id="op")
+
+    lookups = [request.params for request in fake.received if request.path == "/api/bgp/communities/"]
+    assert lookups == [{"slug": "a"}, {}]
+    assert node_id == "1"
+
+
+def test_a_null_is_sent_as_null_when_the_document_cannot_be_read(api: FakeDjangoRestApi) -> None:
+    """The document fetch failing (here 404) is not reported as a refused write: the write itself decides."""
+    api.add("bgp/communities", {"id": 7, "slug": "a", "value": "1"})
+    adapter = _adapter()
+    operation = _operation("update", "TestCommunity", {"name": "a"}, {"name": "a", "value": None}, None, "7")
+
+    node_id = adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
+
+    assert node_id == "7"
+    assert api.writes()[-1].body == {"slug": "a", "value": None}

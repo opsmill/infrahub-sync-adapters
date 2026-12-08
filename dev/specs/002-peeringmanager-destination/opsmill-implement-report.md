@@ -1,7 +1,7 @@
 # Implementation report: Peering Manager as a Sync destination, through a Django REST Framework adapter base
 
 - Spec directory: `dev/specs/002-peeringmanager-destination`
-- Base commit: `3e32008` | Head commit: the commit of this report, after `dd1c8b9`
+- Base commit: `3e32008` | Head commit: the commit that adds Phase 12, after `cd9e26a`
 - Status: DONE. Every task is ticked, every new or changed test has a passing run, and a review took place.
 - Sync worktree: `write-non-infrahub-destinations`, read at `ce6da46eb`; the last runs are against `7f2b9261f`.
 
@@ -20,7 +20,8 @@
 | Phase 9: rework after the critique and the product owner's decision | 11 | 11 / 0 / 0 | `4d597a2` | New adapter `djangorestapi` 1.0.0; NetBox and Nautobot back to PR #1; P1, E10, E1, E4, E7, E11 |
 | Phase 10: findings of the first medium review | 8 | 8 / 0 / 0 | `1f04e13` | Lazy imports instead of a higher `sync_versions` (research R19) |
 | Phase 11: findings of the final review | 1 | 1 / 0 / 0 | `0e9a739` | Two nits deferred (research R20) |
-| After the report: registered schema read, document drift | — | — | the commit of this report | Review finding 2 corrected (below) |
+| After the report: registered schema read, document drift | — | — | `cd9e26a` | Review finding 2 corrected (below) |
+| Phase 12: the nine findings of the last review, none deferred | 1 | 1 / 0 / 0 | the commit after `cd9e26a` | Each fix's test fails with the fix reverted; ty clean without the Sync checkout (research R21) |
 
 ## Tasks not completed
 
@@ -71,6 +72,13 @@ None. Items that wait for the lead, outside the task list (tasks.md, "Waiting fo
 | djangorestapi suite (registered-read test) | unit | cd adapters/djangorestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:49:32Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 95 passed, 1 warning in 0.18s |
 | peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:49:32Z | same | 29 passed, 1 warning in 0.25s |
 
+| djangorestapi suite (Phase 12 tests) | unit | cd adapters/djangorestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:05:33Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 99 passed, 1 warning in 0.16s |
+| genericrestapi suite (peer id 0 test) | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:05:33Z | same | 42 passed, 1 warning in 0.14s |
+| peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:05:33Z | same | 29 passed, 1 warning in 0.36s |
+| webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:05:33Z | same | 146 passed, 2 skipped, 2 warnings in 1.55s |
+| netbox suite (unchanged) | unit | cd adapters/netbox && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:05:33Z | same | 88 passed, 1 warning in 0.58s |
+| nautobot suite (unchanged) | unit | cd adapters/nautobot && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T23:05:33Z | same | 66 passed, 1 warning in 0.31s |
+
 Rows of the earlier chunks name test files that later moved from `genericrestapi` to `djangorestapi` (Phase 9); the
 last rows are the runs of the final code.
 
@@ -88,12 +96,28 @@ again.
 | important | djangorestapi/openapi.py | 118 | A `BlankEnum` branch made a choice nullable, so clearing it sent `null` | Fixed (T049) |
 | important | djangorestapi/adapter.py | 269 | The source read ignored `response_key_pattern` | Fixed (T049); the `requests` exception is kept (critique E1) |
 | important | djangorestapi/adapter.py | 277 | An empty-text identifier lost its key | Fixed (T049) |
-| nit | djangorestapi/adapter.py | 286 | A failed fetch of the OpenAPI document during an apply looks like a refused write | Deferred |
+| nit | djangorestapi/adapter.py | 286 | A failed fetch of the OpenAPI document during an apply looks like a refused write | Fixed (Phase 12): `null` is sent and the write decides |
 | nit | djangorestapi/adapter.py | 311 | A single-value relationship with several peers wrote the first | Fixed (T049) |
 | nit | djangorestapi/openapi.py | 393 | Basic authentication without credentials was sent unauthenticated | Fixed (T049) |
-| nit | genericrestapi/adapter.py | 212 | A peer id of 0 is dropped | Deferred: pinned as a blank entry by an existing test |
+| nit | genericrestapi/adapter.py | 212 | A peer id of 0 is dropped | Fixed (Phase 12); the pinned test now checks an empty object |
 | nit | djangorestapi/testing.py | 51 | Misplaced docstring | Fixed (T049) |
 | first review, 8 findings | djangorestapi | — | Basic authentication; runtime resolution of url and token; ambiguous and missing identity peers in verify (2); Sync version range; CA bundle path; update without an id; `next` path prefix | All fixed (Phase 10, T041 to T048); the version range by lazy imports (research R19) |
+
+### The nine findings of the last review (lead's list), all fixed
+
+| # | Finding | Fix and test (each test fails with its fix reverted) |
+|---|---|---|
+| 1 | Blank-only choices | "allows blank" and "allows null" tracked apart; `test_a_blank_only_choice_is_not_nullable_and_clears_with_the_empty_text` |
+| 2 | Lookup filters | only the query parameters that the list operation declares; a 400 reads the whole list; `test_a_filter_that_the_list_operation_does_not_declare_is_not_sent`, `test_a_lookup_refused_with_400_reads_the_whole_list` |
+| 3 | `_planned_record` | catches `PeerAmbiguousError` and `PeerNotFoundError`; `test_verify_reports_a_create_whose_identity_peer_is_ambiguous_as_differs` |
+| 4 | Empty-text identifiers | never dropped; `test_an_identifier_that_holds_the_empty_text_keeps_its_value` |
+| 5 | `next` path prefix | put back; `test_a_next_address_without_the_path_prefix_of_a_proxy_gets_it_back` |
+| 6 | `response_key_pattern` | honoured, errors pass through (E1); `test_the_source_read_honours_the_response_key_pattern` |
+| 7 | Destination settings | documented in the README and the example (url, and a stored credential or `token`); the environment is not resolved, because that would send a stored credential's token to an address from the worker's environment; `test_a_package_read_never_takes_the_address_or_the_token_from_the_environment` |
+| 8 | ty and the version range | ty clean with the locked 3.0.0a6 wheel (local `PeerResolver` Protocol, run-time imports in tests); `sync_versions` stays `>=3.0.0a1,<4` because no published Sync holds spec 036 |
+| 9 | `testing.py` docstring | moved (text only, no test) |
+
+The eight findings of the first review are fixed, each with a test (research R19).
 
 ## Autonomous decisions
 
@@ -114,6 +138,10 @@ again.
   did, would have sent a stored credential's token to an address from the worker's environment. The read now sets the
   mark itself; a test checks that the environment is not read.
 - Lazy imports checked: Peering Manager loads on the locked 3.0.0a6 wheel without the Sync checkout.
+- `sync_versions` is `>=3.0.0a1,<4` in `djangorestapi` and `peeringmanager`, unchanged: the spec 036 contract is in no
+  published Sync release (3.0.0a7 is published without it). Peering Manager's declaration field is the real gate.
+- NetBox's `ty check` without the Sync checkout reports 2 unresolved imports in `tests/test_netbox_benchmark_changes.py`;
+  that file is unchanged from PR #1. With the Sync checkout, ty passes.
 - The release script finds `djangorestapi` by glob, its `cache-keys` cover its package, and the release script's
   tests pass.
 - The constitution is out of date and was not amended: its adapter list lacks `djangorestapi`, and it says every

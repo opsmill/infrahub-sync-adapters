@@ -137,6 +137,10 @@ critique findings that the lead made required are fixed.
 
 - [X] T049 Fix the three important findings (blank-only choice, `response_key_pattern`, empty-text identifier) and three nits (basic without credentials, several peers for a single-value relationship, fake API docstring), each with a test; record the deferred ones (research R20)
 
+## Phase 12: The nine findings of the last review (none deferred)
+
+- [X] T050 Fix the nine findings of the last review, each with a test that fails with its fix reverted: blank-only choices, declared lookup filters with a 400 fallback, ambiguous and missing identity peers in verify, empty-text identifiers, the `next` path prefix, `response_key_pattern`, the documented settings of the destination, a clean `ty` without the Sync checkout, the fake API docstring (research R21)
+
 ## Waiting for the lead (not tasks of this run)
 
 These steps need a live system or a Sync change that this run may not make. They are written as documentation, and

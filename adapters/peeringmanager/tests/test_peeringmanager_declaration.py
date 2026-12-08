@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
+import importlib
 import inspect
 import json
 import tomllib
 from pathlib import Path
 
-from infrahub_sync.adapter_files.declaration import parse_declaration
-from infrahub_sync.adapter_files.libraries import PURE_PLATFORM, PURE_PYTHON_TAG
 from infrahub_sync_peeringmanager.adapter import PeeringmanagerAdapter
 
 PROJECT = Path(__file__).parents[1]
@@ -17,9 +16,13 @@ DECLARATION = PROJECT / "infrahub-sync-adapter.json"
 
 def test_sync_accepts_the_declaration_of_a_destination() -> None:
     """Read as Sync reads the declaration of a source project, which leaves out `python_tag` and `platform`."""
+    # Imported at run time: the Sync wheel of the lock predates registered adapters, so the type check cannot
+    # resolve these modules; the tests run against the Sync checkout of spec 036.
+    libraries = importlib.import_module("infrahub_sync.adapter_files.libraries")
+    parse_declaration = importlib.import_module("infrahub_sync.adapter_files.declaration").parse_declaration
     document = json.loads(DECLARATION.read_text(encoding="utf-8"))
-    document.setdefault("python_tag", PURE_PYTHON_TAG)
-    document.setdefault("platform", PURE_PLATFORM)
+    document.setdefault("python_tag", libraries.PURE_PYTHON_TAG)
+    document.setdefault("platform", libraries.PURE_PLATFORM)
 
     declaration = parse_declaration(json.dumps(document).encode())
 

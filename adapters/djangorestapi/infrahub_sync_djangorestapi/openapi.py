@@ -347,6 +347,30 @@ def empty_value(document: Mapping[str, Any], mapping: str, prop: str) -> str | N
     return "" if schema.get("type") == "string" and not nullable else None
 
 
+def list_query_parameters(document: Mapping[str, Any], mapping: str) -> frozenset[str]:
+    """The names of the query parameters that the list operation of the endpoint `mapping` declares.
+
+    An empty set when the document does not describe the endpoint or its parameters.
+    """
+    reader = _Document(document)
+    item = reader.endpoint(mapping)
+    parameters = _dig(item, "get", "parameters")
+    if not isinstance(parameters, Sequence) or isinstance(parameters, str):
+        return frozenset()
+    names: set[str] = set()
+    for parameter in parameters:
+        resolved = parameter
+        if isinstance(parameter, Mapping) and isinstance(parameter.get("$ref"), str):
+            # A parameter of `components/parameters`.
+            components = document.get("components")
+            shared = components.get("parameters") if isinstance(components, Mapping) else None
+            name = str(parameter["$ref"]).rsplit("/", 1)[-1]
+            resolved = shared.get(name) if isinstance(shared, Mapping) else None
+        if isinstance(resolved, Mapping) and resolved.get("in") == "query" and isinstance(resolved.get("name"), str):
+            names.add(resolved["name"])
+    return frozenset(names)
+
+
 # --- The schema-read class method ----------------------------------------------------------------------------
 
 

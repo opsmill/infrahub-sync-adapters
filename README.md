@@ -81,7 +81,13 @@ the Generic REST adapter:
   their identifiers, and reads nodes for `verify`.
 
 Its declaration states the role `source` only: a tool needs its own schema address and defaults, which a subclass such
-as Peering Manager gives. NetBox and Nautobot are source adapters only; their schema read comes once Sync accepts a
+as Peering Manager gives.
+
+A Peering Manager destination needs `url` in its settings, and either a stored credential (`credential:` in the
+destination block) or `token` in its settings. Sync reads the destination schema from the configuration package,
+as a registered run reads its settings: the `PEERING_MANAGER_*` environment variables of the worker are not read for
+it, so that a stored credential's token is never sent to an address taken from the worker's environment. Basic
+authentication works with `username` and `password` in the settings, not with a stored credential. NetBox and Nautobot are source adapters only; their schema read comes once Sync accepts a
 `directory` source.
 
 ## Reusing an adapter from another repository
