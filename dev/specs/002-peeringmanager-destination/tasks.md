@@ -23,10 +23,10 @@ description: "Tasks of Peering Manager as a Sync destination, and the destinatio
 
 **Purpose**: the recorded documents that every later test reads.
 
-- [ ] T001 Write `development/trim_openapi.py`, which keeps the given paths of an OpenAPI document and every component they refer to, and records the source in `info.x-recorded` (research R14)
-- [ ] T002 [P] Record `adapters/peeringmanager/tests/fixtures/peering-manager-1.11.1-openapi.json` from the demo document downloaded read-only on 2026-12-08, cut to the six endpoints of the example and their detail paths, plus `net/connections`
-- [ ] T003 [P] Record `adapters/netbox/tests/fixtures/netbox-4.7.6-openapi.json` from `contrib/openapi.json` of NetBox `v4.7.6`, cut to sites, prefixes and tenants
-- [ ] T004 [P] Write `adapters/nautobot/tests/fixtures/nautobot-handwritten-openapi.json` by hand in the drf-spectacular shape of Nautobot 3.3, labelled as written by hand in `info.x-recorded`
+- [X] T001 Write `development/trim_openapi.py`, which keeps the given paths of an OpenAPI document and every component they refer to, and records the source in `info.x-recorded` (research R14)
+- [X] T002 [P] Record `adapters/peeringmanager/tests/fixtures/peering-manager-1.11.1-openapi.json` from the demo document downloaded read-only on 2026-12-08, cut to the six endpoints of the example and their detail paths, plus `net/connections`
+- [X] T003 [P] Record `adapters/netbox/tests/fixtures/netbox-4.7.6-openapi.json` from `contrib/openapi.json` of NetBox `v4.7.6`, cut to sites, prefixes and tenants
+- [X] T004 [P] Write `adapters/nautobot/tests/fixtures/nautobot-handwritten-openapi.json` by hand in the drf-spectacular shape of Nautobot 3.3, labelled as written by hand in `info.x-recorded`
 
 ---
 

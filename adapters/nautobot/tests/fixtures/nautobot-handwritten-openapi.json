@@ -1,0 +1,116 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "API Documentation",
+  "version": "3.3.0 (3.3)",
+  "x-recorded": {
+   "source": "written by hand",
+   "recorded_on": "2026-12-08",
+   "paths_kept": ["/api/dcim/locations/", "/api/extras/statuses/"],
+   "note": "Nautobot publishes no OpenAPI document in its repository or its releases, and no Nautobot instance was used. This document is written by hand in the shape that drf-spectacular generates for Nautobot 3.3 (`/api/swagger.json`): UUID ids, statuses as related objects, and request components named `<X>Request`. A recorded document waits for the lead."
+  }
+ },
+ "paths": {
+  "/api/dcim/locations/": {
+   "get": {
+    "responses": {"200": {"content": {"application/json; version=3.3": {"schema": {"$ref": "#/components/schemas/PaginatedLocationList"}}}}}
+   },
+   "post": {
+    "requestBody": {"content": {"application/json; version=3.3": {"schema": {"oneOf": [{"$ref": "#/components/schemas/LocationRequest"}, {"type": "array", "items": {"$ref": "#/components/schemas/LocationRequest"}}]}}}},
+    "responses": {"201": {"content": {"application/json; version=3.3": {"schema": {"$ref": "#/components/schemas/Location"}}}}}
+   }
+  },
+  "/api/extras/statuses/": {
+   "get": {
+    "responses": {"200": {"content": {"application/json; version=3.3": {"schema": {"$ref": "#/components/schemas/PaginatedStatusList"}}}}}
+   },
+   "post": {
+    "requestBody": {"content": {"application/json; version=3.3": {"schema": {"$ref": "#/components/schemas/StatusRequest"}}}},
+    "responses": {"201": {"content": {"application/json; version=3.3": {"schema": {"$ref": "#/components/schemas/Status"}}}}}
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "PaginatedLocationList": {
+    "type": "object",
+    "properties": {
+     "count": {"type": "integer"},
+     "next": {"type": "string", "nullable": true, "format": "uri"},
+     "previous": {"type": "string", "nullable": true, "format": "uri"},
+     "results": {"type": "array", "items": {"$ref": "#/components/schemas/Location"}}
+    }
+   },
+   "PaginatedStatusList": {
+    "type": "object",
+    "properties": {
+     "count": {"type": "integer"},
+     "next": {"type": "string", "nullable": true, "format": "uri"},
+     "results": {"type": "array", "items": {"$ref": "#/components/schemas/Status"}}
+    }
+   },
+   "BulkWritableRelatedObjectRequest": {
+    "type": "object",
+    "properties": {"id": {"type": "string", "format": "uuid"}},
+    "required": ["id"]
+   },
+   "LocationRequest": {
+    "type": "object",
+    "properties": {
+     "name": {"type": "string", "minLength": 1, "maxLength": 255},
+     "description": {"type": "string", "maxLength": 255},
+     "facility": {"type": "string", "maxLength": 50},
+     "asn": {"type": "integer", "maximum": 4294967295, "minimum": 1, "format": "int64", "nullable": true},
+     "latitude": {"type": "string", "format": "decimal", "pattern": "^-?\\d{0,2}(?:\\.\\d{0,6})?$", "nullable": true},
+     "status": {"$ref": "#/components/schemas/BulkWritableRelatedObjectRequest"},
+     "parent": {"allOf": [{"$ref": "#/components/schemas/BulkWritableRelatedObjectRequest"}], "nullable": true},
+     "custom_fields": {"type": "object", "additionalProperties": {}}
+    },
+    "required": ["name", "status"]
+   },
+   "Location": {
+    "type": "object",
+    "properties": {
+     "id": {"type": "string", "format": "uuid", "readOnly": true},
+     "object_type": {"type": "string", "readOnly": true},
+     "display": {"type": "string", "readOnly": true},
+     "url": {"type": "string", "format": "uri", "readOnly": true},
+     "name": {"type": "string", "maxLength": 255},
+     "description": {"type": "string", "maxLength": 255},
+     "facility": {"type": "string", "maxLength": 50},
+     "asn": {"type": "integer", "format": "int64", "nullable": true},
+     "latitude": {"type": "string", "format": "decimal", "nullable": true},
+     "status": {"$ref": "#/components/schemas/BulkWritableRelatedObject"},
+     "parent": {"allOf": [{"$ref": "#/components/schemas/BulkWritableRelatedObject"}], "nullable": true},
+     "tree_depth": {"type": "integer", "nullable": true, "readOnly": true},
+     "custom_fields": {"type": "object", "additionalProperties": {}}
+    },
+    "required": ["display", "id", "name", "object_type", "status", "url"]
+   },
+   "BulkWritableRelatedObject": {
+    "type": "object",
+    "properties": {
+     "id": {"type": "string", "format": "uuid"},
+     "object_type": {"type": "string", "readOnly": true},
+     "url": {"type": "string", "format": "uri", "readOnly": true}
+    }
+   },
+   "StatusRequest": {
+    "type": "object",
+    "properties": {
+     "name": {"type": "string", "minLength": 1, "maxLength": 255},
+     "color": {"type": "string", "pattern": "^[0-9a-f]{6}$", "maxLength": 6}
+    },
+    "required": ["name"]
+   },
+   "Status": {
+    "type": "object",
+    "properties": {
+     "id": {"type": "string", "format": "uuid", "readOnly": true},
+     "name": {"type": "string", "maxLength": 255},
+     "color": {"type": "string", "maxLength": 6}
+    }
+   }
+  }
+ }
+}
