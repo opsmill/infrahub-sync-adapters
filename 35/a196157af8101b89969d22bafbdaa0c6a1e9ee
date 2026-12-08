@@ -1,0 +1,44 @@
+adapters/peeringmanager/infrahub_sync_peeringmanager/adapter.py
+  s_0d23ea8744f689::t_736eec02319845 1-7,10,12-13,21-30,33-34,36-41
+adapters/peeringmanager/tests/example_config.py
+  s_0d23ea8744f689::t_2919819aeddb68 1-30
+adapters/peeringmanager/infrahub-sync-adapter.json
+  s_0d23ea8744f689::t_86c49e2b4d7de6 4,7-8,10-14
+adapters/peeringmanager/tests/test_peeringmanager_client_settings.py
+  s_0d23ea8744f689::t_e1dd7e483fbdf8 5-6,34,41
+  s_0d23ea8744f689::t_9eb2ab97d922c7 19
+examples/infrahub_to_peering-manager/config.yml
+  s_0d23ea8744f689::t_b64a974a8f67c1 1-140
+adapters/peeringmanager/pyproject.toml
+  s_0d23ea8744f689::t_86c49e2b4d7de6 3-4
+adapters/peeringmanager/tests/test_peeringmanager_apply.py
+  s_0d23ea8744f689::t_c3007a2755c3fe 1-13,16-44,48-50,52-169
+  s_0d23ea8744f689::t_e4ffdaa3fac57e 51
+  s_0d23ea8744f689::t_9eb2ab97d922c7 14-15,45-47
+adapters/peeringmanager/tests/test_peeringmanager_declaration.py
+  s_0d23ea8744f689::t_d51fb8717b5807 1-4,6-10,12-18,25-39
+  s_0d23ea8744f689::t_327409ae9cd29e 5,11,19-24
+  s_0d23ea8744f689::t_b79f644e23b7ce 40-42
+adapters/peeringmanager/uv.lock
+  s_0d23ea8744f689::t_282908b80a1fd4 306,316-320,324
+dev/specs/002-peeringmanager-destination/opsmill-implement-ledger.md
+  s_0d23ea8744f689::t_72404aa0be2611 60-87
+dev/specs/002-peeringmanager-destination/tasks.md
+  s_0d23ea8744f689::t_6bdecb8feb675c 57-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "35a196157af8101b89969d22bafbdaa0c6a1e9ee",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
