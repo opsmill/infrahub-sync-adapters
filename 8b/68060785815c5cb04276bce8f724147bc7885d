@@ -1,0 +1,97 @@
+adapters/genericrestapi/infrahub-sync-adapter.json
+  s_b01bac2147913e::t_c3cc21406b2f58 58
+adapters/webex/changelog/+depends-on-genericrestapi.changed.md
+  s_b01bac2147913e::t_c3cc21406b2f58 1
+adapters/ipfabricsync/infrahub-sync-adapter.json
+  s_b01bac2147913e::t_c3cc21406b2f58 4
+adapters/ipfabricsync/pyproject.toml
+  s_b01bac2147913e::t_c3cc21406b2f58 3
+adapters/slurpitsync/infrahub-sync-adapter.json
+  s_b01bac2147913e::t_c3cc21406b2f58 4
+adapters/nautobot/infrahub-sync-adapter.json
+  s_b01bac2147913e::t_c3cc21406b2f58 4
+adapters/genericrestapi/pyproject.toml
+  s_b01bac2147913e::t_c3cc21406b2f58 3
+adapters/aci/infrahub-sync-adapter.json
+  s_b01bac2147913e::t_c3cc21406b2f58 4
+adapters/msgraphsync/infrahub-sync-adapter.json
+  s_b01bac2147913e::t_c3cc21406b2f58 4
+adapters/peeringmanager/infrahub-sync-adapter.json
+  s_b01bac2147913e::t_c3cc21406b2f58 4
+adapters/slurpitsync/pyproject.toml
+  s_b01bac2147913e::t_c3cc21406b2f58 3
+adapters/webex/pyproject.toml
+  s_b01bac2147913e::t_c3cc21406b2f58 3
+adapters/webex/infrahub-sync-adapter.json
+  s_b01bac2147913e::t_c3cc21406b2f58 4
+adapters/aci/pyproject.toml
+  s_b01bac2147913e::t_c3cc21406b2f58 3
+adapters/peeringmanager/pyproject.toml
+  s_b01bac2147913e::t_c3cc21406b2f58 3
+adapters/webex/README.md
+  s_b01bac2147913e::t_c3cc21406b2f58 81
+adapters/msgraphsync/README.md
+  s_b01bac2147913e::t_c3cc21406b2f58 90
+adapters/prometheus/pyproject.toml
+  s_b01bac2147913e::t_c3cc21406b2f58 3
+adapters/prometheus/infrahub-sync-adapter.json
+  s_b01bac2147913e::t_c3cc21406b2f58 4
+adapters/msgraphsync/pyproject.toml
+  s_b01bac2147913e::t_c3cc21406b2f58 3
+adapters/netbox/infrahub-sync-adapter.json
+  s_b01bac2147913e::t_c3cc21406b2f58 4
+adapters/peeringmanager/changelog/+depends-on-genericrestapi.changed.md
+  s_b01bac2147913e::t_c3cc21406b2f58 1
+adapters/netbox/pyproject.toml
+  s_b01bac2147913e::t_c3cc21406b2f58 3
+adapters/nautobot/pyproject.toml
+  s_b01bac2147913e::t_c3cc21406b2f58 3
+adapters/aci/uv.lock
+  s_f029e0e96f516c::t_e14e5fe1889fbc 306
+adapters/genericrestapi/uv.lock
+  s_f029e0e96f516c::t_7d50b0888603ab 306
+adapters/ipfabricsync/uv.lock
+  s_f029e0e96f516c::t_228e67d7a86941 402
+adapters/msgraphsync/uv.lock
+  s_f029e0e96f516c::t_9bc2ae5ce8f141 659
+adapters/nautobot/uv.lock
+  s_f029e0e96f516c::t_dd9fe74e9e1cbc 306
+adapters/netbox/uv.lock
+  s_f029e0e96f516c::t_2366ceea219df8 310
+adapters/peeringmanager/uv.lock
+  s_f029e0e96f516c::t_58fc3646f9e883 306,320
+adapters/prometheus/uv.lock
+  s_f029e0e96f516c::t_7d3bc6cb2c2b84 306
+adapters/slurpitsync/uv.lock
+  s_f029e0e96f516c::t_3fe0f6f500a0f8 306
+adapters/webex/uv.lock
+  s_f029e0e96f516c::t_697e71caf7cefd 306,320
+dev/specs/001-adapters-workspace/overnight-2026-12-07.md
+  s_b01bac2147913e::t_9823393a0709ce 190-216
+dev/specs/001-adapters-workspace/tasks.md
+  s_b01bac2147913e::t_53d5af703afff8 183,187
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8b68060785815c5cb04276bce8f724147bc7885d",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    },
+    "s_f029e0e96f516c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f5607306-e3e7-4a52-bd7f-4f555dc38226",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}

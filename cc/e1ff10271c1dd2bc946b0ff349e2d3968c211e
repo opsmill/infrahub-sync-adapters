@@ -1,0 +1,47 @@
+development/adapter_release/tests/test_release.py
+  s_b01bac2147913e::t_ac4b3ea3c788d6 15,17,26,28-80,85-99,102-119,183-190,221-227,254,261-262,264,267,284,294-304,308,314-316,322-323,327-331,333-351,355-360,363-416,418-423,426-440,443-469,473,479-490,495-496,500-548,551,558,562-610,625-642,661-666,668-682,711-712,716-718,723-727,730-731
+  s_b01bac2147913e::t_1ae64563fe197a 478
+adapters/peeringmanager/changelog/+peeringmanager-module-left-sync.changed.md
+  s_b01bac2147913e::t_3317638d1b82c7 1
+README.md
+  s_b01bac2147913e::t_49549f0ea03479 137-138,142-148,160-167,170,173-177,180-183
+development/adapter_release/tests/conftest.py
+  s_b01bac2147913e::t_1ae64563fe197a 76
+  s_b01bac2147913e::t_7bd526abf0e981 65,67-70,75,77
+development/adapter_release/adapter_release/release.py
+  s_b01bac2147913e::t_e1157d92f6fce9 799-800
+  s_b01bac2147913e::t_7c05a80a88d259 54-55
+  s_b01bac2147913e::t_1ae64563fe197a 710,784-786
+  s_b01bac2147913e::t_d5a0db2cf63e54 11,13,26-28,38-43,50-52,56-61,74-75,95-99,102,105,114-118,130-153,207-214,216-217,219-284,290-292,295-298,303-311,315-320,323,329-334,346-353,358-359,370-371,384-386,388-393,396,398,400-403,405-410,413-428,431,434-538,542-544,546-547,553,556,560,562-569,574-588,595,597-601,607-611,613-616,626,628-629,631,637-642,644,650-652,656-661,665-669,676-677,688-689,694-696,700-707,709,715-720,722-728,730-731,734-738,740-779,787-798,801-806
+  s_b01bac2147913e::t_5ac62060e7ba5f 699
+  s_a92f64a5701aea::t_e1979ec01baa86 53
+development/adapter_release/adapter_release/cli.py
+  s_b01bac2147913e::t_422e5b10eaf4b8 10-20,45,51-53,57,65-72,75-79,81-93,104,106,109-126
+  s_b01bac2147913e::t_1ae64563fe197a 46
+.github/workflows/release-adapters.yml
+  s_b01bac2147913e::t_a4e7d7c180be1c 65-67,71,73-79,88,93,95,101-102,105,111-112,116-120,130,151-160,162-184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cce1ff10271c1dd2bc946b0ff349e2d3968c211e",
+  "prompts": {},
+  "sessions": {
+    "s_a92f64a5701aea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b6646cdc-761f-49ae-8ecb-fd1a240d5946",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    },
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}

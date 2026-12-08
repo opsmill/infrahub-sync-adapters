@@ -1,0 +1,30 @@
+dev/specs/001-adapters-workspace/overnight-2026-12-07.md
+  s_b01bac2147913e::t_47d5e3d09c5447 307-334,343
+  s_b01bac2147913e::t_bb1655811c77ee 335-342
+.github/workflows/release-adapters.yml
+  s_b01bac2147913e::t_6acc6840dcd48c 111-112,142-144
+dev/specs/001-adapters-workspace/contracts/release-script.md
+  s_b01bac2147913e::t_4a1992b06f6913 10-15,17-62,64,74-75,80,84-86,88-94,96
+  s_b01bac2147913e::t_6acc6840dcd48c 76-77,95
+  s_b01bac2147913e::t_a3b39537b5856a 97
+README.md
+  s_b01bac2147913e::t_6acc6840dcd48c 165-167
+dev/specs/001-adapters-workspace/quickstart.md
+  s_b01bac2147913e::t_4a1992b06f6913 67-71,74-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c9c3e57428b066775ace359811808d969b6e2751",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": null
+    }
+  }
+}

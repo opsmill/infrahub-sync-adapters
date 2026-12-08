@@ -1,0 +1,21 @@
+README.md
+  s_b01bac2147913e::t_22319d950eb1cb 15-16
+adapters/ipfabricsync/pyproject.toml
+  s_b01bac2147913e::t_790bf82ae38831 33-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e8faad7fb0d049446f1d5d75213d0df5f7eec424",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}

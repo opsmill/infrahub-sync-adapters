@@ -1,0 +1,25 @@
+development/adapter_release/tests/test_release.py
+  s_b01bac2147913e::t_0b3926e61b2a4a 378-404
+development/adapter_release/adapter_release/release.py
+  s_b01bac2147913e::t_a1e55a8e66a2ec 186,188
+  s_b01bac2147913e::t_0b3926e61b2a4a 409
+  s_b01bac2147913e::t_780f303786b121 415-416
+dev/specs/001-adapters-workspace/overnight-2026-12-07.md
+  s_b01bac2147913e::t_6a47fcc4d62895 159,171-172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f8cd37b8d47e8fc6b051fcb0d43ca22da9f45c43",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
