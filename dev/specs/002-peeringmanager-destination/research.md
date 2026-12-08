@@ -113,8 +113,9 @@ Sources read on 2026-12-08:
   Manager. With a stored credential the token comes from the context variable `_DESTINATION_TOKEN` of
   `infrahub_sync/configuration/capabilities.py`; not given gives the reason `credentials`, and `None` reads without a
   token; `auth_method: basic` gives the reason `credentials` before any request (critique E11, decided by the lead).
-  Without a stored credential the token comes from the destination setting `token`. Environment variables are never
-  read.
+  Without a stored credential, the address and the token (or the username and password of `basic`) are resolved
+  as the runtime client resolves them, with `select_runtime_credential` and the adapter's `*_env_vars` (review
+  finding 2): the settings only in a registered run. `verify_ssl` may be the path of a CA bundle (review finding 6).
 - Reason: contract FR-003; `_resolved_client_settings` (`capabilities.py:229-263`) shows the same rules for Infrahub.
   Sync has no public reader of the variable: reported to the lead.
 - Error reasons: `unconfigured` (no `url`), `credentials`, `timeout`, `unreachable` (connection failure, or a status
@@ -216,3 +217,20 @@ Sources read on 2026-12-08:
   plan. Django REST Framework refuses `null` for a text field that does not allow it.
 - Test: after an apply, the destination loaded with Sync's runtime models diffs empty against the planned data, and
   the same test fails when the rule is turned off.
+
+## R19. Findings of the medium review of 3e32008..4d597a2, carried into `djangorestapi`
+
+1. Basic authentication: supported from the settings; refused with a stored credential (reason `credentials`).
+2. The schema read resolves `url` and the credentials with `select_runtime_credential` and the adapter's variables.
+3. and 4. `_planned_record`: a peer of the identity that is ambiguous gives `(None, True)`, an identity without a
+   component gives `(None, False)`. A create whose identity peer is missing raises `PeerNotFoundError` from the
+   relationship write before any POST.
+5. Lazy imports, chosen over a higher `sync_versions`: 3.0.0a7 is published without the spec 036 contract and the
+   Sync checkout still reports 3.0.0a7, so the next pre-release (3.0.0a8) can neither be locked nor installed on the
+   checkout. `infrahub_sync.plan.*` and `infrahub_sync.configuration.capabilities` are imported inside the methods,
+   so `djangorestapi` loads as a source on an older Sync. Peering Manager's declaration (`destination_schema_read`)
+   already needs a Sync with spec 036. Raise `sync_versions` of both once that Sync release is published (tasks W5).
+6. A CA bundle path in `verify_ssl` reaches the schema read.
+7. An update without a destination id raises `MissingDestinationIdError` before any request.
+8. A `next` address without the path prefix of a proxy gets the prefix back (the part of the base path before its
+   longest tail that starts the path of `next`).

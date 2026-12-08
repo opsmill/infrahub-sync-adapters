@@ -55,6 +55,12 @@ extend = "../../ruff.toml"
 known-first-party = ["infrahub_sync", "infrahub_sync_djangorestapi"]
 
 [tool.ruff.lint.extend-per-file-ignores]
+# The names of Sync's saved-plan and destination contract (spec 036 of Sync) are imported inside the methods that use
+# them, so that the adapter still loads as a source on a Sync version without that contract.
+"infrahub_sync_djangorestapi/**.py" = [
+    "PLC0415",  # `import` should be at the top-level of a file
+]
+
 # The exceptions of `tests/**.py` at the root, and `INP001`: the tests are no package, so that their
 # names cannot be taken for the package `tests` of the repository root.
 "tests/**.py" = [

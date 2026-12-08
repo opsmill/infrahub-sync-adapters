@@ -34,7 +34,7 @@ class PeeringmanagerAdapter(DjangorestapiAdapter):
 
     schema_document_path: ClassVar[str] = "schema/"
     schema_document_params: ClassVar[dict[str, str]] = {"format": "json"}
-    schema_default_settings: ClassVar[dict[str, Any]] = {"api_endpoint": "/api", "auth_method": "token"}
+    schema_default_settings: ClassVar[dict[str, Any]] = DEFAULT_SETTINGS
 
     def __init__(self, target: str, adapter: SyncAdapter, config: SyncConfig, **kwargs) -> None:
         settings = {**DEFAULT_SETTINGS, **(adapter.settings or {})}

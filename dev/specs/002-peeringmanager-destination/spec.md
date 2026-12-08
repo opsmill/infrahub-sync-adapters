@@ -216,10 +216,12 @@ Additional acceptance scenarios of User Story 1, from the critique:
   `read_destination_schema(package, branch)`. It reads the document from the tool's schema address, ignores
   `branch`, and returns the snapshot of FR-005. It sends no request before it is called.
 - **FR-013**: When the destination block names a stored credential, the method MUST read the token from Sync's
-  destination token context variable, and refuse with the reason `credentials` when no token was given. Otherwise it
-  MUST read the token from the destination settings. It MUST NOT read a token or an address from environment
-  variables. A stored credential with `auth_method: basic` MUST be refused with the reason `credentials`, because
-  Sync gives the read one token only.
+  destination token context variable, and refuse with the reason `credentials` when no token was given. A stored
+  credential with `auth_method: basic` MUST be refused with the reason `credentials`, because Sync gives the read one
+  token only. Otherwise the address, the token, or the username and password of `basic`, MUST be resolved as the
+  runtime client resolves them (`select_runtime_credential`: the settings only in a registered run, the adapter's
+  environment variables first otherwise; review finding 2). `verify_ssl` MAY be a boolean or the path of a CA bundle
+  (review finding 6).
 - **FR-014**: A failed read MUST raise Sync's `DestinationSchemaReadError` with a short reason (`unconfigured`,
   `credentials`, `timeout`, `unreachable`, `unauthorized`, `forbidden`, `invalid`) and a message that holds
   exception type names only. It MUST raise no other exception: a document whose members have unexpected types is

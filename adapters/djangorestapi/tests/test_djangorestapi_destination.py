@@ -10,6 +10,7 @@ import requests
 from infrahub_sync import SyncAdapter, SyncConfig
 from infrahub_sync.plan.destination_check import DestinationNodeReader, compare_planned_operation
 from infrahub_sync.plan.errors import (
+    MissingDestinationIdError,
     PeerAmbiguousError,
     PeerNotFoundError,
     SkippedDeleteOperation,
@@ -448,3 +449,92 @@ def test_an_update_of_a_node_that_is_gone_is_a_stale_destination_id() -> None:
     assert isinstance(cause, requests.HTTPError)
     assert cause.response is not None
     assert cause.response.status_code == 404
+
+
+# --- Review findings 3, 4 and 7 --------------------------------------------------------------------------------
+
+
+def test_verify_reports_a_create_whose_identity_peer_is_ambiguous_as_differs(api: FakeDjangoRestApi) -> None:
+    api.add("peering/internet-exchanges", {"name": "IX-1"})
+    api.add("peering/internet-exchanges", {"name": "IX-1"})
+    adapter = _adapter()
+    identity = {"exchange": {"peer_kind": "TestExchange", "identity": {"name": "IX-1"}}, "vlan": 10}
+    operation = _operation(
+        "create",
+        "TestConnection",
+        identity,
+        {"vlan": 10},
+        [
+            RelationshipReference(
+                field="exchange", peer_kind="TestExchange", cardinality="one", peers=[{"name": "IX-1"}]
+            )
+        ],
+    )
+
+    read = adapter.read_planned_nodes([operation])[operation.operation_id]
+
+    assert (read.node, read.ambiguous) == (None, True)
+    assert compare_planned_operation(operation, read) == "differs"
+
+
+def test_verify_reports_a_create_whose_identity_peer_is_missing_as_missing(api: FakeDjangoRestApi) -> None:
+    adapter = _adapter()
+    identity = {"exchange": {"peer_kind": "TestExchange", "identity": {"name": "absent"}}, "vlan": 10}
+    operation = _operation(
+        "create",
+        "TestConnection",
+        identity,
+        {"vlan": 10},
+        [
+            RelationshipReference(
+                field="exchange", peer_kind="TestExchange", cardinality="one", peers=[{"name": "absent"}]
+            )
+        ],
+    )
+
+    read = adapter.read_planned_nodes([operation])[operation.operation_id]
+
+    assert (read.node, read.ambiguous) == (None, False)
+    assert compare_planned_operation(operation, read) == "missing"
+    assert api.writes() == []
+
+
+def test_a_create_whose_identity_peer_is_missing_is_refused_without_a_post(api: FakeDjangoRestApi) -> None:
+    adapter = _adapter()
+    identity = {"exchange": {"peer_kind": "TestExchange", "identity": {"name": "absent"}}, "vlan": 10}
+    operation = _operation(
+        "create",
+        "TestConnection",
+        identity,
+        {"vlan": 10},
+        [
+            RelationshipReference(
+                field="exchange", peer_kind="TestExchange", cardinality="one", peers=[{"name": "absent"}]
+            )
+        ],
+    )
+
+    with pytest.raises(PeerNotFoundError):
+        adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
+
+    assert api.writes() == []
+
+
+def test_an_update_without_a_destination_id_is_refused_before_any_request(api: FakeDjangoRestApi) -> None:
+    adapter = _adapter()
+    # The plan model refuses such an update; a hand-built operation still reaches the adapter.
+    operation = PlannedOperation.model_construct(
+        operation_id="op-0001",
+        action="update",
+        kind="TestCommunity",
+        identity={"name": "a"},
+        tier=0,
+        payload={"name": "a"},
+        relationships=None,
+        destination_id=None,
+    )
+
+    with pytest.raises(MissingDestinationIdError):
+        adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
+
+    assert api.received == []

@@ -58,7 +58,7 @@ class HttpApiClient:
         username: str | None = None,
         password: str | None = None,
         timeout: float | None = 30,
-        verify: bool | None = True,
+        verify: bool | str | None = True,
         session: HttpSession | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -66,6 +66,7 @@ class HttpApiClient:
         parts = urlsplit(self.base_url)
         self._scheme = parts.scheme
         self._netloc = parts.netloc
+        self._base_path = parts.path.rstrip("/")
         self.timeout = timeout
         self.verify = True if verify is None else verify
         self._session = session if session is not None else cast("HttpSession", requests.Session())
@@ -139,9 +140,25 @@ class HttpApiClient:
         raise ValueError(msg)
 
     def _on_configured_host(self, address: str) -> str:
-        """Return `address` with the scheme, host and port of the base address."""
+        """Return `address` with the scheme, host and port of the base address, and its path prefix.
+
+        A tool served below a path prefix by a proxy (for example `https://host/pm/api`) may write `next` without the
+        prefix (`http://internal/api/...`). When the path of `next` does not start with the base path, the part of the
+        base path before its longest tail that starts the path of `next` is put back in front of it.
+        """
         parts = urlsplit(address)
-        return urlunsplit((self._scheme, self._netloc, parts.path, parts.query, ""))
+        return urlunsplit((self._scheme, self._netloc, self._with_prefix(parts.path), parts.query, ""))
+
+    def _with_prefix(self, path: str) -> str:
+        base = self._base_path
+        if not base or path == base or path.startswith(base + "/"):
+            return path
+        segments = [segment for segment in base.split("/") if segment]
+        for start in range(1, len(segments)):
+            tail = "/" + "/".join(segments[start:])
+            if path == tail or path.startswith(tail + "/"):
+                return "/" + "/".join(segments[:start]) + path
+        return path
 
     def _send(
         self,

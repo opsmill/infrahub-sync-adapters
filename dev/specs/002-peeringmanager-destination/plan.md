@@ -71,7 +71,7 @@ that writes a `null`; one list read (all pages) for each peer lookup that the me
 | I. One adapter, one project | `djangorestapi` is an adapter project with its declaration, package and tests. Peering Manager imports it through a declared dependency. | Pass |
 | II. Sync provides its libraries | No new third-party runtime dependency: `requests` is provided by Sync. `djangorestapi` depends on `genericrestapi`, Peering Manager on both; each lock is committed with its `pyproject.toml`. | Pass |
 | III. Shared adapter code has one source | The client, the reader and the destination base exist once, in `djangorestapi`. | Pass |
-| IV. Credentials and settings are declared | Peering Manager adds no setting; `djangorestapi` declares the settings of `genericrestapi`. The token of a schema read comes from the settings or from Sync's token context variable, never from the environment. Fixtures hold placeholder values only. | Pass |
+| IV. Credentials and settings are declared | Peering Manager adds no setting; `djangorestapi` declares the settings of `genericrestapi`. The token of a schema read comes from Sync's token context variable for a stored credential, else as the runtime client resolves it (the settings only in a registered run). Fixtures hold placeholder values only. | Pass |
 | V. Tests with locked dependencies | Each changed adapter has tests in its `tests/`. No test needs a live system; the live run is a quickstart for the lead. | Pass |
 | VI. Each adapter is released on its own | New versions for the changed adapters, equal in `pyproject.toml` and the declaration; `djangorestapi` starts at 1.0.0. | Pass |
 | Development workflow | A changelog fragment for each changed adapter; the README describes `djangorestapi` and the destination. | Pass |

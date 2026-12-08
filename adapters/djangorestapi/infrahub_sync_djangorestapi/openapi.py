@@ -11,6 +11,10 @@ module turns that document and the Sync configuration into the snapshot:
   response component;
 - the identity comes from the entry's `identifiers`, because OpenAPI does not describe uniqueness constraints.
 
+The names of Sync's destination contract (`infrahub_sync.configuration.capabilities`, spec 036 of Sync) are imported
+inside the functions that use them, so that an adapter built on this module still loads as a source on a Sync version
+without that contract.
+
 `OpenApiSchemaReadMixin` gives an adapter class the class method `read_destination_schema(package, branch)` that Sync
 calls (spec 036 of Sync, FR-003). The method sends no request before it is called.
 """
@@ -22,8 +26,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 import requests
 
-from infrahub_sync.configuration import capabilities
-from infrahub_sync.configuration.capabilities import DestinationSchemaReadError
+from infrahub_sync.configuration.credentials import select_runtime_credential
 
 from .http_client import HttpApiClient
 
@@ -342,16 +345,38 @@ def _given_destination_token() -> tuple[bool, str | None]:
     Sync exposes no public reader of the token that `destination_token` gives (spec 036 of Sync, FR-003). This is the
     one place that reads its context variable.
     """
+    from infrahub_sync.configuration import capabilities
+
     given = capabilities._DESTINATION_TOKEN.get()  # noqa: SLF001 - no public reader exists; reported to Sync
     if isinstance(given, capabilities._NoDestinationToken):  # noqa: SLF001 - see above
         return False, None
     return True, given
 
 
-def _read_token(package: ConfigurationPackage, settings: Mapping[str, Any]) -> str | None:
-    """Return the token of the read: from Sync for a stored credential, else from the settings."""
+def _runtime_value(settings: Mapping[str, Any], name: str) -> str | None:
+    """Resolve a setting as the runtime client does: `select_runtime_credential` with the adapter's variable names.
+
+    In a registered run the settings are the whole authority; otherwise the variables named by `<name>_env_vars`
+    come first, as in Sync 2 (`infrahub_sync/configuration/credentials.py`).
+    """
+    names = settings.get(f"{name}_env_vars") or ()
+    value = select_runtime_credential(settings, name, tuple(str(item) for item in names))
+    return value or None
+
+
+def _read_credentials(package: ConfigurationPackage, settings: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Return the authentication method of the read and the arguments of the client that carry its credentials.
+
+    A stored credential gives one token, through Sync's destination token; with `auth_method: basic` it cannot be used,
+    and the read is refused with the reason `credentials`. Without a stored credential, the token, or the username and
+    password of `basic`, are resolved as the runtime client resolves them.
+    """
+    from infrahub_sync.configuration.capabilities import DestinationSchemaReadError
+
+    method = settings.get("auth_method")
+    method = method if isinstance(method, str) else "token"
     if package.configuration.destination.credential is not None:
-        if settings.get("auth_method") == "basic":
+        if method == "basic":
             # The token of `destination_token` is the only value that Sync gives to a schema read, so a stored
             # credential with a username and a password cannot be used for it.
             msg = "a stored credential with basic authentication cannot be used to read the destination schema"
@@ -360,9 +385,20 @@ def _read_token(package: ConfigurationPackage, settings: Mapping[str, Any]) -> s
         if not given:
             msg = "the token of the destination's stored credential was not given to the read"
             raise DestinationSchemaReadError(msg, reason="credentials")
-        return token
-    token = settings.get("token")
-    return token if isinstance(token, str) and token else None
+    elif method == "basic":
+        username = _runtime_value(settings, "username")
+        password = _runtime_value(settings, "password")
+        if username and password:
+            return "basic", {"username": username, "password": password}
+        return "none", {}
+    else:
+        token = _runtime_value(settings, "token")
+    if token is None or method == "none":
+        return "none", {}
+    return (method if method in _TOKEN_METHODS else "token"), {"api_token": token}
+
+
+_TOKEN_METHODS = frozenset({"token", "x-auth-token", "api-key", "key"})
 
 
 class OpenApiSchemaReadMixin:
@@ -372,43 +408,39 @@ class OpenApiSchemaReadMixin:
     """The address of the document, below the API path."""
     schema_document_params: ClassVar[dict[str, str]] = {"format": "json"}
     schema_default_settings: ClassVar[dict[str, Any]] = {"api_endpoint": "/api", "auth_method": "token"}
-    """The settings that the read uses when the destination block does not set them."""
-
-    @classmethod
-    def schema_auth_method(cls, settings: Mapping[str, Any], token: str | None) -> str:
-        """The authentication method of the read; `none` without a token."""
-        if token is None:
-            return "none"
-        method = settings.get("auth_method")
-        return method if isinstance(method, str) and method not in {"basic", "none"} else "token"
+    """The settings that the read uses when the destination block does not set them, including the
+    `url_env_vars`, `token_env_vars`, `username_env_vars` and `password_env_vars` of the runtime client."""
 
     @classmethod
     def read_destination_schema(cls, package: ConfigurationPackage, branch: str | None) -> dict[str, Any]:
         """Read the destination schema snapshot of `package` from the tool's OpenAPI document.
 
-        `branch` is ignored: these tools have no branches. The token comes from Sync's destination token for a stored
-        credential, else from the destination setting `token`; environment variables are never read.
+        `branch` is ignored: these tools have no branches. The address and the credentials are resolved as the runtime
+        client resolves them, except that a stored credential gives its token through Sync's destination token.
+        `verify_ssl` may be a boolean or the path of a CA bundle.
 
         Raises:
             DestinationSchemaReadError: for any failure, with a short reason and a message of type names only.
         """
+        from infrahub_sync.configuration.capabilities import DestinationSchemaReadError
+
         del branch
         settings = {**cls.schema_default_settings, **(package.configuration.destination.settings or {})}
-        url = settings.get("url")
-        if not isinstance(url, str) or not url:
+        url = _runtime_value(settings, "url")
+        if not url:
             msg = "destination setting 'url' is required to read the destination schema"
             raise DestinationSchemaReadError(msg, reason="unconfigured")
-        token = _read_token(package, settings)
+        auth_method, credentials = _read_credentials(package, settings)
         api_endpoint = str(settings.get("api_endpoint") or "")
         timeout = settings.get("timeout", 60)
         verify = settings.get("verify_ssl", True)
         try:
             client = HttpApiClient(
                 base_url=f"{url.rstrip('/')}/{api_endpoint.strip('/')}",
-                auth_method=cls.schema_auth_method(settings, token),
-                api_token=token,
+                auth_method=auth_method,
                 timeout=timeout if isinstance(timeout, (int, float)) else 60,
-                verify=verify if isinstance(verify, bool) else True,
+                verify=verify if isinstance(verify, (bool, str)) else True,
+                **credentials,
             )
             document = client.get(cls.schema_document_path, params=dict(cls.schema_document_params))
             return snapshot_from_openapi(document, package.configuration)

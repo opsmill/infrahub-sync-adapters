@@ -224,3 +224,33 @@ Lint and format: in genericrestapi, djangorestapi, peeringmanager and webex, `ru
 | webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 146 passed, 2 skipped, 2 warnings in 2.43s |
 | netbox suite (unchanged from PR #1) | unit | cd adapters/netbox && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 88 passed, 1 warning in 3.49s |
 | nautobot suite (unchanged from PR #1) | unit | cd adapters/nautobot && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 66 passed, 1 warning in 0.85s |
+
+## Chunk: Phase 10: Findings of the medium review (3e32008..4d597a2), in `djangorestapi`
+
+| Task | Outcome | Reason when not done |
+|------|---------|----------------------|
+| T041 | ✅ done | |
+| T042 | ✅ done | |
+| T043 | ✅ done | |
+| T044 | ✅ done | |
+| T045 | ✅ done | |
+| T046 | ✅ done | |
+| T047 | ✅ done | |
+| T048 | ✅ done | |
+
+Decisions worth flagging:
+- Finding 5: lazy imports, not a higher `sync_versions`. 3.0.0a7 is published without spec 036 and the Sync checkout
+  reports 3.0.0a7, so 3.0.0a8 could neither be locked nor installed on the checkout (research R19, tasks W5).
+- Finding 2 changes FR-013: outside a stored credential, the schema read resolves the address and the token as the
+  runtime client does, the environment included outside a registered run.
+- The lazy-import test inspects the modules' top-level imports: Sync's own package imports `infrahub_sync.plan.models`,
+  so a subprocess that hides those modules cannot load Sync at all.
+Lint and format: `ruff check`, `ruff format` and `ty check` (with `PYTHONPATH`) pass in genericrestapi, djangorestapi,
+peeringmanager and webex.
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
+| djangorestapi suite (new tests in test_openapi_reader, test_djangorestapi_destination, test_http_client) | unit | cd adapters/djangorestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 89 passed, 1 warning in 0.29s |
+| peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 29 passed, 1 warning in 0.55s |
+| genericrestapi suite | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 41 passed, 1 warning in 0.36s |
+| webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 146 passed, 2 skipped, 2 warnings in 1.93s |

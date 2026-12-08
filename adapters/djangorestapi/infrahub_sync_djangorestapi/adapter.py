@@ -23,6 +23,9 @@ These tools answer an empty text property as `""`, where a source such as Infrah
 module, the load before a plan and the node read of `verify` included, takes `""` as `null`. A write of `null` to a
 text property that the tool does not let be null sends `""`, as the OpenAPI document of the tool says. So a second plan
 with no source change holds no operation, and `verify` finds what the apply wrote.
+
+The names of Sync's saved-plan contract (`infrahub_sync.plan`, spec 036 of Sync) are imported inside the methods that
+use them, so that the adapter still loads as a source on a Sync version without that contract.
 """
 
 from __future__ import annotations
@@ -33,24 +36,13 @@ from typing import TYPE_CHECKING, Any
 import requests
 from infrahub_sync_genericrestapi.adapter import GenericrestapiAdapter, GenericrestapiModel
 
-from infrahub_sync.plan.canonical import canonical_json_bytes
-from infrahub_sync.plan.destination_check import DestinationNode, PlannedNodeRead, comparable_value
-from infrahub_sync.plan.errors import (
-    MissingDestinationIdError,
-    PeerAmbiguousError,
-    PeerNotFoundError,
-    SkippedDeleteOperation,
-    StaleDestinationIdError,
-)
-from infrahub_sync.plan.identity import canonical_identity
-from infrahub_sync.plan.models import DestinationBindingRecord
-
 from .http_client import HttpApiClient
 from .openapi import OpenApiSchemaReadMixin, empty_value, property_path
 
 if TYPE_CHECKING:
     from infrahub_sync import SchemaMappingField, SchemaMappingModel
-    from infrahub_sync.plan.models import PlannedOperation, RelationshipReference
+    from infrahub_sync.plan.destination_check import DestinationNode, PlannedNodeRead
+    from infrahub_sync.plan.models import DestinationBindingRecord, PlannedOperation, RelationshipReference
     from infrahub_sync.plan.peer_resolver import PeerResolver
 
 RESERVED_QUERY_PARAMETERS = frozenset({"limit", "offset", "ordering", "format", "fields", "exclude", "brief", "q"})
@@ -114,6 +106,9 @@ class DjangorestapiPeerResolver:
 
     @staticmethod
     def _key(kind: str, identity: Mapping[str, Any]) -> tuple[str, bytes]:
+        from infrahub_sync.plan.canonical import canonical_json_bytes
+        from infrahub_sync.plan.identity import canonical_identity
+
         return (kind, canonical_json_bytes(canonical_identity(identity, kind=kind)))
 
     def remember(self, kind: str, identity: Mapping[str, Any], node_id: str) -> None:
@@ -127,6 +122,10 @@ class DjangorestapiPeerResolver:
             PeerNotFoundError: the identity matches no node.
             PeerAmbiguousError: it matches more than one.
         """
+        from infrahub_sync.plan.canonical import canonical_json_bytes
+        from infrahub_sync.plan.errors import PeerAmbiguousError, PeerNotFoundError
+        from infrahub_sync.plan.identity import canonical_identity
+
         key = self._key(peer_kind, identity)
         remembered = self._memo.get(key)
         if remembered is not None:
@@ -164,6 +163,8 @@ class DjangorestapiPeerResolver:
             PeerNotFoundError: the identity has no component to compare, so no lookup can be made safely.
             ValueError: the configuration maps no kind `kind`, a defect.
         """
+        from infrahub_sync.plan.errors import PeerNotFoundError
+
         entry = self._adapter.mapping_entry(kind)
         fields = {field.name: field for field in entry.fields or ()}
         params: dict[str, Any] = {}
@@ -203,6 +204,8 @@ class DjangorestapiPeerResolver:
 
 
 def _matches(record: Mapping[str, Any], check: tuple[list[str], Any, bool]) -> bool:
+    from infrahub_sync.plan.destination_check import comparable_value
+
     path, expected, is_peer = check
     if is_peer:
         return expected in peer_ids_at(record, path[0])
@@ -225,6 +228,8 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
     @property
     def destination_binding(self) -> DestinationBindingRecord:
         """The address that the plan records and that apply, `verify` and resume compare. No branch."""
+        from infrahub_sync.plan.models import DestinationBindingRecord
+
         return DestinationBindingRecord(url=self._destination_address, branch=None)
 
     # --- Configuration lookups ---------------------------------------------------------------------------------
@@ -323,6 +328,13 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
             requests.RequestException: the tool refused the write or did not answer; an `HTTPError` carries its
                 response.
         """
+        from infrahub_sync.plan.errors import (
+            MissingDestinationIdError,
+            PeerAmbiguousError,
+            SkippedDeleteOperation,
+            StaleDestinationIdError,
+        )
+
         if operation.action == "delete":
             msg = (
                 f"Operation {operation.operation_id!r} is a delete of a {operation.kind!r} node. Applying deletes is "
@@ -375,6 +387,8 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
         Raises:
             requests.RequestException: a read failed. Sync turns it into its fixed `verify` message.
         """
+        from infrahub_sync.plan.destination_check import PlannedNodeRead
+
         resolver = self.new_peer_resolver()
         reads: dict[str, PlannedNodeRead] = {}
         for operation in operations:
@@ -402,7 +416,16 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
                     return None, False
                 raise
             return (answer if isinstance(answer, dict) else None), False
-        matches = resolver.find(operation.kind, operation.identity, referring_operation_id=operation.operation_id)
+        from infrahub_sync.plan.errors import PeerAmbiguousError, PeerNotFoundError
+
+        try:
+            matches = resolver.find(operation.kind, operation.identity, referring_operation_id=operation.operation_id)
+        except PeerAmbiguousError:
+            # A peer of the identity matches several nodes, so which node the plan names is not known.
+            return None, True
+        except PeerNotFoundError:
+            # The identity has no component to look the node up with.
+            return None, False
         if len(matches) > 1:
             return None, True
         return (matches[0] if matches else None), False
@@ -411,6 +434,8 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
         self, entry: SchemaMappingModel, operation: PlannedOperation, record: Mapping[str, Any]
     ) -> DestinationNode:
         """What the record holds for the fields that the operation writes."""
+        from infrahub_sync.plan.destination_check import DestinationNode
+
         attributes: dict[str, Any] = {}
         node_peers: dict[str, frozenset[str]] = {}
         for name in operation.payload or {}:
@@ -429,6 +454,8 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
         resolver: DjangorestapiPeerResolver, reference: RelationshipReference, operation_id: str
     ) -> frozenset[str] | None:
         """The ids that the planned peers resolve to, or `None` when one of them matches no node or several."""
+        from infrahub_sync.plan.errors import PeerAmbiguousError, PeerNotFoundError
+
         ids: set[str] = set()
         for peer in reference.peers:
             try:

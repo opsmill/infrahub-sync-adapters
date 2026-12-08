@@ -122,6 +122,17 @@ critique findings that the lead made required are fixed.
 - [X] T039 Update the README, the changelog fragments of `genericrestapi`, `djangorestapi` and `peeringmanager`, and the description of `genericrestapi`
 - [X] T040 Run ruff, format, ty and the tests in `genericrestapi`, `djangorestapi`, `peeringmanager` and `webex` against the current Sync worktree
 
+## Phase 10: Findings of the medium review (3e32008..4d597a2), in `djangorestapi`
+
+- [X] T041 [P] Finding 1: basic authentication from the settings for the schema read, refused with a stored credential; tests in `adapters/djangorestapi/tests/test_openapi_reader.py`
+- [X] T042 [P] Finding 2: resolve `url` and the credentials of the schema read with `select_runtime_credential` and the adapter's variables; Peering Manager's `schema_default_settings` is its `DEFAULT_SETTINGS`; tests
+- [X] T043 Findings 3 and 4: `_planned_record` gives `(None, True)` for an ambiguous identity peer and `(None, False)` for an identity without a component; a create with a missing identity peer sends no POST; tests in `test_djangorestapi_destination.py`
+- [X] T044 Finding 5: import the names of the spec 036 contract lazily in `adapter.py` and `openapi.py`; a test checks that no module-level import remains (research R19)
+- [X] T045 [P] Finding 6: pass a CA bundle path in `verify_ssl` to the schema read; test
+- [X] T046 [P] Finding 7: test that an update without a destination id is refused before any request
+- [X] T047 [P] Finding 8: put the path prefix back in front of a `next` address that lacks it; test in `test_http_client.py`
+- [X] T048 Update spec FR-013, plan, research R8 and R19, and the reader contract; run ruff, ty and the tests in `genericrestapi`, `djangorestapi`, `peeringmanager` and `webex`
+
 ## Waiting for the lead (not tasks of this run)
 
 These steps need a live system or a Sync change that this run may not make. They are written as documentation, and
@@ -134,6 +145,8 @@ they are not failures of this run.
   scope").
 - W3: the deferred critique findings E5, E6, E8 and E9 (research R17).
 - W4: a public reader of the destination token in Sync, to replace the read of `_DESTINATION_TOKEN`.
+- W5: raise `sync_versions` of `djangorestapi` and `peeringmanager` to the first published Sync release that holds
+  spec 036 (research R19, finding 5).
 
 ## Dependencies & Execution Order
 

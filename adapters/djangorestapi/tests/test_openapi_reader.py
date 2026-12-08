@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import copy
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ import pytest
 import requests
 from openapi_documents import DOCUMENT, configuration
 
+import infrahub_sync_djangorestapi
 from infrahub_sync import SyncConfig
 from infrahub_sync.configuration.capabilities import DestinationSchemaReadError, destination_token
 from infrahub_sync.configuration.models import parse_configuration_package
@@ -381,3 +383,85 @@ def test_the_nautobot_document_gives_a_snapshot_that_sync_accepts() -> None:
     assert sorted(models) == ["BuiltinStatus", "LocationGeneric"]
     assert snapshot["LocationGeneric"]["relationships"]["status"]["optional"] is False
     assert snapshot["LocationGeneric"]["attributes"]["asn"]["kind"] == "Number"
+
+
+# --- Review findings 1, 2, 5 and 6 -----------------------------------------------------------------------------
+
+
+class _RuntimeReader(OpenApiSchemaReadMixin):
+    schema_document_path = "schema/"
+    schema_default_settings = {  # noqa: RUF012 - a class attribute of the test
+        "api_endpoint": "/api",
+        "auth_method": "token",
+        "url_env_vars": ["TOOL_URL"],
+        "token_env_vars": ["TOOL_TOKEN"],
+        "username_env_vars": ["TOOL_USERNAME"],
+        "password_env_vars": ["TOOL_PASSWORD"],
+    }
+
+
+def test_basic_authentication_from_the_settings_is_used_for_the_read(session: _Session) -> None:
+    package = _package(
+        settings={"url": "https://target.example.invalid", "auth_method": "basic", "username": "u", "password": "p"}
+    )
+
+    _RuntimeReader.read_destination_schema(package, None)
+
+    kwargs = session.calls[0][1]
+    assert kwargs["auth"] == ("u", "p")
+    assert "Authorization" not in kwargs["headers"]
+
+
+def test_the_address_and_token_are_resolved_as_the_runtime_client_resolves_them(
+    session: _Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("TOOL_URL", "https://ambient.example.invalid")
+    monkeypatch.setenv("TOOL_TOKEN", "ambient-token")
+
+    _RuntimeReader.read_destination_schema(_package(), None)
+
+    url, kwargs = session.calls[0]
+    assert url == "https://ambient.example.invalid/api/schema/"
+    assert kwargs["headers"]["Authorization"] == "Token ambient-token"
+
+
+def test_a_registered_run_reads_only_its_settings(session: _Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TOOL_URL", "https://ambient.example.invalid")
+    monkeypatch.setenv("TOOL_TOKEN", "ambient-token")
+    package = _package(
+        settings={
+            "url": "https://target.example.invalid",
+            "token": "placeholder",
+            "_infrahub_sync_registered_context": True,
+        }
+    )
+
+    _RuntimeReader.read_destination_schema(package, None)
+
+    url, kwargs = session.calls[0]
+    assert url == "https://target.example.invalid/api/schema/"
+    assert kwargs["headers"]["Authorization"] == "Token placeholder"
+
+
+def test_a_ca_bundle_path_in_verify_ssl_reaches_the_request(session: _Session) -> None:
+    package = _package(settings={"url": "https://target.example.invalid", "verify_ssl": "/etc/ssl/tool-ca.pem"})
+
+    _Reader.read_destination_schema(package, None)
+
+    assert session.calls[0][1]["verify"] == "/etc/ssl/tool-ca.pem"
+
+
+def test_the_names_of_the_destination_contract_are_imported_lazily() -> None:
+    """Review finding 5: no module-level import of the spec 036 contract, so a source run on an older Sync loads.
+
+    `infrahub_sync.plan.*` and `infrahub_sync.configuration.capabilities` are imported inside the methods that use
+    them; a module-level import is allowed only under `if TYPE_CHECKING:`.
+    """
+    contract = ("infrahub_sync.plan", "infrahub_sync.configuration.capabilities", "infrahub_sync.configuration")
+    package = Path(infrahub_sync_djangorestapi.__file__).parent
+    for module in ("adapter.py", "openapi.py", "http_client.py"):
+        tree = ast.parse((package / module).read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, ast.ImportFrom) and node.module is not None:
+                lazy = node.module == "infrahub_sync.configuration.credentials"
+                assert lazy or not node.module.startswith(contract), (module, node.module)
