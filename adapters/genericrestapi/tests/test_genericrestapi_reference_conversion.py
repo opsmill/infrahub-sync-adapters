@@ -416,14 +416,15 @@ def test_genericrestapi_skips_blank_peer_entries(blank: object) -> None:
 
 
 @pytest.mark.parametrize("adapter", ADAPTERS)
-def test_a_list_peer_that_is_not_a_mapping_raises_attribute_error(adapter: str) -> None:
-    """The peer loop calls `.get` on whatever it is handed and does not guard the call."""
-    obj = _source_object(adapter, _peer_list_payload(adapter, ["not-a-mapping"]))
+def test_a_list_peer_that_is_not_a_mapping_is_read_as_the_peer_id(adapter: str) -> None:
+    """Peering Manager 1.11 answers a many-peer field as a list of ids, so an item that is not a mapping is the id."""
+    first, second = PEER_IDS[adapter]
+    peers = {first: FIRST_PEER_NAME, second: SECOND_PEER_NAME}
+    obj = _source_object(adapter, _peer_list_payload(adapter, [first, second]))
 
-    with pytest.raises(AttributeError) as err:
-        _convert(adapter, obj, LIST_FIELD, _store(adapter, {}))
+    data = _convert(adapter, obj, LIST_FIELD, _store(adapter, peers))
 
-    assert str(err.value) == "'str' object has no attribute 'get'"
+    assert data["tags"] == sorted([FIRST_PEER_NAME, SECOND_PEER_NAME])
 
 
 # --- Ordering over more than two peers ----------------------------------------------------

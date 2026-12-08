@@ -12,11 +12,10 @@ from infrahub_sync import (
     SyncAdapter,
     SyncConfig,
 )
-from infrahub_sync.configuration.credentials import select_runtime_credential
-
 from infrahub_sync.adapters.references import peer_unique_id, peer_unique_ids, reference_is_required
 from infrahub_sync.adapters.rest_api_client import RestApiClient
 from infrahub_sync.adapters.utils import derive_identifier_key, get_value
+from infrahub_sync.configuration.credentials import select_runtime_credential
 
 logger = structlog.get_logger(__name__)
 
@@ -47,13 +46,22 @@ class GenericrestapiAdapter(DiffSyncMixin, Adapter):
         self.config = config
 
     def _create_rest_client(self, settings: dict) -> RestApiClient:
+        """Create the REST API client of Sync from the resolved settings (`_client_settings`)."""
+        resolved = self._client_settings(settings)
+        del resolved["address"]
+        return RestApiClient(**resolved)
+
+    @staticmethod
+    def _client_settings(settings: dict) -> dict[str, Any]:
         """
-        Create a REST API client with flexible configuration.
+        Resolve the address, credentials and options of the REST API client.
 
         This method supports various configuration patterns through settings:
         - Custom environment variable names
         - Flexible auth methods and endpoints
         - Configurable timeouts and SSL verification
+
+        Returns the arguments of the client, plus `address`: the address of the tool without the API path.
         """
         # Get URL from multiple possible sources
         url_env_vars = settings.get("url_env_vars", ["GENERICRESTAPI_URL", "GENERICRESTAPI_ADDRESS"])
@@ -78,7 +86,7 @@ class GenericrestapiAdapter(DiffSyncMixin, Adapter):
             raise ValueError(msg)
 
         # Validate authentication based on method
-        if auth_method in ["token", "x-auth-token", "api-key", "key"] and not api_token:
+        if auth_method in {"token", "x-auth-token", "api-key", "key"} and not api_token:
             msg = f"Authentication method '{auth_method}' requires a valid API token!"
             raise ValueError(msg)
         if auth_method == "basic" and (not username or not password):
@@ -88,15 +96,16 @@ class GenericrestapiAdapter(DiffSyncMixin, Adapter):
         # Construct full URL
         full_base_url = f"{url.rstrip('/')}/{api_endpoint.strip('/')}"
 
-        return RestApiClient(
-            base_url=full_base_url,
-            auth_method=auth_method,
-            api_token=api_token,
-            username=username,
-            password=password,
-            timeout=timeout,
-            verify=verify_ssl,
-        )
+        return {
+            "address": url.rstrip("/"),
+            "base_url": full_base_url,
+            "auth_method": auth_method,
+            "api_token": api_token,
+            "username": username,
+            "password": password,
+            "timeout": timeout,
+            "verify": verify_ssl,
+        }
 
     def list_records(self, model_name: str, element: SchemaMappingModel) -> list[dict[str, Any]]:  # noqa: ARG002
         """Fetch the objects of the mapping entry's resource endpoint."""
@@ -112,7 +121,7 @@ class GenericrestapiAdapter(DiffSyncMixin, Adapter):
             msg = f"Error fetching data from REST API: {exc!s}"
             raise ValueError(msg) from exc
 
-    def record_source_id(self, record: Any) -> str | None:
+    def record_source_id(self, record: Any) -> str | None:  # noqa: PLR6301, ANN401 - a hook of `DiffSyncMixin`
         """Return the object's `id`, or the first key ending with `_id`; `None` when it has neither."""
         try:
             obj_id = derive_identifier_key(obj=record)
@@ -196,7 +205,13 @@ class GenericrestapiAdapter(DiffSyncMixin, Adapter):
                     if unique_id is not None:
                         data[field.name] = unique_id
                 else:
-                    peer_ids = [node.get("id", None) for node in get_value(record, field.mapping) or [] if node]
+                    # An item is a nested object, or the peer's id itself: Peering Manager 1.11 answers
+                    # `communities` and the routing policies as lists of integers.
+                    peer_ids = [
+                        node.get("id", None) if isinstance(node, dict) else node
+                        for node in get_value(record, field.mapping) or []
+                        if node
+                    ]
                     data[field.name] = peer_unique_ids(
                         self, field.reference, peer_ids, owner=owner, field=field.name, required=required
                     )
