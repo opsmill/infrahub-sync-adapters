@@ -417,17 +417,21 @@ def test_basic_authentication_from_the_settings_is_used_for_the_read(session: _S
     assert "Authorization" not in kwargs["headers"]
 
 
-def test_the_address_and_token_are_resolved_as_the_runtime_client_resolves_them(
+def test_a_package_read_never_takes_the_address_or_the_token_from_the_environment(
     session: _Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The package comes from a registered configuration, so the read resolves as a registered run does."""
     monkeypatch.setenv("TOOL_URL", "https://ambient.example.invalid")
     monkeypatch.setenv("TOOL_TOKEN", "ambient-token")
+    package = _package(credential="target-credential", settings={"url": "https://target.example.invalid"})
 
+    with destination_token(TOKEN):
+        _RuntimeReader.read_destination_schema(package, None)
     _RuntimeReader.read_destination_schema(_package(), None)
 
-    url, kwargs = session.calls[0]
-    assert url == "https://ambient.example.invalid/api/schema/"
-    assert kwargs["headers"]["Authorization"] == "Token ambient-token"
+    for url, kwargs in session.calls:
+        assert url == "https://target.example.invalid/api/schema/"
+        assert "ambient" not in kwargs["headers"].get("Authorization", "")
 
 
 def test_a_registered_run_reads_only_its_settings(session: _Session, monkeypatch: pytest.MonkeyPatch) -> None:

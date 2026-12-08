@@ -61,8 +61,8 @@ A `Dropdown` attribute also holds `choices`, a list of text values.
 
 | Situation | Result |
 |---|---|
-| no `url` in the settings or in the adapter's `url_env_vars` (outside a registered run) | `DestinationSchemaReadError`, reason `unconfigured` |
-| no stored credential | the token, or the username and password of `basic`, resolved with `select_runtime_credential` |
+| no `url` in the settings | `DestinationSchemaReadError`, reason `unconfigured` |
+| no stored credential | the token, or the username and password of `basic`, from the settings (registered-run resolution; the environment is never read) |
 | destination names a stored credential, no token given through `destination_token` | reason `credentials`, no request |
 | token given as `None` | read without a token |
 | destination names a stored credential and `auth_method: basic` | reason `credentials`, no request |

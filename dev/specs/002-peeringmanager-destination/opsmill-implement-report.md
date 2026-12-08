@@ -1,7 +1,7 @@
 # Implementation report: Peering Manager as a Sync destination, through a Django REST Framework adapter base
 
 - Spec directory: `dev/specs/002-peeringmanager-destination`
-- Base commit: `3e32008` | Head commit: `0e9a739` (before this report)
+- Base commit: `3e32008` | Head commit: the commit of this report, after `dd1c8b9`
 - Status: DONE. Every task is ticked, every new or changed test has a passing run, and a review took place.
 - Sync worktree: `write-non-infrahub-destinations`, read at `ce6da46eb`; the last runs are against `7f2b9261f`.
 
@@ -20,6 +20,7 @@
 | Phase 9: rework after the critique and the product owner's decision | 11 | 11 / 0 / 0 | `4d597a2` | New adapter `djangorestapi` 1.0.0; NetBox and Nautobot back to PR #1; P1, E10, E1, E4, E7, E11 |
 | Phase 10: findings of the first medium review | 8 | 8 / 0 / 0 | `1f04e13` | Lazy imports instead of a higher `sync_versions` (research R19) |
 | Phase 11: findings of the final review | 1 | 1 / 0 / 0 | `0e9a739` | Two nits deferred (research R20) |
+| After the report: registered schema read, document drift | — | — | the commit of this report | Review finding 2 corrected (below) |
 
 ## Tasks not completed
 
@@ -67,12 +68,20 @@ None. Items that wait for the lead, outside the task list (tasks.md, "Waiting fo
 | peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:44:11Z | same | 29 passed, 1 warning in 0.31s |
 | webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:44:11Z | same | 146 passed, 2 skipped, 2 warnings in 1.65s |
 
+| djangorestapi suite (registered-read test) | unit | cd adapters/djangorestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:49:32Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 95 passed, 1 warning in 0.18s |
+| peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:49:32Z | same | 29 passed, 1 warning in 0.25s |
+
 Rows of the earlier chunks name test files that later moved from `genericrestapi` to `djangorestapi` (Phase 9); the
 last rows are the runs of the final code.
 
 ## Review findings
 
 Review mode: command (/code-review)
+
+Three medium reviews were started: on 3e32008..02d259f (its 8 findings were carried into `djangorestapi` as Phase 10),
+on 3e32008..4d597a2 (started, result not received), and on 3e32008..1f04e13, the final range before Phase 11 (8
+findings, table below). The Phase 11 fixes and the registered-read fix after the report were tested but not reviewed
+again.
 
 | Severity | File | Line | Summary | Fixed or deferred |
 |----------|------|------|---------|-------------------|
@@ -99,8 +108,16 @@ Review mode: command (/code-review)
   the new `genericrestapi`.
 - Empty text and null (research R18). The second-plan test fails when the rule is turned off.
 - Lazy imports of the Sync contract, instead of a higher `sync_versions` (research R19).
-- The schema read resolves the address and the credentials as the runtime client does (review finding 2), which
-  replaces the earlier rule that it never reads the environment.
+- Review finding 2, corrected after the report: the schema read resolves the address and the credentials as a
+  registered run does, from the settings only. A configuration package carries no registered-run mark (Sync sets it
+  only on a run's settings, `configuration/runtime.py:145-149`), so reading the environment there, as the first fix
+  did, would have sent a stored credential's token to an address from the worker's environment. The read now sets the
+  mark itself; a test checks that the environment is not read.
+- Lazy imports checked: Peering Manager loads on the locked 3.0.0a6 wheel without the Sync checkout.
+- The release script finds `djangorestapi` by glob, its `cache-keys` cover its package, and the release script's
+  tests pass.
+- The constitution is out of date and was not amended: its adapter list lacks `djangorestapi`, and it says every
+  adapter except `genericrestapi` runs ruff and ty, which is no longer true. This needs a maintainer's amendment.
 - The example drops connections, uses the `bgp/` endpoints of 1.11.1, and computes slugs with transforms. Whether the
   Infrahub source accepts the transformed `slug` field is checked only by the live run (critique P3).
 - The adapter reads Sync's private `_DESTINATION_TOKEN`: no public reader exists (W4).

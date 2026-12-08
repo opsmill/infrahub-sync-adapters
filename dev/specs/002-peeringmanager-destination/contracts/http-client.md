@@ -33,14 +33,15 @@ An authentication method that needs a value it was not given raises `ValueError`
 | Method | Request | Returns |
 |---|---|---|
 | `get(path, params=None)` | GET `base_url/path` | the decoded JSON |
-| `list_all(path, params=None)` | GET, then each `next` page | the list of every record of `results` |
+| `list_all(path, params=None, results_key="results")` | GET, then each `next` page | the list of every record under `results_key` |
 | `post(path, body)` | POST with a JSON body | the decoded JSON |
 | `patch(path, body)` | PATCH with a JSON body | the decoded JSON |
-| `get_url(url)` | GET on an address under the configured host | the decoded JSON |
 
 ## Rules
 
-- A `next` address is rebuilt on the configured scheme, host and port, with its own path and query.
+- A `next` address is rebuilt on the configured scheme, host and port, with its own path and query. When its path
+  lacks the path prefix of the base address (a proxy below `/pm`), the prefix is put back.
+- `verify` is a boolean or the path of a CA bundle.
 - A list read raises `ValueError` with a fixed message after 10 000 pages or when a `next` address repeats.
 - A 429 is retried at most 3 times; the delay is `Retry-After` in seconds capped at 60, else 1 second.
 - Any status of 400 or more, after the retries, raises `requests.HTTPError` from `raise_for_status()`.

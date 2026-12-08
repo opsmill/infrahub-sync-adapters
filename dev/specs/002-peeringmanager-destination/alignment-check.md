@@ -30,9 +30,9 @@ section. One example kind is left out, with its reason.
 | None | — | Contract: `new_peer_resolver`, `apply_planned_operation`, `DestinationNodeReader`, `destination_binding` | FR-015 to FR-019 | Present. |
 | None | — | Design, reader: kinds, `ATTRIBUTE_TYPE_DOMAIN`, foreign keys, read-only, identity from `identifiers` as `human_friendly_id`, request and response components | FR-005 to FR-011 | Present. |
 | None | — | Design, Peering Manager declaration: roles, write operations, schema-read field | FR-021 | Present. |
-| None | — | Design, NetBox and Nautobot: schema read through the shared reader, `roles: ["source"]`, no declaration field | FR-024 | Present. |
-| None | — | Non-goals: no delete in Peering Manager, no write to NetBox or Nautobot, no branches | FR-017 (delete refused), FR-024, FR-019 (no branch) | Present. |
-| None | — | Design, "Tests": live quickstart against the demo, read-only NetBox run | User Story 5, FR-028 | Present as documentation waiting for the lead, as the lead asked. |
+| None | — | Design, NetBox and Nautobot: schema read through the shared reader, `roles: ["source"]`, no declaration field | FR-024 (removed later) | Present in the first pass; moved out of scope by the product owner (re-check below). |
+| None | — | Non-goals: no delete in Peering Manager, no write to NetBox or Nautobot, no branches | FR-017 (delete refused), "Out of scope", FR-019 (no branch) | Present. |
+| None | — | Design, "Tests": live quickstart against the demo, read-only NetBox run | User Story 4, FR-028 | The demo run is documentation waiting for the lead; the NetBox run left with the NetBox schema read (re-check below). |
 | None | — | Design, "Order" (client and pagination, reader, base, Peering Manager, then NetBox and Nautobot) | tasks.md phases 2 to 6 | Present. |
 
 ## Re-check after the decision of the product owner (2026-12-08)

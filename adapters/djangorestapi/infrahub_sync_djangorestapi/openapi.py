@@ -364,11 +364,17 @@ def _given_destination_token() -> tuple[bool, str | None]:
     return True, given
 
 
+REGISTERED_CONTEXT = "_infrahub_sync_registered_context"
+"""The mark of a registered run's settings (`infrahub_sync/configuration/credentials.py`, `_REGISTERED_CONTEXT`)."""
+
+
 def _runtime_value(settings: Mapping[str, Any], name: str) -> str | None:
     """Resolve a setting as the runtime client does: `select_runtime_credential` with the adapter's variable names.
 
-    In a registered run the settings are the whole authority; otherwise the variables named by `<name>_env_vars`
-    come first, as in Sync 2 (`infrahub_sync/configuration/credentials.py`).
+    The schema read always reads a registered configuration package, so `read_destination_schema` marks its settings
+    as registered: the settings are then the whole authority, and no worker environment variable is read, as in a run
+    (`infrahub_sync/configuration/runtime.py` sets the same mark). Otherwise the stored credential's token could be
+    sent to an address taken from the worker's environment.
     """
     names = settings.get(f"{name}_env_vars") or ()
     value = select_runtime_credential(settings, name, tuple(str(item) for item in names))
@@ -428,7 +434,8 @@ class OpenApiSchemaReadMixin:
         """Read the destination schema snapshot of `package` from the tool's OpenAPI document.
 
         `branch` is ignored: these tools have no branches. The address and the credentials are resolved as the runtime
-        client resolves them, except that a stored credential gives its token through Sync's destination token.
+        client of a registered run resolves them, from the settings only, except that a stored credential gives its
+        token through Sync's destination token.
         `verify_ssl` may be a boolean or the path of a CA bundle.
 
         Raises:
@@ -437,7 +444,11 @@ class OpenApiSchemaReadMixin:
         from infrahub_sync.configuration.capabilities import DestinationSchemaReadError
 
         del branch
-        settings = {**cls.schema_default_settings, **(package.configuration.destination.settings or {})}
+        settings = {
+            **cls.schema_default_settings,
+            **(package.configuration.destination.settings or {}),
+            REGISTERED_CONTEXT: True,
+        }
         url = _runtime_value(settings, "url")
         if not url:
             msg = "destination setting 'url' is required to read the destination schema"

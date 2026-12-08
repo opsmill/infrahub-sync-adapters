@@ -117,7 +117,10 @@ Sources read on 2026-12-08:
   as the runtime client resolves them, with `select_runtime_credential` and the adapter's `*_env_vars` (review
   finding 2): the settings only in a registered run. `verify_ssl` may be the path of a CA bundle (review finding 6).
 - Reason: contract FR-003; `_resolved_client_settings` (`capabilities.py:229-263`) shows the same rules for Infrahub.
-  Sync has no public reader of the variable: reported to the lead.
+  Sync has no public reader of the variable: reported to the lead. The read marks its settings as registered
+  (`_infrahub_sync_registered_context`), because the package always comes from a registered configuration: the
+  address and the credentials come from the settings only, never from the worker's environment (research R19,
+  finding 2).
 - Error reasons: `unconfigured` (no `url`), `credentials`, `timeout`, `unreachable` (connection failure, or a status
   other than 401 and 403), `unauthorized` (401), `forbidden` (403), `invalid` (not JSON, not OpenAPI 3).
 
@@ -221,11 +224,14 @@ Sources read on 2026-12-08:
 ## R19. Findings of the medium review of 3e32008..4d597a2, carried into `djangorestapi`
 
 1. Basic authentication: supported from the settings; refused with a stored credential (reason `credentials`).
-2. The schema read resolves `url` and the credentials with `select_runtime_credential` and the adapter's variables.
+2. The schema read resolves `url` and the credentials with `select_runtime_credential` and the adapter's variables,
+   as a registered run does: a configuration package carries no registered-run mark (Sync sets it only on a run's
+   settings, `configuration/runtime.py:145-149`), so the read sets it, and the environment is not read. Reading the
+   environment there would send a stored credential's token to an address taken from the worker's environment.
 3. and 4. `_planned_record`: a peer of the identity that is ambiguous gives `(None, True)`, an identity without a
    component gives `(None, False)`. A create whose identity peer is missing raises `PeerNotFoundError` from the
    relationship write before any POST.
-5. Lazy imports, chosen over a higher `sync_versions`: 3.0.0a7 is published without the spec 036 contract and the
+5. Lazy imports, chosen over a higher `sync_versions` (checked: Peering Manager loads on the locked 3.0.0a6 wheel): 3.0.0a7 is published without the spec 036 contract and the
    Sync checkout still reports 3.0.0a7, so the next pre-release (3.0.0a8) can neither be locked nor installed on the
    checkout. `infrahub_sync.plan.*` and `infrahub_sync.configuration.capabilities` are imported inside the methods,
    so `djangorestapi` loads as a source on an older Sync. Peering Manager's declaration (`destination_schema_read`)
