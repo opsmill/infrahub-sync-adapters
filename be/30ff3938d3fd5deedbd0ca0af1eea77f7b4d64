@@ -1,0 +1,29 @@
+adapters/peeringmanager/tests/fixtures/peering-manager-1.11.1-openapi.json
+  s_0d23ea8744f689::t_2e0e0b07ed05d0 1-8234
+adapters/netbox/tests/fixtures/netbox-4.7.6-openapi.json
+  s_0d23ea8744f689::t_8eea6be0361736 1-8854
+development/trim_openapi.py
+  s_0d23ea8744f689::t_381608926f7c29 1-85
+adapters/nautobot/tests/fixtures/nautobot-handwritten-openapi.json
+  s_0d23ea8744f689::t_d8d4b5732f76a5 1-116
+dev/specs/002-peeringmanager-destination/opsmill-implement-ledger.md
+  s_0d23ea8744f689::t_5ef38eb4672418 1-24
+dev/specs/002-peeringmanager-destination/tasks.md
+  s_0d23ea8744f689::t_0a3569dfaabb6a 26-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "be30ff3938d3fd5deedbd0ca0af1eea77f7b4d64",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
