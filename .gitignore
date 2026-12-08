@@ -5,3 +5,7 @@ __pycache__/
 .ruff_cache/
 dist/
 .env
+.specify/**/.cache/
+.specify/workflows/runs/
+.specify/.workflow-install.lock
+.claude/settings.local.json
