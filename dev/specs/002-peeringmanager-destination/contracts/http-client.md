@@ -1,11 +1,12 @@
-# Contract: the HTTP client of `infrahub_sync_genericrestapi.http_client`
+# Contract: the HTTP client of `infrahub_sync_djangorestapi.http_client`
 
 ## Construction
 
 ```python
 HttpApiClient(
     base_url: str,            # address of the tool plus the API path, for example https://pm.example/api
-    auth_method: str,         # token | bearer | x-auth-token | api-key | key | basic | none
+    auth_method: str,         # token | x-auth-token | api-key | key | basic | none
+    *,
     api_token: str | None = None,
     username: str | None = None,
     password: str | None = None,
@@ -21,7 +22,6 @@ An authentication method that needs a value it was not given raises `ValueError`
 | Method | Header |
 |---|---|
 | `token` | `Authorization: Token <token>` |
-| `bearer` | `Authorization: Bearer <token>` |
 | `x-auth-token` | `X-Auth-Token: <token>` |
 | `api-key` | `Authorization: Api-Key <token>` |
 | `key` | `Authorization: Key <token>` |

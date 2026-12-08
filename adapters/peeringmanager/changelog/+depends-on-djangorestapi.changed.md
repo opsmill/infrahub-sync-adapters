@@ -1,0 +1,1 @@
+The Peering Manager adapter subclasses the `djangorestapi` adapter of this repository, which subclasses `genericrestapi`. Its lock records both as `directory` sources, so installing this version needs a Sync version that accepts a dependency on another adapter of this repository.

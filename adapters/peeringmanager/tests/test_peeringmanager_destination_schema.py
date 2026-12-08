@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 import requests
 from example_config import example_config, example_data, recorded_document
-from infrahub_sync_genericrestapi import http_client
+from infrahub_sync_djangorestapi import http_client
 
 from infrahub_sync import SyncConfig
 from infrahub_sync.configuration.capabilities import destination_token

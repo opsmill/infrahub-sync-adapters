@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 # pylint: disable=R0801
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any
 
 import pynetbox
 import structlog
 from diffsync import Adapter, DiffSyncModel
-from infrahub_sync_genericrestapi.openapi import OpenApiSchemaReadMixin
 from requests import Session
 
 from infrahub_sync import (
@@ -25,29 +24,11 @@ from infrahub_sync.configuration.credentials import select_runtime_credential
 logger = structlog.get_logger(__name__)
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Iterator
 
 
-class NetboxAdapter(OpenApiSchemaReadMixin, DiffSyncMixin, Adapter):
-    """The NetBox source adapter.
-
-    It also reads the NetBox schema as a destination schema snapshot (`read_destination_schema`), from the OpenAPI
-    document at `api/schema/?format=json`, to prepare a later write path. Its declaration keeps the role `source`
-    only, so Sync does not call that read in this version.
-    """
-
+class NetboxAdapter(DiffSyncMixin, Adapter):
     type = "Netbox"
-    schema_document_path: ClassVar[str] = "schema/"
-    schema_document_params: ClassVar[dict[str, str]] = {"format": "json"}
-    schema_default_settings: ClassVar[dict[str, Any]] = {"api_endpoint": "/api"}
-
-    @classmethod
-    def schema_auth_method(cls, settings: Mapping[str, Any], token: str | None) -> str:
-        """`Bearer` for a v2 token of NetBox (`nbt_`), `Token` for a v1 token, none without a token."""
-        del settings
-        if token is None:
-            return "none"
-        return "bearer" if token.startswith("nbt_") else "token"
 
     def __init__(self, target: str, adapter: SyncAdapter, config: SyncConfig, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)

@@ -1,4 +1,7 @@
-"""The destination base for a tool built on Django REST Framework, such as Peering Manager.
+"""The Django REST Framework adapter base: a source and a destination for a tool such as Peering Manager.
+
+It subclasses the Generic REST adapter (`infrahub_sync_genericrestapi.adapter`), as Peering Manager subclasses this
+adapter.
 
 Sync applies a saved plan through a destination adapter that offers the members of its contract (spec 036 of Sync,
 `contracts/destination-adapter.md`):
@@ -15,6 +18,11 @@ entry's names, so this module translates them to the endpoint and the API proper
 
 Writes are convergent, as Sync requires: a create first looks its node up by identity and updates it when it exists,
 so the create that a resume sends again does not make a second node.
+
+These tools answer an empty text property as `""`, where a source such as Infrahub holds `null`. Every read of this
+module, the load before a plan and the node read of `verify` included, takes `""` as `null`. A write of `null` to a
+text property that the tool does not let be null sends `""`, as the OpenAPI document of the tool says. So a second plan
+with no source change holds no operation, and `verify` finds what the apply wrote.
 """
 
 from __future__ import annotations
@@ -23,16 +31,22 @@ from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 import requests
+from infrahub_sync_genericrestapi.adapter import GenericrestapiAdapter, GenericrestapiModel
 
 from infrahub_sync.plan.canonical import canonical_json_bytes
 from infrahub_sync.plan.destination_check import DestinationNode, PlannedNodeRead, comparable_value
-from infrahub_sync.plan.errors import PeerAmbiguousError, PeerNotFoundError, SkippedDeleteOperation
+from infrahub_sync.plan.errors import (
+    MissingDestinationIdError,
+    PeerAmbiguousError,
+    PeerNotFoundError,
+    SkippedDeleteOperation,
+    StaleDestinationIdError,
+)
 from infrahub_sync.plan.identity import canonical_identity
 from infrahub_sync.plan.models import DestinationBindingRecord
 
-from .adapter import GenericrestapiAdapter
 from .http_client import HttpApiClient
-from .openapi import OpenApiSchemaReadMixin, property_path
+from .openapi import OpenApiSchemaReadMixin, empty_value, property_path
 
 if TYPE_CHECKING:
     from infrahub_sync import SchemaMappingField, SchemaMappingModel
@@ -68,6 +82,12 @@ def value_at(record: Mapping[str, Any], path: Sequence[str]) -> Any:  # noqa: AN
     return current
 
 
+def read_value(record: Mapping[str, Any], path: Sequence[str]) -> Any:  # noqa: ANN401 - a JSON value
+    """The value of `record` at an API property path, with the empty text taken as `None`."""
+    value = value_at(record, path)
+    return None if value == "" else value  # noqa: PLC1901 - only the empty text, never 0 or False
+
+
 def peer_ids_at(record: Mapping[str, Any], prop: str) -> frozenset[str]:
     """The ids of the peers that a relationship property of `record` holds."""
     value = record.get(prop)
@@ -80,7 +100,7 @@ def _is_peer_reference(value: Any) -> bool:  # noqa: ANN401 - an identity value
     return isinstance(value, Mapping) and isinstance(value.get("peer_kind"), str) and "identity" in value
 
 
-class DjangoRestPeerResolver:
+class DjangorestapiPeerResolver:
     """Resolve a plan's peer identities to node ids of a Django REST Framework tool, for one apply.
 
     It satisfies Sync's `PeerResolver` Protocol (`infrahub_sync/plan/peer_resolver.py`). A memo keyed by the kind
@@ -88,7 +108,7 @@ class DjangoRestPeerResolver:
     so a later operation that refers to a peer that was not found looks it up again.
     """
 
-    def __init__(self, adapter: DjangoRestDestinationAdapter) -> None:
+    def __init__(self, adapter: DjangorestapiAdapter) -> None:
         self._adapter = adapter
         self._memo: dict[tuple[str, bytes], str] = {}
 
@@ -186,14 +206,15 @@ def _matches(record: Mapping[str, Any], check: tuple[list[str], Any, bool]) -> b
     path, expected, is_peer = check
     if is_peer:
         return expected in peer_ids_at(record, path[0])
-    return comparable_value(value_at(record, path)) == comparable_value(expected)
+    return comparable_value(read_value(record, path)) == comparable_value(expected)
 
 
-class DjangoRestDestinationAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
-    """A destination adapter of a Django REST Framework tool, through its REST API and its OpenAPI document."""
+class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
+    """A source and destination adapter of a Django REST Framework tool, through its REST API and OpenAPI document."""
 
     client: HttpApiClient  # the base class declares the client of Sync; this subclass builds `HttpApiClient`
     _destination_address: str = ""
+    _schema_document: Any = None
 
     def _create_rest_client(self, settings: dict) -> HttpApiClient:  # ty: ignore[invalid-method-override]
         """Build the client that writes and reads every page, and keep the address for the binding."""
@@ -242,17 +263,36 @@ class DjangoRestDestinationAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter
             return []
         return self.client.list_all(self.endpoint_of(element), params=dict(self.params) or None)
 
+    def record_to_data(
+        self, record: dict[str, Any], element: SchemaMappingModel, model: type[GenericrestapiModel]
+    ) -> dict:
+        """Convert one record to model data, with an empty text value taken as no value (`None`)."""
+        data = super().record_to_data(record=record, element=element, model=model)
+        for field in element.fields or ():
+            if not field.reference and data.get(field.name) == "":  # noqa: PLC1901 - only the empty text
+                del data[field.name]
+        return data
+
+    def _written_value(self, entry: SchemaMappingModel, prop: str, value: Any) -> Any:  # noqa: ANN401 - JSON
+        """The value to send for `prop`: `None` becomes `""` when the tool does not let the text property be null."""
+        if value is not None:
+            return value
+        if self._schema_document is None:
+            self._schema_document = self.client.get(self.schema_document_path, params=dict(self.schema_document_params))
+        return empty_value(self._schema_document, str(entry.mapping), prop)
+
     # --- The write surface -------------------------------------------------------------------------------------
 
-    def new_peer_resolver(self) -> DjangoRestPeerResolver:
+    def new_peer_resolver(self) -> DjangorestapiPeerResolver:
         """Build the peer resolver of one apply."""
-        return DjangoRestPeerResolver(self)
+        return DjangorestapiPeerResolver(self)
 
     def _body(self, entry: SchemaMappingModel, operation: PlannedOperation, peers: PeerResolver) -> dict[str, Any]:
         """The JSON body of one write: the planned fields under their API property names."""
         body: dict[str, Any] = {}
         for name, value in (operation.payload or {}).items():
-            body[self._property(entry, name)[0]] = value
+            prop = self._property(entry, name)[0]
+            body[prop] = self._written_value(entry, prop, value)
         for reference in operation.relationships or ():
             ids = [
                 api_id(
@@ -275,6 +315,9 @@ class DjangoRestDestinationAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter
 
         Raises:
             SkippedDeleteOperation: the operation is a delete, which is not applied; no request is sent.
+            MissingDestinationIdError: an update carries no destination id; no request is sent.
+            StaleDestinationIdError: the node of an update no longer exists (the tool answered 404); the HTTP error
+                stays the cause, so Sync reads its status.
             PeerNotFoundError: a peer identity matches no node.
             PeerAmbiguousError: a peer identity, or the identity of a create, matches more than one node.
             requests.RequestException: the tool refused the write or did not answer; an `HTTPError` carries its
@@ -287,12 +330,26 @@ class DjangoRestDestinationAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter
             )
             raise SkippedDeleteOperation(msg)
         entry = self.mapping_entry(operation.kind)
+        if operation.action == "update" and not operation.destination_id:
+            msg = (
+                f"Operation {operation.operation_id!r} is an update and carries no destination id. Nothing was written."
+            )
+            raise MissingDestinationIdError(msg)
         body = self._body(entry, operation, peers)
         endpoint = self.endpoint_of(entry)
         if operation.action == "update":
-            answer = self.client.patch(f"{endpoint}{operation.destination_id}/", body)
+            try:
+                answer = self.client.patch(f"{endpoint}{operation.destination_id}/", body)
+            except requests.HTTPError as exc:
+                if exc.response is None or exc.response.status_code != NOT_FOUND:
+                    raise
+                msg = (
+                    f"Operation {operation.operation_id!r} updates the {operation.kind!r} node "
+                    f"{operation.destination_id!r}, which the destination no longer holds. Nothing was written."
+                )
+                raise StaleDestinationIdError(msg) from exc
         else:
-            finder = peers if isinstance(peers, DjangoRestPeerResolver) else self.new_peer_resolver()
+            finder = peers if isinstance(peers, DjangorestapiPeerResolver) else self.new_peer_resolver()
             matches = finder.find(operation.kind, operation.identity, referring_operation_id=operation.operation_id)
             if len(matches) > 1:
                 msg = (
@@ -334,7 +391,7 @@ class DjangoRestDestinationAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter
         return reads
 
     def _planned_record(
-        self, entry: SchemaMappingModel, operation: PlannedOperation, resolver: DjangoRestPeerResolver
+        self, entry: SchemaMappingModel, operation: PlannedOperation, resolver: DjangorestapiPeerResolver
     ) -> tuple[dict[str, Any] | None, bool]:
         """The record of the operation's node, and whether several records match a create's identity."""
         if operation.action == "update" and operation.destination_id:
@@ -362,14 +419,14 @@ class DjangoRestDestinationAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter
             if field is not None and field.reference:
                 node_peers[name] = peer_ids_at(record, path[0])
             else:
-                attributes[name] = value_at(record, path)
+                attributes[name] = read_value(record, path)
         for reference in operation.relationships or ():
             node_peers[reference.field] = peer_ids_at(record, self._property(entry, reference.field)[0])
         return DestinationNode(attributes=attributes, peers=node_peers)
 
     @staticmethod
     def _planned_peer_ids(
-        resolver: DjangoRestPeerResolver, reference: RelationshipReference, operation_id: str
+        resolver: DjangorestapiPeerResolver, reference: RelationshipReference, operation_id: str
     ) -> frozenset[str] | None:
         """The ids that the planned peers resolve to, or `None` when one of them matches no node or several."""
         ids: set[str] = set()
@@ -381,3 +438,7 @@ class DjangoRestDestinationAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter
             except (PeerNotFoundError, PeerAmbiguousError):
                 return None
         return frozenset(ids)
+
+
+class DjangorestapiModel(GenericrestapiModel):
+    """The model base of a Django REST Framework tool."""

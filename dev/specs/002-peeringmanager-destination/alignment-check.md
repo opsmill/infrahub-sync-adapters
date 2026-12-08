@@ -35,4 +35,11 @@ section. One example kind is left out, with its reason.
 | None | — | Design, "Tests": live quickstart against the demo, read-only NetBox run | User Story 5, FR-028 | Present as documentation waiting for the lead, as the lead asked. |
 | None | — | Design, "Order" (client and pagination, reader, base, Peering Manager, then NetBox and Nautobot) | tasks.md phases 2 to 6 | Present. |
 
+## Re-check after the decision of the product owner (2026-12-08)
+
+| Severity | Category | PRD reference | Spec reference | Description |
+|---|---|---|---|---|
+| Minor | changed | Design, NetBox and Nautobot: "Each adapter gets the schema-read method through the shared reader"; design decision 3 | Spec, "Out of scope"; FR-025 | The product owner moved the NetBox and Nautobot schema read to a follow-up, once Sync accepts a `directory` source, and put the shared code in an adapter project of its own. The decision of the product owner governs. |
+| Info | added | Design goal: a repeatable plan, `verify` | FR-018, FR-018a, SC-005 | The empty-text rule and the node read with every payload key make a second plan empty and `verify` match; required by the lead from the critique. |
+
 ALIGNMENT: MINOR_DRIFT

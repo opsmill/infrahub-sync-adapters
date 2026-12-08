@@ -1,6 +1,6 @@
 """The apply of the example writes to Peering Manager convergently, and `verify` reads what it wrote.
 
-The API is an in-memory fake that answers like Django REST Framework (`infrahub_sync_genericrestapi.testing`), with
+The API is an in-memory fake that answers like Django REST Framework (`infrahub_sync_djangorestapi.testing`), with
 the answer shapes of the recorded 1.11.1 document: many-peer fields as lists of integer ids, foreign keys as nested
 objects. These answers are built by hand from that document, not recorded from the demo.
 """
@@ -10,15 +10,19 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from example_config import example_config
-from infrahub_sync_genericrestapi import http_client
-from infrahub_sync_genericrestapi.testing import FakeDjangoRestApi
+from diffsync import Adapter
+from example_config import example_config, recorded_document
+from infrahub_sync_djangorestapi import http_client
+from infrahub_sync_djangorestapi.openapi import snapshot_from_openapi
+from infrahub_sync_djangorestapi.testing import FakeDjangoRestApi
 
 from infrahub_sync import SyncAdapter
 from infrahub_sync.plan.destination_check import compare_planned_operation
 from infrahub_sync.plan.identity import operation_id
 from infrahub_sync.plan.models import PlannedOperation, RelationshipReference
-from infrahub_sync_peeringmanager.adapter import PeeringmanagerAdapter
+from infrahub_sync.runtime_schema.domain import normalize_destination_schema
+from infrahub_sync.runtime_schema.models import build_runtime_models
+from infrahub_sync_peeringmanager.adapter import PeeringmanagerAdapter, PeeringmanagerModel
 
 ENDPOINTS = (
     "peering/autonomous-systems",
@@ -167,3 +171,51 @@ def test_an_update_patches_the_node_that_the_plan_recorded(api: FakeDjangoRestAp
     _apply(_adapter(), [update])
 
     assert api.records["peering/autonomous-systems"] == [{"id": node["id"], "asn": 64500, "name": "New name"}]
+
+
+def test_a_second_plan_with_no_source_change_holds_no_operation(api: FakeDjangoRestApi) -> None:
+    """Load Peering Manager back after the apply, as a plan does, and diff it with the data the plan wrote.
+
+    Peering Manager answers an empty text as `""` where the source holds `null`; the adapter reads it as `null`, so the
+    diff holds no update (critique P1). The models are Sync's runtime models, built from the recorded document.
+    """
+    operations = _plan()
+    _apply(_adapter(), operations)
+    config = example_config()
+    snapshot = snapshot_from_openapi(recorded_document(), config)
+    models = build_runtime_models(
+        snapshot=normalize_destination_schema(snapshot), configuration=config, model_base=PeeringmanagerModel
+    )
+    order = [entry.name for entry in config.schema_mapping]
+    # Peering Manager answers the text properties that the plan left empty as `""`.
+    for records in api.records.values():
+        for record in records:
+            for prop in ("description", "comments"):
+                record.setdefault(prop, "")
+
+    destination_class = type("LoadedPeeringManager", (PeeringmanagerAdapter,), {**models, "top_level": order})
+    block = SyncAdapter(name="peeringmanager", settings={"url": "https://demo.peering-manager.net", "token": "t"})
+    destination = destination_class(
+        target="destination", adapter=block, config=config.model_copy(update={"destination": block})
+    )
+    destination.load()
+
+    source_class = type("PlannedSource", (Adapter,), {**models, "top_level": order})
+    source = source_class()
+    for operation in operations:
+        data: dict[str, Any] = dict(operation.payload or {})
+        for reference in operation.relationships or ():
+            data[reference.field] = sorted(str(peer["name"]) for peer in reference.peers)
+        source.add(models[operation.kind](**data))
+
+    diff = source.diff_to(destination)
+
+    assert not diff.has_diffs(), diff.str()
+
+    # The same comparison sees a change made in Peering Manager after the apply.
+    api.records["peering/autonomous-systems"][0]["name"] = "Renamed in Peering Manager"
+    reloaded = destination_class(
+        target="destination", adapter=block, config=config.model_copy(update={"destination": block})
+    )
+    reloaded.load()
+    assert source.diff_to(reloaded).has_diffs()

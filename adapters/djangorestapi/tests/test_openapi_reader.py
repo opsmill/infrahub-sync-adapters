@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import copy
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -15,9 +17,9 @@ from infrahub_sync.configuration.models import parse_configuration_package
 from infrahub_sync.runtime_schema.domain import normalize_destination_schema
 from infrahub_sync.runtime_schema.errors import UnsupportedSchemaSemanticsError
 from infrahub_sync.runtime_schema.models import build_runtime_models
-from infrahub_sync_genericrestapi import http_client
-from infrahub_sync_genericrestapi.adapter import GenericrestapiModel
-from infrahub_sync_genericrestapi.openapi import OpenApiDocumentError, OpenApiSchemaReadMixin, snapshot_from_openapi
+from infrahub_sync_djangorestapi import http_client
+from infrahub_sync_djangorestapi.adapter import DjangorestapiModel
+from infrahub_sync_djangorestapi.openapi import OpenApiDocumentError, OpenApiSchemaReadMixin, snapshot_from_openapi
 
 TOKEN = "placeholder-token"  # noqa: S105 - a test value
 
@@ -117,7 +119,7 @@ def test_sync_normalizes_the_snapshot_and_refuses_only_mapped_kinds_outside_its_
     config = SyncConfig(**configuration())
 
     with pytest.raises(UnsupportedSchemaSemanticsError, match=r"Float|JSON"):
-        build_runtime_models(snapshot=normalized, configuration=config, model_base=GenericrestapiModel)
+        build_runtime_models(snapshot=normalized, configuration=config, model_base=DjangorestapiModel)
 
     data = configuration()
     data["schema_mapping"][0]["fields"] = [
@@ -127,7 +129,7 @@ def test_sync_normalizes_the_snapshot_and_refuses_only_mapped_kinds_outside_its_
     models = build_runtime_models(
         snapshot=normalize_destination_schema(snapshot_from_openapi(DOCUMENT, trimmed)),
         configuration=trimmed,
-        model_base=GenericrestapiModel,
+        model_base=DjangorestapiModel,
     )
     assert sorted(models) == ["TestRouter", "TestSite", "TestTag"]
 
@@ -277,3 +279,105 @@ def test_a_failed_read_is_classified_with_a_message_of_type_names_only(
     assert "example.invalid" not in str(raised.value)
     assert "placeholder" not in str(raised.value)
     assert "html" not in str(raised.value)
+
+
+def test_a_stored_credential_with_basic_authentication_is_refused_before_any_request(session: _Session) -> None:
+    package = _package(
+        credential="target-credential", settings={"url": "https://target.example.invalid", "auth_method": "basic"}
+    )
+
+    with destination_token(TOKEN), pytest.raises(DestinationSchemaReadError) as raised:
+        _Reader.read_destination_schema(package, None)
+
+    assert raised.value.reason == "credentials"
+    assert session.calls == []
+
+
+# --- Documents of other Django REST Framework tools ------------------------------------------------------------
+#
+# NetBox and Nautobot are not destinations in this version: their schema read comes later, once Sync accepts a
+# `directory` source (spec 001 FR-008), and will fetch the document with `pynetbox.Api.openapi()` and
+# `pynautobot.Api.openapi()`. These tests check now that the reader translates their documents.
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def _tool_configuration(name: str, mapping: list[dict[str, Any]]) -> SyncConfig:
+    return SyncConfig.model_validate(
+        {
+            "name": f"{name}-schema",
+            "source": {"name": "infrahub", "settings": {"url": "https://infrahub.example.invalid"}},
+            "destination": {"name": name, "settings": {"url": "https://tool.example.invalid"}},
+            "schema_mapping": mapping,
+        }
+    )
+
+
+def test_the_netbox_document_gives_a_snapshot_that_sync_accepts() -> None:
+    document = json.loads((FIXTURES / "netbox-4.7.6-openapi.json").read_text(encoding="utf-8"))
+    config = _tool_configuration(
+        "netbox",
+        [
+            {
+                "name": "DcimSite",
+                "mapping": "dcim/sites",
+                "identifiers": ["name"],
+                "fields": [
+                    {"name": "name", "mapping": "name"},
+                    {"name": "slug", "mapping": "slug"},
+                    {"name": "status", "mapping": "status.value"},
+                    {"name": "tenant", "mapping": "tenant", "reference": "TenancyTenant"},
+                ],
+            },
+            {
+                "name": "TenancyTenant",
+                "mapping": "tenancy/tenants",
+                "identifiers": ["name"],
+                "fields": [{"name": "name", "mapping": "name"}, {"name": "slug", "mapping": "slug"}],
+            },
+        ],
+    )
+
+    snapshot = snapshot_from_openapi(document, config)
+    models = build_runtime_models(
+        snapshot=normalize_destination_schema(snapshot), configuration=config, model_base=DjangorestapiModel
+    )
+
+    assert sorted(models) == ["DcimSite", "TenancyTenant"]
+    assert snapshot["DcimSite"]["attributes"]["status"]["kind"] == "Dropdown"
+    assert snapshot["DcimSite"]["relationships"]["tenant"]["cardinality"] == "one"
+
+
+def test_the_nautobot_document_gives_a_snapshot_that_sync_accepts() -> None:
+    document = json.loads((FIXTURES / "nautobot-handwritten-openapi.json").read_text(encoding="utf-8"))
+    config = _tool_configuration(
+        "nautobot",
+        [
+            {
+                "name": "LocationGeneric",
+                "mapping": "dcim/locations",
+                "identifiers": ["name"],
+                "fields": [
+                    {"name": "name", "mapping": "name"},
+                    {"name": "asn", "mapping": "asn"},
+                    {"name": "status", "mapping": "status", "reference": "BuiltinStatus"},
+                    {"name": "parent", "mapping": "parent", "reference": "LocationGeneric"},
+                ],
+            },
+            {
+                "name": "BuiltinStatus",
+                "mapping": "extras/statuses",
+                "identifiers": ["name"],
+                "fields": [{"name": "name"}],
+            },
+        ],
+    )
+
+    snapshot = snapshot_from_openapi(document, config)
+    models = build_runtime_models(
+        snapshot=normalize_destination_schema(snapshot), configuration=config, model_base=DjangorestapiModel
+    )
+
+    assert sorted(models) == ["BuiltinStatus", "LocationGeneric"]
+    assert snapshot["LocationGeneric"]["relationships"]["status"]["optional"] is False
+    assert snapshot["LocationGeneric"]["attributes"]["asn"]["kind"] == "Number"

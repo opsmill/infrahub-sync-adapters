@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 # pylint: disable=R0801
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any
 
 import pynautobot
 import pynautobot.core.query
 import structlog
 from diffsync import Adapter, DiffSyncModel
-from infrahub_sync_genericrestapi.openapi import OpenApiSchemaReadMixin
 
 from infrahub_sync import (
     DiffSyncMixin,
@@ -77,18 +76,8 @@ def _validated_depth(value: Any) -> int | None:
     return value
 
 
-class NautobotAdapter(OpenApiSchemaReadMixin, DiffSyncMixin, Adapter):
-    """The Nautobot source adapter.
-
-    It also reads the Nautobot schema as a destination schema snapshot (`read_destination_schema`), from the OpenAPI
-    document at `api/swagger.json`, to prepare a later write path. Its declaration keeps the role `source` only, so
-    Sync does not call that read in this version.
-    """
-
+class NautobotAdapter(DiffSyncMixin, Adapter):
     type = "Nautobot"
-    schema_document_path: ClassVar[str] = "swagger.json"
-    schema_document_params: ClassVar[dict[str, str]] = {}
-    schema_default_settings: ClassVar[dict[str, Any]] = {"api_endpoint": "/api", "auth_method": "token"}
 
     def __init__(self, target: str, adapter: SyncAdapter, config: SyncConfig, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)

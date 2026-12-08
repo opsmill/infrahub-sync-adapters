@@ -317,6 +317,22 @@ def snapshot_from_openapi(document: Mapping[str, Any], configuration: SyncConfig
     return {name: kinds[name] for name in sorted(kinds)}
 
 
+def empty_value(document: Mapping[str, Any], mapping: str, prop: str) -> str | None:
+    """The value that clears `prop` of the endpoint `mapping`: `""` for a text property that may not be null, else `None`.
+
+    Django REST Framework refuses `null` for a text field that does not allow it, and takes `""` instead.
+    """
+    reader = _Document(document)
+    item = reader.endpoint(mapping)
+    if item is None:
+        return None
+    found = reader.property_at(reader.request_component(item), [prop])
+    if found is None:
+        return None
+    schema, nullable = found
+    return "" if schema.get("type") == "string" and not nullable else None
+
+
 # --- The schema-read class method ----------------------------------------------------------------------------
 
 
@@ -335,6 +351,11 @@ def _given_destination_token() -> tuple[bool, str | None]:
 def _read_token(package: ConfigurationPackage, settings: Mapping[str, Any]) -> str | None:
     """Return the token of the read: from Sync for a stored credential, else from the settings."""
     if package.configuration.destination.credential is not None:
+        if settings.get("auth_method") == "basic":
+            # The token of `destination_token` is the only value that Sync gives to a schema read, so a stored
+            # credential with a username and a password cannot be used for it.
+            msg = "a stored credential with basic authentication cannot be used to read the destination schema"
+            raise DestinationSchemaReadError(msg, reason="credentials")
         given, token = _given_destination_token()
         if not given:
             msg = "the token of the destination's stored credential was not given to the read"

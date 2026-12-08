@@ -181,3 +181,46 @@ ruff check and format pass with the root configuration.
 | webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 146 passed, 2 skipped, 2 warnings in 1.59s |
 | netbox suite | unit | cd adapters/netbox && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 92 passed, 1 warning in 0.46s |
 | nautobot suite | unit | cd adapters/nautobot && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 69 passed, 1 warning in 0.18s |
+
+## Chunk: Phase 9: Rework after the critique and the decision of the product owner (2026-12-08)
+
+| Task | Outcome | Reason when not done |
+|------|---------|----------------------|
+| T030 | ✅ done | |
+| T031 | ✅ done | |
+| T032 | ✅ done | |
+| T033 | ✅ done | |
+| T034 | ✅ done | |
+| T035 | ✅ done | |
+| T036 | ✅ done | |
+| T037 | ✅ done | |
+| T038 | ✅ done | |
+| T039 | ✅ done | |
+| T040 | ✅ done | |
+
+Decisions worth flagging:
+- The shared code moved, with `git mv`, from `genericrestapi` to the new adapter project `djangorestapi` 1.0.0
+  (`DjangorestapiAdapter`, `DjangorestapiModel`, declaration with the role `source` only). Peering Manager subclasses
+  it; its lock records `djangorestapi` and `genericrestapi` as `directory` sources.
+- NetBox and Nautobot are back to their state of PR #1 (`git checkout 6e251f3 -- adapters/netbox adapters/nautobot`),
+  versions 1.0.1; their OpenAPI documents stay as reader fixtures of `djangorestapi`.
+- Empty text rule (P1): reads take `""` as `null`; a write of `null` to a non-nullable text property sends `""`, from
+  the OpenAPI document read once for each adapter instance. The second-plan test fails when the rule is turned off
+  (checked by hand), so it tests the rule.
+- E11: basic authentication with a stored credential is refused with the reason `credentials`.
+- E4: `MissingDestinationIdError` and `StaleDestinationIdError` (with the HTTP error as its cause).
+- E7: `bearer` removed from the client.
+- The background `/code-review` started on the earlier diff before this rework; the review phase reviews the final
+  diff.
+- The Sync worktree moved to `57e469049` during the run; the run below is against it.
+Lint and format: in genericrestapi, djangorestapi, peeringmanager and webex, `ruff check`, `ruff format --check` and
+`ty check` (with `PYTHONPATH`) pass; NetBox and Nautobot are unchanged and pass too.
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
+| djangorestapi suite (test_http_client, test_openapi_reader, test_djangorestapi_destination) | unit | cd adapters/djangorestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 79 passed, 1 warning in 0.30s |
+| peeringmanager suite (test_peeringmanager_apply with the second-plan test, and the others) | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 29 passed, 1 warning in 0.48s |
+| genericrestapi suite (test_genericrestapi_reference_conversion) | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 41 passed, 1 warning in 0.41s |
+| webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 146 passed, 2 skipped, 2 warnings in 2.43s |
+| netbox suite (unchanged from PR #1) | unit | cd adapters/netbox && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 88 passed, 1 warning in 3.49s |
+| nautobot suite (unchanged from PR #1) | unit | cd adapters/nautobot && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 66 passed, 1 warning in 0.85s |

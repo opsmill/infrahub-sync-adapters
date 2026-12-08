@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 import requests
 
-from infrahub_sync_genericrestapi.http_client import MAX_RETRIES, MAX_RETRY_DELAY, HttpApiClient, retry_delay
-from infrahub_sync_genericrestapi.testing import PROXY_ADDRESS, FakeDjangoRestApi
+from infrahub_sync_djangorestapi.http_client import MAX_RETRIES, MAX_RETRY_DELAY, HttpApiClient, retry_delay
+from infrahub_sync_djangorestapi.testing import PROXY_ADDRESS, FakeDjangoRestApi
 
 BASE = "https://pm.example.invalid/api"
 TOKEN = "placeholder-token"  # noqa: S105 - a test value
@@ -140,7 +140,6 @@ def test_writes_send_their_json_body() -> None:
     ("method", "header", "value"),
     [
         ("token", "Authorization", f"Token {TOKEN}"),
-        ("bearer", "Authorization", f"Bearer {TOKEN}"),
         ("x-auth-token", "X-Auth-Token", TOKEN),
         ("api-key", "Authorization", f"Api-Key {TOKEN}"),
         ("key", "Authorization", f"Key {TOKEN}"),

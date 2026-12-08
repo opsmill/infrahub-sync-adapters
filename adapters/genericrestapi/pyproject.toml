@@ -1,7 +1,7 @@
 [project]
 name = "infrahub-sync-genericrestapi"
 version = "1.1.0"
-description = "Generic REST API source adapter for Infrahub Sync, and the shared code of the Django REST Framework destinations."
+description = "Generic REST API source adapter for Infrahub Sync."
 requires-python = ">=3.11,<3.14"
 dependencies = ["infrahub-sync>=3.0.0a1,<4"]
 

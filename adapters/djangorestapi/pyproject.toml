@@ -1,0 +1,75 @@
+[project]
+name = "infrahub-sync-djangorestapi"
+version = "1.0.0"
+description = "Django REST Framework adapter base of Infrahub Sync: writes through a REST API and reads the destination schema from OpenAPI."
+requires-python = ">=3.11,<3.14"
+# The adapter subclasses the `genericrestapi` adapter of this repository, which it names by its directory in
+# `[tool.uv.sources]` below. The range of `infrahub-sync` must agree with `sync_versions` in `infrahub-sync-adapter.json`.
+dependencies = [
+    "infrahub-sync>=3.0.0a1,<4",
+    "infrahub-sync-genericrestapi",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2,<10",
+    "ruff==0.15.5",
+    "ty==0.0.32",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["infrahub_sync_djangorestapi"]
+
+# `uv` takes `infrahub-sync-genericrestapi` from its directory in this repository, and the lock records it as
+# `source = { directory = "../genericrestapi" }`. Not editable, and no uv workspace: both would make the lock record an
+# `editable` source, which Sync refuses.
+[tool.uv.sources]
+infrahub-sync-genericrestapi = { path = "../genericrestapi" }
+
+[tool.uv]
+# The adapters that depend on this directory rebuild it when its code or this file changes.
+cache-keys = [{ file = "pyproject.toml" }, { file = "infrahub_sync_djangorestapi/**/*.py" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# The type check of the repository root leaves `adapters/` out; `uv run ty check` here checks the project.
+[tool.ty.src]
+include = ["infrahub_sync_djangorestapi", "tests"]
+
+[tool.ty.environment]
+python-version = "3.11"
+# The tests are no package: a test imports a helper of its directory by its plain name.
+extra-paths = ["tests"]
+
+# The rules of the repository root, and the exceptions that the root grants to
+# `infrahub_sync/adapters/**.py` and `tests/**.py`, whose patterns do not match the paths of this project.
+[tool.ruff]
+extend = "../../ruff.toml"
+
+[tool.ruff.lint.isort]
+known-first-party = ["infrahub_sync", "infrahub_sync_djangorestapi"]
+
+[tool.ruff.lint.extend-per-file-ignores]
+# The exceptions of `tests/**.py` at the root, and `INP001`: the tests are no package, so that their
+# names cannot be taken for the package `tests` of the repository root.
+"tests/**.py" = [
+    "ANN001",   # Missing type annotation for function argument
+    "ANN202",   # Missing return type annotation for private function
+    "ANN204",   # Missing return type annotation for special method
+    "ARG002",   # Unused method argument: a fake keeps the signature of what it stands for
+    "B903",     # Class could be dataclass
+    "B905",     # zip() without strict=
+    "INP001",   # File is part of an implicit namespace package
+    "PGH003",   # Use specific rule codes when ignoring type issues
+    "PLC0415",  # `import` should be at the top-level of a file
+    "PLR2004",  # Magic value used in comparison
+    "PT011",    # pytest.raises match
+    "S101",     # Use of `assert` detected
+    "SLF001",   # Private member accessed
+    "TC003",    # Path used only in annotations
+]

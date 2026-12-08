@@ -46,6 +46,8 @@ class FakeDjangoRestApi:
     page_size: int = 50
     records: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     nested: dict[str, set[str]] = field(default_factory=dict)
+    documents: dict[str, Any] = field(default_factory=dict)
+    """Answers of GET by exact path, for example the OpenAPI document at `/api/schema/`."""
     """Per endpoint, the properties that a read answers as `{"id": ...}`, as a foreign key is answered."""
     received: list[RecordedRequest] = field(default_factory=list)
     queued: list[tuple[int, dict[str, str], str | None]] = field(default_factory=list)
@@ -89,6 +91,8 @@ class FakeDjangoRestApi:
             if only is None or only == method:
                 del self.queued[position]
                 return _response(status, {"detail": "queued answer"}, url, headers)
+        if method == "GET" and parts.path in self.documents:
+            return _response(200, self.documents[parts.path], url)
         if not parts.path.startswith(self.api_path + "/"):
             return _response(404, {"detail": "Not found."}, url)
         endpoint, node_id = self._split(parts.path.removeprefix(self.api_path + "/"))

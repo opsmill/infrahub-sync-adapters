@@ -2,8 +2,8 @@
 
 Moved from `tests/configuration/test_registered_adapter_authority.py` of the Sync repository, where it
 built the Peering Manager module of the Sync package (spec 031, T066). The adapter adds its own
-defaults to the settings and hands them to the destination base of the `genericrestapi` adapter, which builds
-the client that writes and reads every page (`infrahub_sync_genericrestapi.http_client.HttpApiClient`).
+defaults to the settings and hands them to the `djangorestapi` adapter, which builds
+the client that writes and reads every page (`infrahub_sync_djangorestapi.http_client.HttpApiClient`).
 
 In a registered run, the settings are the whole authority: the adapter reads no variable of the worker
 for an address or a credential. Without the mark of a registered run, the variables of the
@@ -16,7 +16,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from infrahub_sync_genericrestapi import drf
+from infrahub_sync_djangorestapi import adapter as drf
 
 from infrahub_sync import SyncAdapter, SyncConfig
 from infrahub_sync_peeringmanager.adapter import PeeringmanagerAdapter

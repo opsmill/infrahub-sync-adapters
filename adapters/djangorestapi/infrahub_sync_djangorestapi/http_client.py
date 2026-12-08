@@ -2,8 +2,8 @@
 
 The Generic REST adapter reads through the client of Sync (`infrahub_sync.adapters.rest_api_client`), which sends GET
 requests only and returns the first page of a list. A destination adapter needs to write, and every list read needs
-every page. This client is used by the destination base of `infrahub_sync_genericrestapi.drf` and by the schema read
-of `infrahub_sync_genericrestapi.openapi`.
+every page. This client is used by the destination base of `infrahub_sync_djangorestapi.adapter` and by the schema read
+of `infrahub_sync_djangorestapi.openapi`.
 
 A failed request raises the exception of `requests` itself: `HTTPError`, which carries its response, or
 `ConnectionError` and `Timeout`. Sync classifies a failed write by those classes and by the status code of the
@@ -33,7 +33,6 @@ TOO_MANY_REQUESTS = 429
 
 _TOKEN_SCHEMES = {
     "token": ("Authorization", "Token {}"),
-    "bearer": ("Authorization", "Bearer {}"),
     "x-auth-token": ("X-Auth-Token", "{}"),
     "api-key": ("Authorization", "Api-Key {}"),
     "key": ("Authorization", "Key {}"),

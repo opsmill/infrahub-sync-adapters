@@ -6,8 +6,8 @@ Before version 1.2.0 the adapter read only the first page of a list and left the
 from __future__ import annotations
 
 import pytest
-from infrahub_sync_genericrestapi import http_client
-from infrahub_sync_genericrestapi.testing import PROXY_ADDRESS, FakeDjangoRestApi
+from infrahub_sync_djangorestapi import http_client
+from infrahub_sync_djangorestapi.testing import PROXY_ADDRESS, FakeDjangoRestApi
 
 from infrahub_sync import SyncAdapter, SyncConfig
 from infrahub_sync_peeringmanager.adapter import PeeringmanagerAdapter

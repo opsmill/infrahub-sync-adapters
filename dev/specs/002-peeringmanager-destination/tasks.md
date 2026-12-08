@@ -83,20 +83,17 @@ description: "Tasks of Peering Manager as a Sync destination, and the destinatio
 
 ---
 
-## Phase 6: User Story 4 - NetBox and Nautobot read their destination schema (Priority: P3)
+## Phase 6: NetBox and Nautobot (removed from this delivery)
 
-**Goal**: both adapters read their schema through the shared reader and stay source adapters.
-
-**Independent Test**: the two test files below.
-
-- [X] T022 [P] [US4] Give `NetboxAdapter` the mixin in `adapters/netbox/infrahub_sync_netbox/adapter.py`, with `schema/?format=json` and `Bearer` for a v2 token; add the `genericrestapi` dependency and path source to `adapters/netbox/pyproject.toml`; write `adapters/netbox/tests/test_netbox_destination_schema.py`
-- [X] T023 [P] [US4] Give `NautobotAdapter` the mixin in `adapters/nautobot/infrahub_sync_nautobot/adapter.py`, with `swagger.json`; add the dependency and path source to `adapters/nautobot/pyproject.toml`; write `adapters/nautobot/tests/test_nautobot_destination_schema.py`
+T022 and T023 gave NetBox and Nautobot the schema read through the shared reader. They were done, then removed by the
+decision of the product owner of 2026-12-08 (critique X1): NetBox and Nautobot do not change in this delivery. Phase 9
+(T032) reverts them; the follow-up is described in spec.md, "Out of scope".
 
 ---
 
-## Phase 7: User Story 5 - The lead runs the example against the live systems (Priority: P3)
+## Phase 7: User Story 4 - The lead runs the example against the live systems (Priority: P3)
 
-- [X] T024 [US5] Check that `dev/specs/002-peeringmanager-destination/quickstart.md` matches the final example, versions and commands
+- [X] T024 [US4] Check that `dev/specs/002-peeringmanager-destination/quickstart.md` matches the final example, versions and commands
 
 ---
 
@@ -108,20 +105,40 @@ description: "Tasks of Peering Manager as a Sync destination, and the destinatio
 - [X] T028 Run `uv run ruff check` and `uv run ty check` in `adapters/peeringmanager`, `adapters/netbox`, `adapters/nautobot` and `adapters/webex`, and `ruff check` with the root configuration on the new files of `adapters/genericrestapi`; fix what they report
 - [X] T029 Run the tests of `genericrestapi`, `peeringmanager`, `webex`, `netbox` and `nautobot` against the current Sync worktree, and record the counts in the implementation report
 
+## Phase 9: Rework after the critique and the decision of the product owner (2026-12-08)
+
+**Purpose**: the shared code becomes an adapter project of its own, NetBox and Nautobot leave this delivery, and the
+critique findings that the lead made required are fixed.
+
+- [X] T030 Create `adapters/djangorestapi` (pyproject with a path source on `genericrestapi`, declaration with the role `source`, version 1.0.0, `uv.lock`), and move into `infrahub_sync_djangorestapi` the client, the reader, the destination base (as `DjangorestapiAdapter`, with `DjangorestapiModel`) and the fake API, with their tests and the NetBox and Nautobot documents as reader fixtures
+- [X] T031 [US1] Make `PeeringmanagerAdapter` subclass `DjangorestapiAdapter` and `PeeringmanagerModel` subclass `DjangorestapiModel`; depend on `djangorestapi` and `genericrestapi` by path sources; lock again
+- [X] T032 Revert `adapters/netbox` and `adapters/nautobot` to their state of PR #1 (`6e251f3`): adapter, `pyproject.toml`, `uv.lock`, declaration, tests and changelog fragments
+- [X] T033 [P] Critique E1: test that a read refused on page 2 raises the `requests` exception unchanged (`adapters/djangorestapi/tests/test_djangorestapi_destination.py`)
+- [X] T034 [P] Critique E11: refuse a stored credential with `auth_method: basic` for the schema read with the reason `credentials`, with a test (`openapi.py`, `test_openapi_reader.py`)
+- [X] T035 Critique P1 and E10: read `""` as `null` everywhere, write `null` as `""` for a text property that may not be null (read from the OpenAPI document once), with tests (`adapter.py`, `openapi.py`, `testing.py`, `test_djangorestapi_destination.py`)
+- [X] T036 [P] Critique E4: `MissingDestinationIdError` for an update without an id, `StaleDestinationIdError` from the HTTP error of a 404 update, with a test
+- [X] T037 [US1] SC-005: in `adapters/peeringmanager/tests/test_peeringmanager_apply.py`, load Peering Manager back with Sync's runtime models after the apply and check that the diff with the planned data is empty, and not empty after a change in Peering Manager
+- [X] T038 [P] Critique E7: remove the `bearer` method from the client and its test
+- [X] T039 Update the README, the changelog fragments of `genericrestapi`, `djangorestapi` and `peeringmanager`, and the description of `genericrestapi`
+- [X] T040 Run ruff, format, ty and the tests in `genericrestapi`, `djangorestapi`, `peeringmanager` and `webex` against the current Sync worktree
+
 ## Waiting for the lead (not tasks of this run)
 
 These steps need a live system or a Sync change that this run may not make. They are written as documentation, and
 they are not failures of this run.
 
 - W1: the live quickstart against the Peering Manager demo: plan, apply, `verify`, an interrupted apply and its
-  resume (quickstart.md, "Live run"). Needs Sync spec 031 T281 and a Sync version that accepts a `directory` source.
-- W2: the read-only schema read against a NetBox instance (quickstart.md, "Read-only NetBox schema read").
-- W3: a recorded Nautobot OpenAPI document to replace the hand-written fixture.
+  resume (quickstart.md, "Live run"). Needs Sync spec 031 T281 and a Sync version that accepts a `directory` source
+  (spec 001 FR-008).
+- W2: the NetBox and Nautobot schema read, in a follow-up once Sync accepts a `directory` source (spec.md, "Out of
+  scope").
+- W3: the deferred critique findings E5, E6, E8 and E9 (research R17).
 - W4: a public reader of the destination token in Sync, to replace the read of `_DESTINATION_TOKEN`.
 
 ## Dependencies & Execution Order
 
 - Phase 1 before every test that reads a fixture.
 - Phase 2 before every user story: the stories use the client, the reader and the base.
-- US1 and US2 can run in either order after Phase 2; US3 needs T014; US4 needs T008 and T009.
+- US1 and US2 can run in either order after Phase 2; US3 needs T014.
+- Phase 9 after Phase 8; T031 after T030; T037 after T035.
 - T025 after every change of `pyproject.toml` or the declarations; T028 and T029 last.

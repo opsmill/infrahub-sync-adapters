@@ -1,10 +1,13 @@
-# Contract: the OpenAPI reader of `infrahub_sync_genericrestapi.openapi`
+# Contract: the OpenAPI reader of `infrahub_sync_djangorestapi.openapi`
 
 ## Functions
 
 ```python
 snapshot_from_openapi(document: Mapping[str, Any], configuration: SyncConfig) -> dict[str, Any]
 ```
+
+`empty_value(document, mapping, prop)` returns `""` for a text property of the endpoint's request component that is
+not nullable, else `None` (research R18).
 
 Returns the destination schema snapshot of the configuration's `schema_mapping`, in the shape of
 `infrahub_sync/configuration/capabilities.py:35-41` (spec 036). Raises `OpenApiDocumentError` (a `ValueError`) when
@@ -61,6 +64,7 @@ A `Dropdown` attribute also holds `choices`, a list of text values.
 | no `url` in the destination settings | `DestinationSchemaReadError`, reason `unconfigured` |
 | destination names a stored credential, no token given through `destination_token` | reason `credentials`, no request |
 | token given as `None` | read without a token |
+| destination names a stored credential and `auth_method: basic` | reason `credentials`, no request |
 | timeout | reason `timeout` |
 | connection failure, or HTTP status other than 401 and 403 | reason `unreachable` |
 | HTTP 401 | reason `unauthorized` |

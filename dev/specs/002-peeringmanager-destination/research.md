@@ -19,16 +19,17 @@ Sources read on 2026-12-08:
 
 ## R1. Where the shared code lives
 
-- Decision: in the `genericrestapi` adapter project, as `http_client.py`, `openapi.py` and `drf.py`. NetBox and
-  Nautobot declare a dependency on `infrahub-sync-genericrestapi` with a path source, as Peering Manager does.
-- Reason: constitution Principle I requires each directory under `adapters/` to hold a declaration and an adapter, so a
-  library-only project is not allowed. Principle III requires one source for shared code. Peering Manager and Webex
-  already depend on `genericrestapi`, and design decision 5 says to reuse genericrestapi.
-- Consequence: the NetBox and Nautobot locks record `source = { directory = "../genericrestapi" }`. Sync refuses every
-  local source in a lock (`adapter-source-local-path`, `infrahub_sync/adapter_files/source_archive.py:26` at
-  `ce6da46eb`) until spec 001 FR-008 lands. Peering Manager and Webex are already in that state. The README states it.
-- Alternatives: a new project `adapters/openapi` (breaks Principle I, and needs the same `directory` source); a copy
-  in each adapter (breaks Principle III).
+- Decision (product owner, 2026-12-08): in a new adapter project, `adapters/djangorestapi`, with its declaration
+  (`roles: ["source"]`), its package `infrahub_sync_djangorestapi` and its tests. It subclasses the Generic REST
+  adapter, and Peering Manager subclasses it. It depends on `genericrestapi` by a path source; Peering Manager depends
+  on `djangorestapi` and `genericrestapi` by path sources.
+- Earlier decision of this run, replaced: the code was first drafted as modules of `genericrestapi`, with NetBox and
+  Nautobot depending on it. The critique (X1) found that NetBox and Nautobot could then no longer be installed; the
+  product owner chose the new project and moved NetBox and Nautobot out of this delivery.
+- Why the declaration states `source` only: Peering Manager is the only destination of this delivery, and each
+  Django REST Framework tool needs its own schema address and defaults, which the subclass gives.
+- Consequence: Peering Manager's lock records two `directory` sources. Sync refuses every local source in a lock
+  (`adapter-source-local-path`) until spec 001 FR-008 lands, as for Peering Manager and Webex today.
 
 ## R2. The Generic REST adapter keeps Sync's client for its own reads
 
@@ -109,10 +110,11 @@ Sources read on 2026-12-08:
 
 - Decision: one mixin, `OpenApiSchemaReadMixin`, gives `read_destination_schema(package, branch)`. Each adapter sets
   the schema address and its default settings as class attributes: `schema/?format=json` under `/api` for Peering
-  Manager and NetBox, `swagger.json` under `/api` for Nautobot. With a stored credential the token comes from the
-  context variable `_DESTINATION_TOKEN` of `infrahub_sync/configuration/capabilities.py`; not given gives the reason
-  `credentials`, and `None` reads without a token. Without a stored credential the token comes from the destination
-  setting `token`. Environment variables are never read.
+  Manager. With a stored credential the token comes from the context variable `_DESTINATION_TOKEN` of
+  `infrahub_sync/configuration/capabilities.py`; not given gives the reason `credentials`, and `None` reads without a
+  token; `auth_method: basic` gives the reason `credentials` before any request (critique E11, decided by the lead).
+  Without a stored credential the token comes from the destination setting `token`. Environment variables are never
+  read.
 - Reason: contract FR-003; `_resolved_client_settings` (`capabilities.py:229-263`) shows the same rules for Infrahub.
   Sync has no public reader of the variable: reported to the lead.
 - Error reasons: `unconfigured` (no `url`), `credentials`, `timeout`, `unreachable` (connection failure, or a status
@@ -156,21 +158,25 @@ Sources read on 2026-12-08:
 
 ## R13. Versions
 
-- Decision: `genericrestapi` 1.1.0, `peeringmanager` 1.2.0, `webex` 1.1.1 (lock only), `netbox` 1.1.0, `nautobot`
-  1.1.0, each with a changelog fragment. `sync_versions` stays `>=3.0.0a1,<4`.
+- Decision: `genericrestapi` 1.1.0, `djangorestapi` 1.0.0 (new), `peeringmanager` 1.2.0, `webex` 1.1.1 (lock only),
+  each with a changelog fragment. NetBox and Nautobot keep the versions of PR #1. `sync_versions` stays
+  `>=3.0.0a1,<4`.
 - Reason: spec 001 research R9: Sync keeps one checksum for each adapter name and version, and the checksum covers
-  the lock and the package. The versions of PR #1 are not tagged, but PR #1 and this pull request merge separately.
-  A higher lower bound would refuse the install on the spec 036 checkout that the lead uses, since no Sync release
-  holds spec 036 yet.
+  the lock and the package. A higher lower bound would refuse the install on the spec 036 checkout that the lead uses,
+  since no Sync release holds spec 036 yet.
 
 ## R14. Fixtures and the fake API
 
 - Decision: `development/trim_openapi.py` cuts a document down to the given paths and every component they refer to,
-  and writes the source address, version and paths into `info.x-recorded`. The Peering Manager fixture keeps the six
-  endpoints of the example; the NetBox fixture keeps sites, prefixes and their peers. The Nautobot fixture is written
-  by hand. The answers of the tests come from `tests/fake_api.py`, an in-memory API that answers GET (list with
-  pages and filters, detail), POST and PATCH like Django REST Framework, and records each request.
+  and writes the source address, version and paths into `info.x-recorded`. The Peering Manager fixture keeps the
+  endpoints of the example. The reader's tests in `djangorestapi` also read the NetBox 4.7.6 document (sites, prefixes,
+  tenants) and a Nautobot document written by hand. The answers of the tests come from
+  `infrahub_sync_djangorestapi/testing.py`, an in-memory API that answers GET (list with pages and filters, detail,
+  and fixed documents such as the OpenAPI document), POST and PATCH like Django REST Framework, and records each
+  request.
 - Reason: the lead allowed only the download of the demo's OpenAPI document. Nautobot publishes no document.
+- Limit (critique E9, deferred): the fake applies a filter on any property that its records hold, so it cannot show a
+  tool filter that leaves out the matching node.
 
 ## R15. The example
 
@@ -186,3 +192,27 @@ Sources read on 2026-12-08:
 - Hivemind failed to connect (certificate error), so no project memory was read or written.
 - The `before_specify` git hook was skipped (the branch existed). The agent-context hook was skipped because
   `CLAUDE.md` is hand-written.
+
+## R17. Findings of the critique applied after the product owner's decision
+
+- E1: the base's `list_records` lets the `requests` exception through unchanged; a test refuses page 2 with 401.
+- E3: every reader failure of the schema read becomes the reason `invalid` (also critique E2 of the in-process run).
+- P1 and E10, required by the lead: research R18.
+- E4: `MissingDestinationIdError` and `StaleDestinationIdError` are used; the empty-identity refusal keeps
+  `PeerNotFoundError` with a next action that forbids a create.
+- E7: the client no longer offers `bearer`, which only the NetBox schema read used.
+- E2: two copies of one adapter package in one process is a known open gap of spec 031 T281; recorded as a limit.
+- E5 (a write answer that is not JSON is a defect for Sync), E6 (a rename of the private token variable raises an
+  import error), E8 (whole-list reads when a filter is missing) and E9: deferred, listed in the implementation report.
+
+## R18. Empty text and null
+
+- Decision: every read takes `""` as `null`: the destination load before a plan (`record_to_data` drops it), the node
+  read of `verify` and the comparison of the peer lookup. A write of `null` reads the tool's OpenAPI document once for
+  the adapter instance, and sends `""` for a text property that the request component does not mark nullable, `null`
+  otherwise.
+- Reason: Peering Manager answers an empty text as `""`, where Infrahub holds `null`. Without the rule, every such
+  field would be an update in every plan and `differs` in `verify`, which breaks the design's goal of a repeatable
+  plan. Django REST Framework refuses `null` for a text field that does not allow it.
+- Test: after an apply, the destination loaded with Sync's runtime models diffs empty against the planned data, and
+  the same test fails when the rule is turned off.

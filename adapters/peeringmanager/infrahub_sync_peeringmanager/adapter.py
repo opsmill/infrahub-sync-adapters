@@ -1,16 +1,15 @@
 """The Peering Manager adapter: a source, and a destination that Sync applies a saved plan to.
 
-Peering Manager is built on Django REST Framework. The adapter subclasses the destination base of the `genericrestapi`
-adapter (`infrahub_sync_genericrestapi.drf`), which reads every page of a list, writes with POST and PATCH, and reads
-the destination schema from the OpenAPI document at `api/schema/?format=json`.
+Peering Manager is built on Django REST Framework. The adapter subclasses the `djangorestapi` adapter of this
+repository (`infrahub_sync_djangorestapi.adapter`), which reads every page of a list, writes with POST and PATCH, and
+reads the destination schema from the OpenAPI document at `api/schema/?format=json`.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, ClassVar
 
-from infrahub_sync_genericrestapi.adapter import GenericrestapiModel
-from infrahub_sync_genericrestapi.drf import DjangoRestDestinationAdapter
+from infrahub_sync_djangorestapi.adapter import DjangorestapiAdapter, DjangorestapiModel
 
 if TYPE_CHECKING:
     from infrahub_sync import (
@@ -30,7 +29,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 """The settings that the adapter uses when the configuration does not set them."""
 
 
-class PeeringmanagerAdapter(DjangoRestDestinationAdapter):
+class PeeringmanagerAdapter(DjangorestapiAdapter):
     """Peering Manager adapter, a Django REST Framework destination."""
 
     schema_document_path: ClassVar[str] = "schema/"
@@ -48,5 +47,5 @@ class PeeringmanagerAdapter(DjangoRestDestinationAdapter):
         )
 
 
-class PeeringmanagerModel(GenericrestapiModel):
-    """PeeringManager model that extends the generic REST API model."""
+class PeeringmanagerModel(DjangorestapiModel):
+    """Peering Manager model that extends the Django REST Framework model."""

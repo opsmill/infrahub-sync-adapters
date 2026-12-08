@@ -1,4 +1,4 @@
-# Feature Specification: Peering Manager as a Sync destination, and the destination schema read of NetBox and Nautobot
+# Feature Specification: Peering Manager as a Sync destination, through a Django REST Framework adapter base
 
 **Feature Branch**: `002-peeringmanager-destination` (stacked on `001-adapters-workspace`, PR #1)
 
@@ -19,16 +19,21 @@ Sync V3 writes only to Infrahub. The Sync side of this work (spec 036 of `opsmil
 destination adapter outside the Sync package must offer so that a team can plan, apply, verify and resume a sync into
 it. This specification delivers that adapter side in `opsmill/infrahub-sync-adapters`:
 
-- an HTTP client that writes (POST, PATCH) and reads every page of a list;
-- a shared reader that turns the OpenAPI 3 document of a Django REST Framework tool into the destination schema
-  snapshot that Sync expects;
-- a shared destination base for Django REST Framework tools that implements the contract;
-- Peering Manager as a destination, with a working example;
-- the destination schema read for NetBox and Nautobot, which stay source adapters.
+- a new adapter project, `adapters/djangorestapi`, built on the Generic REST adapter, as Peering Manager is. It
+  holds:
+  - an HTTP client that writes (POST, PATCH) and reads every page of a list;
+  - a reader that turns the OpenAPI 3 document of a Django REST Framework tool into the destination schema snapshot
+    that Sync expects;
+  - the destination base that implements the contract: the peer resolver, the apply and the node reader;
+- Peering Manager as a destination, built on that project, with a working example. It is the only destination of
+  this delivery.
 
-Not decided in this specification: when Sync can load a destination adapter outside its package (spec 031 T281 of
-Sync). Until then, the Peering Manager destination is tested with recorded documents only, and the live run waits
-for the lead.
+NetBox and Nautobot do not change in this delivery (decision of the product owner, 2026-12-08; see "Out of scope").
+
+Not decided in this specification: when the live run can take place. It needs two changes of Sync: the loading of a
+destination adapter outside the Sync package (spec 031 T281), and the install of an adapter whose lock records a
+`directory` source (spec 001 FR-008). Until then, the Peering Manager destination is tested with recorded documents
+only, and the live run waits for the lead.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -116,35 +121,14 @@ record.
 
 ---
 
-### User Story 4 - NetBox and Nautobot read their destination schema (Priority: P3)
-
-The NetBox and Nautobot adapters can read their destination schema into the same snapshot shape. This prepares
-their write path for a later delivery. They are not declared as destinations, so Sync still refuses them as
-destinations.
-
-**Why this priority**: The design asks for it to prepare a later delivery. Nothing uses it in this delivery.
-
-**Independent Test**: Call the schema-read method of each adapter with a recorded OpenAPI document and check that
-Sync normalizes the result.
-
-**Acceptance Scenarios**:
-
-1. **Given** the OpenAPI document published with NetBox 4.7.6 and a configuration that maps sites and prefixes,
-   **When** the NetBox schema is read, **Then** Sync normalizes the result.
-2. **Given** a small document in the shape that Nautobot serves, **When** the Nautobot schema is read, **Then** Sync
-   normalizes the result.
-3. **Given** the NetBox and Nautobot declarations, **When** they are read, **Then** they keep the role `source` only
-   and do not state `destination_schema_read`.
-
----
-
-### User Story 5 - The lead runs the example against the live systems (Priority: P3)
+### User Story 4 - The lead runs the example against the live systems (Priority: P3)
 
 The lead follows a written quickstart: plan, apply, `verify`, an interrupted apply and its resume against the public
-Peering Manager demo, and a read-only schema read against a NetBox instance.
+Peering Manager demo.
 
 **Why this priority**: The design asks for one live run. It cannot run in this delivery, because Sync does not load
-a destination adapter outside its package yet, and because only the lead may write to the demo.
+a destination adapter outside its package yet (spec 031 T281), Sync does not install an adapter whose lock records a
+`directory` source yet (spec 001 FR-008), and only the lead may write to the demo.
 
 **Independent Test**: The quickstart lists each command and the result to expect.
 
@@ -152,6 +136,13 @@ a destination adapter outside its package yet, and because only the lead may wri
 
 1. **Given** a Sync version that loads destination adapters, **When** the lead follows the quickstart, **Then** each
    step states the command to run and the result to expect.
+
+Additional acceptance scenarios of User Story 1, from the critique:
+
+8. **Given** a sync that was applied, **When** the team plans again with no source change, **Then** the plan holds no
+   operation, although Peering Manager answers an empty text as `""` where the source holds `null`.
+9. **Given** an applied run, **When** the team runs `verify`, **Then** every applied operation is `matches`, including
+   a field that the plan writes as `null`.
 
 ### Edge Cases
 
@@ -173,6 +164,10 @@ a destination adapter outside its package yet, and because only the lead may wri
   configured host with the path and query of `next`.
 - A `next` address that repeats an earlier one: the read stops with an error instead of looping.
 - An answer that is not JSON: refused with a fixed message.
+- An empty text (`""`) in an answer: read as `null`. A `null` written to a text property that the tool does not let
+  be null: sent as `""`.
+- An update whose node no longer exists (404): reported with Sync's `StaleDestinationIdError`, with the HTTP error as
+  its cause.
 
 ## Requirements *(mandatory)*
 
@@ -223,15 +218,16 @@ a destination adapter outside its package yet, and because only the lead may wri
 - **FR-013**: When the destination block names a stored credential, the method MUST read the token from Sync's
   destination token context variable, and refuse with the reason `credentials` when no token was given. Otherwise it
   MUST read the token from the destination settings. It MUST NOT read a token or an address from environment
-  variables.
+  variables. A stored credential with `auth_method: basic` MUST be refused with the reason `credentials`, because
+  Sync gives the read one token only.
 - **FR-014**: A failed read MUST raise Sync's `DestinationSchemaReadError` with a short reason (`unconfigured`,
   `credentials`, `timeout`, `unreachable`, `unauthorized`, `forbidden`, `invalid`) and a message that holds
   exception type names only. It MUST raise no other exception: a document whose members have unexpected types is
   `invalid`.
 
-#### Shared Django REST Framework destination base
+#### Django REST Framework destination base
 
-- **FR-015**: The repository MUST hold one destination base for Django REST Framework tools that provides
+- **FR-015**: The `djangorestapi` adapter MUST provide one destination base for Django REST Framework tools, with
   `read_destination_schema`, `new_peer_resolver()`, `apply_planned_operation(*, operation, peers)`,
   `read_planned_nodes(operations)` and the attribute `destination_binding`.
 - **FR-016**: The peer resolver MUST satisfy Sync's `PeerResolver` Protocol. It looks a peer up with a GET on the
@@ -244,14 +240,22 @@ a destination adapter outside its package yet, and because only the lead may wri
   only the planned fields, under their API property names, with each relationship as the ids of its resolved peers.
   The method returns the node id as text.
 - **FR-018**: `read_planned_nodes` MUST read, without writing, the node of each planned create and update, and the ids
-  that the planned peers resolve to, in the shapes of Sync's `PlannedNodeRead` and `DestinationNode`.
+  that the planned peers resolve to, in the shapes of Sync's `PlannedNodeRead` and `DestinationNode`. Every payload
+  attribute MUST be present in `DestinationNode.attributes`, with `None` when the node does not hold it, and every
+  payload relationship that holds `null` MUST be present in `peers` as an empty set.
+- **FR-018a**: Every read MUST take an empty text (`""`) as `null`: the load before a plan, the node read of `verify`
+  and the peer lookup. A write of `null` to a text property that the tool's OpenAPI document does not mark nullable
+  MUST send `""`. The document is read at most once for each adapter instance, and only when such a write happens.
+- **FR-018b**: An update whose destination id the tool answers with 404 MUST raise Sync's `StaleDestinationIdError`,
+  with the HTTP error as its cause.
 - **FR-019**: `destination_binding` MUST hold the configured address of the tool and no branch.
 - **FR-020**: When Sync loads the destination before a plan, the base MUST read every page of each mapped endpoint,
-  and MUST read a many-peer property given as a list of ids as well as one given as a list of nested objects.
+  and MUST read a many-peer property given as a list of ids as well as one given as a list of nested objects. A
+  failed read MUST raise the `requests` exception unchanged; no message of the adapter MAY hold `str()` of it.
 
 #### Peering Manager
 
-- **FR-021**: The Peering Manager adapter MUST use the destination base. Its declaration MUST state
+- **FR-021**: The Peering Manager adapter MUST subclass the `djangorestapi` adapter. Its declaration MUST state
   `roles: ["source", "destination"]`, `destination_write_operations: ["create", "update"]` and
   `destination_schema_read: true`.
 - **FR-022**: Peering Manager as a source MUST read every page of each list (FR-002).
@@ -259,20 +263,16 @@ a destination adapter outside its package yet, and because only the lead may wri
   that the recorded Peering Manager 1.11.1 document accepts: every endpoint exists, every identifier is writable, and
   every required property is mapped.
 
-#### NetBox and Nautobot
-
-- **FR-024**: The NetBox and Nautobot adapters MUST provide `read_destination_schema` through the shared reader.
-  Their declarations MUST keep `roles: ["source"]` and MUST NOT state `destination_schema_read`.
-
 #### Repository rules
 
-- **FR-025**: The shared code MUST live in one adapter project, and each adapter that uses it MUST declare a
-  dependency on that project, with its lock updated in the same commit (constitution Principles II and III).
+- **FR-025**: The shared code MUST live in one new adapter project, `adapters/djangorestapi`, which depends on
+  `genericrestapi` and which Peering Manager depends on, each lock updated in the same commit (constitution
+  Principles I to III; decision of the product owner, 2026-12-08).
 - **FR-026**: Each adapter whose files change MUST get a new version in `pyproject.toml` and in its declaration, and
   a changelog fragment (constitution Principle VI, research R9 of spec 001).
 - **FR-027**: The automated tests MUST use recorded OpenAPI documents and answers built from their components. No
   test of the default run MAY need a live system.
-- **FR-028**: A quickstart MUST describe the live run of User Story 5 for the lead.
+- **FR-028**: A quickstart MUST describe the live run of User Story 4 for the lead.
 
 ### Key Entities
 
@@ -295,19 +295,19 @@ a destination adapter outside its package yet, and because only the lead may wri
 - **SC-003**: Running the same planned create twice against a recorded API, as a resume does, gives one POST and one
   PATCH, and zero duplicate nodes.
 - **SC-004**: A list answered in three pages is read in full: zero records are left out.
-- **SC-005**: The NetBox and Nautobot snapshots read from their recorded documents are accepted by Sync's
-  normalization.
+- **SC-005**: After an apply, a second plan with no source change holds zero operations, and `verify` reports
+  `matches` for every applied operation.
 - **SC-006**: The lead's live quickstart completes each step with the expected result (waits for the lead).
 
 ## Assumptions
 
 Nobody could answer a question during this run. Each open point was decided as follows.
 
-- **Where the shared code lives.** In `adapters/genericrestapi`, as new modules next to the Generic REST adapter.
-  Constitution Principle I requires each directory under `adapters/` to be an adapter with a declaration, so a
-  library-only project would break it. Peering Manager already depends on `genericrestapi`. NetBox and Nautobot gain
-  the same dependency, so their locks record a `directory` source, like Peering Manager and Webex. No Sync version
-  installs such a lock yet (spec 001, FR-008), so the README sentence that says NetBox installs as before changes.
+- **Where the shared code lives** (decision of the product owner, 2026-12-08). In a new adapter project,
+  `adapters/djangorestapi`, with its own declaration, built on `genericrestapi` as Peering Manager was. Other adapters
+  subclass it, as Peering Manager does. Its declaration states the role `source` only: Peering Manager is the only
+  destination of this delivery, and a Django REST Framework tool needs its own schema address and defaults.
+  Peering Manager's lock records `djangorestapi` and `genericrestapi` as `directory` sources.
 - **The Generic REST adapter keeps Sync's client for its own reads.** The design says that genericrestapi keeps
   importing `RestApiClient` from Sync until the Infrahub module move decides where it goes. Peering Manager and the
   destination base build the new client instead, so Webex does not change behavior.
@@ -316,11 +316,17 @@ Nobody could answer a question during this run. Each open point was decided as f
   demo.
 - **Fixture size.** The recorded documents are cut down to the paths that the tests use and every component they
   refer to. The fixture records the source address, the version and the cut.
-- **Nautobot document.** Nautobot publishes no OpenAPI document in its repository or releases. Its fixture is a small
-  document written by hand in the shape that drf-spectacular generates for Nautobot, and a recorded document waits
-  for the lead.
-- **Schema addresses.** Peering Manager and NetBox serve the document at `api/schema/?format=json`; Nautobot at
-  `api/swagger.json` (URL configuration of each project at the versions above).
+- **Other documents in the reader's tests.** The reader is also tested on the OpenAPI document published with NetBox
+  4.7.6 and on a small document written by hand in the shape that drf-spectacular generates for Nautobot, which
+  publishes none. Neither adapter changes.
+- **Schema address.** Peering Manager serves the document at `api/schema/?format=json` (its URL configuration).
+- **Empty text and null** (critique P1, required by the lead). Peering Manager answers an empty text as `""`. Every read
+  takes it as `null`, and a `null` written to a text property that may not be null is sent as `""`. A source value
+  that is truly `""` is then planned as `null`, which writes the same `""`.
+- **Error classes of Sync** (critique E4). An update without a destination id raises `MissingDestinationIdError`; an
+  update whose node is gone raises `StaleDestinationIdError`. A create whose identity has no component keeps
+  `PeerNotFoundError`, with a next action that forbids creating the node, because the lookup is the same as for a
+  peer.
 - **Identity paths.** The human-friendly ID uses the Infrahub path form (`asn__value`), because several parts of Sync
   read that form.
 - **Number types.** Sync's attribute kinds have no decimal number. An OpenAPI `number` property gets a kind outside
@@ -337,5 +343,18 @@ Nobody could answer a question during this run. Each open point was decided as f
   identifier that Peering Manager computes (`name` of a connection), and leaves out required slugs. The example of
   this repository follows the recorded 1.11.1 document and leaves connections out, because a connection has no
   writable property that identifies it.
-- **Live systems.** The live quickstart and the read-only NetBox schema read wait for the lead. They are written as
-  documentation and marked as waiting, not failed.
+- **Live systems.** The live quickstart waits for the lead. It is written as documentation and marked as waiting,
+  not failed.
+- **Two copies of one adapter package in one process** (critique E2, a known open gap of spec 031 T281). A sync whose
+  source and destination both depend on `genericrestapi` or `djangorestapi`, such as a later NetBox to Peering Manager
+  sync, loads two copies of that package in one process, and the first one found wins. This is a limit of this
+  delivery, to be solved by T281 in Sync, not in this repository.
+
+## Out of scope
+
+- **The NetBox and Nautobot schema read.** It comes in a follow-up, once Sync accepts a `directory` source (spec 001
+  FR-008). That follow-up will fetch the document with `pynetbox.Api.openapi()` (`pynetbox/core/api.py:271`) and
+  `pynautobot.Api.openapi()` (`pynautobot/core/api.py:209`), and translate it with the reader of `djangorestapi`.
+  Their declarations keep `roles: ["source"]` until then, and they do not change in this delivery.
+- Writing to NetBox or Nautobot, deleting nodes in Peering Manager, branches for any destination other than Infrahub
+  (design, non-goals).

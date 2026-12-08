@@ -1,1 +1,0 @@
-The Nautobot adapter can read the Nautobot schema as a destination schema snapshot (`read_destination_schema`), from the OpenAPI document at `api/swagger.json`, to prepare a later write path. The declaration keeps the role `source` only, so Sync does not call this read and still refuses Nautobot as a destination.

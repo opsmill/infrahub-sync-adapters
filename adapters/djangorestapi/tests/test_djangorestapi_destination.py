@@ -9,14 +9,19 @@ import requests
 
 from infrahub_sync import SyncAdapter, SyncConfig
 from infrahub_sync.plan.destination_check import DestinationNodeReader, compare_planned_operation
-from infrahub_sync.plan.errors import PeerAmbiguousError, PeerNotFoundError, SkippedDeleteOperation
+from infrahub_sync.plan.errors import (
+    PeerAmbiguousError,
+    PeerNotFoundError,
+    SkippedDeleteOperation,
+    StaleDestinationIdError,
+)
 from infrahub_sync.plan.identity import operation_id
 from infrahub_sync.plan.models import DestinationBindingRecord, PlannedOperation, RelationshipReference
 from infrahub_sync.plan.peer_resolver import PeerResolver
 from infrahub_sync.plan.write_surface import PlannedWriteDestination
-from infrahub_sync_genericrestapi import http_client
-from infrahub_sync_genericrestapi.drf import DjangoRestDestinationAdapter, DjangoRestPeerResolver
-from infrahub_sync_genericrestapi.testing import FakeDjangoRestApi
+from infrahub_sync_djangorestapi import http_client
+from infrahub_sync_djangorestapi.adapter import DjangorestapiAdapter, DjangorestapiPeerResolver
+from infrahub_sync_djangorestapi.testing import FakeDjangoRestApi
 
 ADDRESS = "https://tool.example.invalid"
 
@@ -59,7 +64,7 @@ MAPPING: list[dict[str, Any]] = [
 ]
 
 
-class _Adapter(DjangoRestDestinationAdapter):
+class _Adapter(DjangorestapiAdapter):
     pass
 
 
@@ -212,7 +217,7 @@ def test_a_peer_written_earlier_in_the_apply_resolves_from_the_memo(api: FakeDja
 def test_a_peer_that_matches_no_node_or_several_is_refused(api: FakeDjangoRestApi) -> None:
     api.add("bgp/communities", {"slug": "twice", "value": "1"})
     api.add("bgp/communities", {"slug": "twice", "value": "2"})
-    resolver = DjangoRestPeerResolver(_adapter())
+    resolver = DjangorestapiPeerResolver(_adapter())
 
     with pytest.raises(PeerNotFoundError):
         resolver.resolve(peer_kind="TestCommunity", identity={"name": "absent"}, referring_operation_id="op")
@@ -226,7 +231,7 @@ def test_a_filter_that_the_tool_ignores_does_not_bind_another_node(api: FakeDjan
     # The fake applies a filter only on a property that its records hold, so a filter on another property gets
     # the whole list back, as a tool answers when it ignores a filter that it does not know.
     adapter.config.schema_mapping[0].fields[0].mapping = "unknown_property"
-    resolver = DjangoRestPeerResolver(adapter)
+    resolver = DjangorestapiPeerResolver(adapter)
 
     with pytest.raises(PeerNotFoundError):
         resolver.resolve(peer_kind="TestCommunity", identity={"name": "other"}, referring_operation_id="op")
@@ -237,7 +242,7 @@ def test_an_identity_across_a_peer_is_compared_with_the_peer_id(api: FakeDjangoR
     other = api.add("peering/internet-exchanges", {"name": "IX-2"})
     api.add("net/connections", {"vlan": 10, "internet_exchange_point": other["id"]})
     wanted = api.add("net/connections", {"vlan": 10, "internet_exchange_point": exchange["id"]})
-    resolver = DjangoRestPeerResolver(_adapter())
+    resolver = DjangorestapiPeerResolver(_adapter())
 
     node_id = resolver.resolve(
         peer_kind="TestConnection",
@@ -249,7 +254,7 @@ def test_an_identity_across_a_peer_is_compared_with_the_peer_id(api: FakeDjangoR
 
 
 def test_an_identity_without_components_is_refused_before_any_request(api: FakeDjangoRestApi) -> None:
-    resolver = DjangoRestPeerResolver(_adapter())
+    resolver = DjangorestapiPeerResolver(_adapter())
 
     with pytest.raises(PeerNotFoundError, match="no component"):
         resolver.find("TestCommunity", {}, referring_operation_id="op")
@@ -338,3 +343,108 @@ def test_a_plan_load_reads_every_page(api: FakeDjangoRestApi) -> None:
     records = adapter.list_records("TestCommunity", adapter.config.schema_mapping[0])
 
     assert len(records) == 5
+
+
+# --- Failures and empty values (critique E1, E4, P1, E10) ------------------------------------------------------
+
+COMMUNITY_DOCUMENT: dict[str, Any] = {
+    "openapi": "3.0.3",
+    "info": {"title": "Test API", "version": "1.0"},
+    "paths": {
+        "/api/bgp/communities/": {
+            "post": {
+                "requestBody": {
+                    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CommunityRequest"}}}
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CommunityRequest": {
+                "type": "object",
+                "required": ["slug"],
+                "properties": {
+                    "slug": {"type": "string"},
+                    "value": {"type": "string", "maxLength": 50},
+                    "description": {"type": "string", "nullable": True},
+                },
+            }
+        }
+    },
+}
+
+
+def test_a_read_failure_on_a_later_page_passes_through_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
+    class RefusesPageTwo(FakeDjangoRestApi):
+        def request(self, method: str, url: str, **kwargs: Any) -> requests.Response:  # noqa: ANN401
+            if len(self.received) == 1:
+                self.fail_next(401)
+            return super().request(method, url, **kwargs)
+
+    fake = RefusesPageTwo(page_size=2)
+    for number in range(5):
+        fake.add("bgp/communities", {"slug": f"c{number}", "value": str(number)})
+    for endpoint in ("bgp/routing-policies", "net/connections", "peering/internet-exchanges"):
+        fake.records.setdefault(endpoint, [])
+    monkeypatch.setattr(http_client.requests, "Session", lambda: fake)
+    adapter = _adapter()
+
+    with pytest.raises(requests.HTTPError) as raised:
+        adapter.list_records("TestCommunity", adapter.config.schema_mapping[0])
+
+    assert raised.value.response is not None
+    assert raised.value.response.status_code == 401
+
+
+def test_a_null_is_written_as_the_empty_text_when_the_tool_refuses_null(api: FakeDjangoRestApi) -> None:
+    api.documents["/api/schema/"] = COMMUNITY_DOCUMENT
+    api.add("bgp/communities", {"id": 7, "slug": "a", "value": "1", "description": "old"})
+    adapter = _adapter()
+    adapter.config.schema_mapping[0].fields.append(
+        adapter.config.schema_mapping[0].fields[0].model_copy(update={"name": "description", "mapping": "description"})
+    )
+    operation = _operation(
+        "update", "TestCommunity", {"name": "a"}, {"name": "a", "value": None, "description": None}, None, "7"
+    )
+
+    adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
+
+    assert api.writes()[-1].body == {"slug": "a", "value": "", "description": None}
+    schema_reads = [request for request in api.received if request.path == "/api/schema/"]
+    assert len(schema_reads) == 1
+
+
+def test_an_empty_text_is_read_as_no_value_so_verify_matches(api: FakeDjangoRestApi) -> None:
+    api.add("bgp/communities", {"slug": "a", "value": ""})
+    adapter = _adapter()
+    operation = _operation("create", "TestCommunity", {"name": "a"}, {"name": "a", "value": None})
+
+    reads = adapter.read_planned_nodes([operation])
+
+    assert compare_planned_operation(operation, reads[operation.operation_id]) == "matches"
+
+
+def test_verify_records_a_value_that_the_node_does_not_hold_as_none(api: FakeDjangoRestApi) -> None:
+    api.add("bgp/communities", {"slug": "a"})
+    adapter = _adapter()
+    operation = _operation("create", "TestCommunity", {"name": "a"}, {"name": "a", "value": None})
+
+    node = adapter.read_planned_nodes([operation])[operation.operation_id].node
+
+    assert node is not None
+    assert node.attributes == {"name": "a", "value": None}
+
+
+@pytest.mark.usefixtures("api")
+def test_an_update_of_a_node_that_is_gone_is_a_stale_destination_id() -> None:
+    adapter = _adapter()
+    operation = _operation("update", "TestCommunity", {"name": "a"}, {"name": "a", "value": "1"}, None, "404")
+
+    with pytest.raises(StaleDestinationIdError) as raised:
+        adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
+
+    cause = raised.value.__cause__
+    assert isinstance(cause, requests.HTTPError)
+    assert cause.response is not None
+    assert cause.response.status_code == 404
