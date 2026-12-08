@@ -303,7 +303,7 @@ wheels = [
 
 [[package]]
 name = "infrahub-sync-genericrestapi"
-version = "1.0.1"
+version = "1.1.0"
 source = { directory = "../genericrestapi" }
 dependencies = [
     { name = "infrahub-sync" },
@@ -313,11 +313,15 @@ dependencies = [
 requires-dist = [{ name = "infrahub-sync", specifier = ">=3.0.0a1,<4" }]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=9.0.2,<10" }]
+dev = [
+    { name = "pytest", specifier = ">=9.0.2,<10" },
+    { name = "ruff", specifier = "==0.15.5" },
+    { name = "ty", specifier = "==0.0.32" },
+]
 
 [[package]]
 name = "infrahub-sync-webex"
-version = "1.1.0"
+version = "1.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "infrahub-sync" },

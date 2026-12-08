@@ -102,11 +102,11 @@ description: "Tasks of Peering Manager as a Sync destination, and the destinatio
 
 ## Phase 8: Polish and release rules
 
-- [ ] T025 Raise the versions and lock again, `genericrestapi` first: `genericrestapi` 1.1.0, `peeringmanager` 1.2.0, `webex` 1.1.1, `netbox` 1.1.0, `nautobot` 1.1.0, each equal in `pyproject.toml` and the declaration, each `uv.lock` committed with it (research R13)
-- [ ] T026 [P] Add changelog fragments: `adapters/genericrestapi/changelog/` (new directory), `adapters/peeringmanager/changelog/`, `adapters/webex/changelog/`, `adapters/netbox/changelog/`, `adapters/nautobot/changelog/`
-- [ ] T027 [P] Update `README.md`: the NetBox and Nautobot locks record a `directory` source, and Peering Manager is a destination from 1.2.0
-- [ ] T028 Run `uv run ruff check` and `uv run ty check` in `adapters/peeringmanager`, `adapters/netbox`, `adapters/nautobot` and `adapters/webex`, and `ruff check` with the root configuration on the new files of `adapters/genericrestapi`; fix what they report
-- [ ] T029 Run the tests of `genericrestapi`, `peeringmanager`, `webex`, `netbox` and `nautobot` against the current Sync worktree, and record the counts in the implementation report
+- [X] T025 Raise the versions and lock again, `genericrestapi` first: `genericrestapi` 1.1.0, `peeringmanager` 1.2.0, `webex` 1.1.1, `netbox` 1.1.0, `nautobot` 1.1.0, each equal in `pyproject.toml` and the declaration, each `uv.lock` committed with it (research R13)
+- [X] T026 [P] Add changelog fragments: `adapters/genericrestapi/changelog/` (new directory), `adapters/peeringmanager/changelog/`, `adapters/webex/changelog/`, `adapters/netbox/changelog/`, `adapters/nautobot/changelog/`
+- [X] T027 [P] Update `README.md`: the NetBox and Nautobot locks record a `directory` source, and Peering Manager is a destination from 1.2.0
+- [X] T028 Run `uv run ruff check` and `uv run ty check` in `adapters/peeringmanager`, `adapters/netbox`, `adapters/nautobot` and `adapters/webex`, and `ruff check` with the root configuration on the new files of `adapters/genericrestapi`; fix what they report
+- [X] T029 Run the tests of `genericrestapi`, `peeringmanager`, `webex`, `netbox` and `nautobot` against the current Sync worktree, and record the counts in the implementation report
 
 ## Waiting for the lead (not tasks of this run)
 

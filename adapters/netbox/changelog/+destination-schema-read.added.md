@@ -1,0 +1,1 @@
+The NetBox adapter can read the NetBox schema as a destination schema snapshot (`read_destination_schema`), from the OpenAPI document at `api/schema/?format=json`, to prepare a later write path. The declaration keeps the role `source` only, so Sync does not call this read and still refuses NetBox as a destination.

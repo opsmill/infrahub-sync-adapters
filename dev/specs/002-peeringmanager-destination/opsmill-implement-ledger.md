@@ -149,3 +149,35 @@ Decisions worth flagging: the quickstart names the stored credential of the exam
 Lint and format: `uv run --locked ruff check .`, `ruff format --check .` and `PYTHONPATH=<sync> uv run --locked ty check` pass in `adapters/peeringmanager`.
 
 No new or modified tests in this chunk.
+
+## Chunk: Phase 8: Polish and release rules
+
+| Task | Outcome | Reason when not done |
+|------|---------|----------------------|
+| T025 | ✅ done | |
+| T026 | ✅ done | |
+| T027 | ✅ done | |
+| T028 | ✅ done | |
+| T029 | ✅ done | |
+
+Decisions worth flagging:
+- Versions, equal in `pyproject.toml` and the declaration: genericrestapi 1.1.0, peeringmanager 1.2.0, webex 1.1.1,
+  netbox 1.1.0, nautobot 1.1.0. Each lock was updated with its version; the four dependents were locked again after
+  `genericrestapi` gained its development group.
+- Changelog fragments: two for genericrestapi (new `changelog/` directory), two for peeringmanager, one for webex, two
+  each for netbox and nautobot.
+- The README states that four locks now record a `directory` source, and describes the destination adapters.
+- `development/trim_openapi.py` is exempt from `INP001` with a file-level comment: it is a standalone script.
+- The Sync worktree moved during the run, from `ce6da46eb` to `9c9b10a70`; the full run below is against
+  `9c9b10a70`.
+Lint and format: in each of the five adapters, `uv run --locked ruff check .`: All checks passed; `ruff format --check
+.`: already formatted; `PYTHONPATH=<sync> uv run --locked ty check`: All checks passed. `development/trim_openapi.py`:
+ruff check and format pass with the root configuration.
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
+| genericrestapi suite | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | Sync worktree at 9c9b10a70; Python 3.11.8; macOS | 113 passed, 1 warning in 0.18s |
+| peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 28 passed, 1 warning in 0.23s |
+| webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 146 passed, 2 skipped, 2 warnings in 1.59s |
+| netbox suite | unit | cd adapters/netbox && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 92 passed, 1 warning in 0.46s |
+| nautobot suite | unit | cd adapters/nautobot && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 69 passed, 1 warning in 0.18s |

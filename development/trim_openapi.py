@@ -12,6 +12,8 @@ Run it with the standard library only, outside any project:
         /api/peering/autonomous-systems/ /api/bgp/communities/
 """
 
+# ruff: noqa: INP001 - a standalone script that runs with `python3 -I`, not a module of a package
+
 from __future__ import annotations
 
 import argparse

@@ -1,0 +1,1 @@
+The Nautobot adapter depends on the `genericrestapi` adapter of this repository, for its OpenAPI reader. Its lock records that dependency as a `directory` source, so installing this version needs a Sync version that accepts a dependency on another adapter of this repository.
