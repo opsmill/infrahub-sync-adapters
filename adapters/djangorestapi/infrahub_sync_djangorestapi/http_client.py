@@ -104,10 +104,12 @@ class HttpApiClient:
         """Send a PATCH request with a JSON body and return the decoded answer."""
         return self._send("PATCH", self.url_of(path), body=body)
 
-    def list_all(self, path: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    def list_all(
+        self, path: str, params: dict[str, Any] | None = None, results_key: str = "results"
+    ) -> list[dict[str, Any]]:
         """Return every record of a list, following the `next` address of each page.
 
-        A page is a mapping whose `results` holds the records; an answer that is a list is one page. Each next request
+        A page is a mapping whose `results_key` (`results` by default) holds the records; an answer that is a list is one page. Each next request
         goes to the configured scheme, host and port, with the path and query of `next`: the token never goes to
         another host, and a tool behind a proxy that writes another scheme or host in `next` still works.
         """
@@ -121,7 +123,7 @@ class HttpApiClient:
             if not isinstance(answer, dict):
                 msg = "A page of the API is neither a list nor a mapping."
                 raise ValueError(msg)  # noqa: TRY004 - an answer the API should not give, not a caller's type
-            results = answer.get("results")
+            results = answer.get(results_key)
             if isinstance(results, list):
                 records.extend(item for item in results if isinstance(item, dict))
             following = answer.get("next")

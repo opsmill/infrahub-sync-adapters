@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+import json
 from typing import Any
 
 import pytest
@@ -21,7 +23,7 @@ from infrahub_sync.plan.models import DestinationBindingRecord, PlannedOperation
 from infrahub_sync.plan.peer_resolver import PeerResolver
 from infrahub_sync.plan.write_surface import PlannedWriteDestination
 from infrahub_sync_djangorestapi import http_client
-from infrahub_sync_djangorestapi.adapter import DjangorestapiAdapter, DjangorestapiPeerResolver
+from infrahub_sync_djangorestapi.adapter import DjangorestapiAdapter, DjangorestapiModel, DjangorestapiPeerResolver
 from infrahub_sync_djangorestapi.testing import FakeDjangoRestApi
 
 ADDRESS = "https://tool.example.invalid"
@@ -538,3 +540,88 @@ def test_an_update_without_a_destination_id_is_refused_before_any_request(api: F
         adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
 
     assert api.received == []
+
+
+# --- Findings of the final review ------------------------------------------------------------------------------
+
+
+def test_a_null_for_a_choice_that_allows_blank_but_not_null_is_written_as_the_empty_text(
+    api: FakeDjangoRestApi,
+) -> None:
+    document = copy.deepcopy(COMMUNITY_DOCUMENT)
+    schemas = document["components"]["schemas"]
+    schemas["ModeEnum"] = {"enum": ["a", "b"], "type": "string"}
+    schemas["BlankEnum"] = {"enum": [""]}
+    schemas["CommunityRequest"]["properties"]["value"] = {
+        "oneOf": [{"$ref": "#/components/schemas/ModeEnum"}, {"$ref": "#/components/schemas/BlankEnum"}]
+    }
+    api.documents["/api/schema/"] = document
+    api.add("bgp/communities", {"id": 7, "slug": "a", "value": "a"})
+    adapter = _adapter()
+    operation = _operation("update", "TestCommunity", {"name": "a"}, {"name": "a", "value": None}, None, "7")
+
+    adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
+
+    assert api.writes()[-1].body == {"slug": "a", "value": ""}
+
+
+def test_the_source_read_honours_the_response_key_pattern(monkeypatch: pytest.MonkeyPatch) -> None:
+    class DataKey(FakeDjangoRestApi):
+        def request(self, method: str, url: str, **kwargs: Any) -> requests.Response:  # noqa: ANN401
+            response = super().request(method, url, **kwargs)
+            payload = json.loads(response.content)
+            response._content = json.dumps({"data": payload["results"], "next": payload["next"]}).encode()
+            return response
+
+    fake = DataKey(page_size=2)
+    for number in range(3):
+        fake.add("bgp/communities", {"slug": f"c{number}", "value": str(number)})
+    monkeypatch.setattr(http_client.requests, "Session", lambda: fake)
+    adapter = _adapter()
+    adapter.settings = {**adapter.settings, "response_key_pattern": "data"}
+
+    records = adapter.list_records("TestCommunity", adapter.config.schema_mapping[0])
+
+    assert len(records) == 3
+
+
+def test_an_identifier_that_holds_the_empty_text_keeps_its_value(api: FakeDjangoRestApi) -> None:
+    class Community(DjangorestapiModel):
+        _modelname = "TestCommunity"
+        _identifiers = ("name",)
+        _attributes = ("value",)
+        name: str
+        value: str | None = None
+
+    adapter = _adapter()
+    entry = adapter.config.schema_mapping[0]
+
+    data = adapter.record_to_data({"id": 3, "slug": "", "value": ""}, entry, Community)
+
+    assert data["name"] == ""  # noqa: PLC1901 - the empty text itself
+    assert "value" not in data
+    assert api.received == []
+
+
+def test_a_single_value_relationship_with_several_peers_is_refused(api: FakeDjangoRestApi) -> None:
+    exchange_one = api.add("peering/internet-exchanges", {"name": "IX-1"})
+    api.add("peering/internet-exchanges", {"name": "IX-2"})
+    adapter = _adapter()
+    reference = RelationshipReference.model_construct(
+        field="exchange", peer_kind="TestExchange", cardinality="one", peers=[{"name": "IX-1"}, {"name": "IX-2"}]
+    )
+    operation = PlannedOperation.model_construct(
+        operation_id="op-0002",
+        action="update",
+        kind="TestConnection",
+        identity={"vlan": 10},
+        tier=0,
+        payload={"vlan": 10},
+        relationships=[reference],
+        destination_id=str(exchange_one["id"]),
+    )
+
+    with pytest.raises(ValueError, match="single-value"):
+        adapter.apply_planned_operation(operation=operation, peers=adapter.new_peer_resolver())
+
+    assert api.writes() == []

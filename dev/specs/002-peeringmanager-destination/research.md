@@ -234,3 +234,18 @@ Sources read on 2026-12-08:
 7. An update without a destination id raises `MissingDestinationIdError` before any request.
 8. A `next` address without the path prefix of a proxy gets the prefix back (the part of the base path before its
    longest tail that starts the path of `next`).
+
+## R20. Findings of the final review (`/code-review medium 3e32008..1f04e13`)
+
+- Fixed, important: a choice that allows the empty text but not null (`oneOf` with `BlankEnum`, no `NullEnum`) is not
+  nullable, so clearing it writes `""`; the source read honours `response_key_pattern`; an identifier that holds the
+  empty text keeps its value.
+- Fixed, nits: basic authentication without a username or a password is refused with the reason `credentials`; a
+  single-value relationship that resolves to several peers is refused before the write; a misplaced docstring of the
+  fake API.
+- Kept as it is, against the review's suggestion: a failed read raises the `requests` exception, not the
+  `ValueError` of the Generic REST adapter, because critique E1 (required by the lead) asks for it.
+- Deferred: a failed fetch of the OpenAPI document during an apply is reported as a refused write (nit); a peer id
+  of 0 in a list stays skipped, because `genericrestapi` pins it as a blank entry
+  (`test_genericrestapi_skips_blank_peer_entries`) and Django REST Framework ids start at 1.
+

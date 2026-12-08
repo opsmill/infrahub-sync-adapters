@@ -210,6 +210,8 @@ class GenericrestapiAdapter(DiffSyncMixin, Adapter):
                     peer_ids = [
                         node.get("id", None) if isinstance(node, dict) else node
                         for node in get_value(record, field.mapping) or []
+                        # A falsy entry (`None`, `0`, `""`, `{}`) is a blank entry and is skipped, as before
+                        # (`test_genericrestapi_skips_blank_peer_entries`).
                         if node
                     ]
                     data[field.name] = peer_unique_ids(

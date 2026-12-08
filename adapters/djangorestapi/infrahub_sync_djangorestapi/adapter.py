@@ -263,18 +263,30 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
     # --- Reads -------------------------------------------------------------------------------------------------
 
     def list_records(self, model_name: str, element: SchemaMappingModel) -> list[dict[str, Any]]:  # noqa: ARG002
-        """Return every record of the entry's endpoint, every page included."""
+        """Return every record of the entry's endpoint, every page included.
+
+        The records are read under `response_key_pattern` (`results` for Django REST Framework), formatted as the
+        Generic REST adapter formats it. A failed read raises the `requests` exception unchanged (critique E1), so Sync
+        classifies it by its class and status.
+        """
         if not element.mapping:
             return []
-        return self.client.list_all(self.endpoint_of(element), params=dict(self.params) or None)
+        pattern = self.settings.get("response_key_pattern")
+        default_key = str(element.mapping).rstrip("/").rsplit("/", maxsplit=1)[-1]
+        key = pattern.format(resource=element.mapping, default=default_key) if isinstance(pattern, str) else "results"
+        return self.client.list_all(self.endpoint_of(element), params=dict(self.params) or None, results_key=key)
 
     def record_to_data(
         self, record: dict[str, Any], element: SchemaMappingModel, model: type[GenericrestapiModel]
     ) -> dict:
         """Convert one record to model data, with an empty text value taken as no value (`None`)."""
         data = super().record_to_data(record=record, element=element, model=model)
+        identifiers = set(element.identifiers or ())
         for field in element.fields or ():
-            if not field.reference and data.get(field.name) == "":  # noqa: PLC1901 - only the empty text
+            if field.reference or field.name in identifiers:
+                # An identifier keeps its value, so the node keeps its key.
+                continue
+            if data.get(field.name) == "":  # noqa: PLC1901 - only the empty text
                 del data[field.name]
         return data
 
@@ -308,6 +320,12 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
                 for peer in reference.peers
             ]
             prop = self._property(entry, reference.field)[0]
+            if reference.cardinality != "many" and len(ids) > 1:
+                msg = (
+                    f"Operation {operation.operation_id!r} gives {len(ids)} peers to the single-value relationship "
+                    f"{reference.field!r}. Nothing was written for this operation"
+                )
+                raise ValueError(msg)
             body[prop] = ids if reference.cardinality == "many" else (ids[0] if ids else None)
         return body
 

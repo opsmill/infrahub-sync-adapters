@@ -93,8 +93,10 @@ class _Document:
             if isinstance(branches, Sequence) and not isinstance(branches, str):
                 chosen: Any = None
                 for branch in branches:
-                    if self._is_null(branch):
-                        nullable = True
+                    filler = self._filler(branch)
+                    if filler is not None:
+                        # `NullEnum` allows null; `BlankEnum` allows only the empty text, which is not null.
+                        nullable = nullable or filler == "null"
                         continue
                     if skip_arrays and isinstance(branch, Mapping) and branch.get("type") == "array":
                         continue
@@ -107,15 +109,24 @@ class _Document:
             return current, nullable
         return {}, nullable
 
-    def _is_null(self, branch: Any) -> bool:  # noqa: ANN401 - a JSON schema
-        """Whether a `oneOf` branch only allows null or the empty text, as `NullEnum` and `BlankEnum` do."""
+    def _filler(self, branch: Any) -> str | None:  # noqa: ANN401 - a JSON schema
+        """`"null"` for a `oneOf` branch that allows null (`NullEnum`), `"blank"` for one that allows only the empty
+        text (`BlankEnum`), `None` for any other branch."""
         resolved = branch
         if isinstance(branch, Mapping) and isinstance(branch.get("$ref"), str):
             resolved = self.schemas.get(str(branch["$ref"]).removeprefix(_COMPONENT_PREFIX), {})
         if not isinstance(resolved, Mapping):
-            return False
+            return None
         enum = resolved.get("enum")
-        return isinstance(enum, Sequence) and not isinstance(enum, str) and all(item in {None, ""} for item in enum)
+        if not isinstance(enum, Sequence) or isinstance(enum, str) or not enum:
+            return None
+        if all(item is None for item in enum):
+            return "null"
+        if all(item == "" for item in enum):  # noqa: PLC1901 - only the empty text
+            return "blank"
+        if all(item is None or item == "" for item in enum):  # noqa: PLC1901 - only the empty text
+            return "null"
+        return None
 
     def endpoint(self, mapping: str) -> Mapping[str, Any] | None:
         """Return the path item of the list endpoint whose path ends with `/<mapping>/`, when only one does."""
@@ -390,7 +401,8 @@ def _read_credentials(package: ConfigurationPackage, settings: Mapping[str, Any]
         password = _runtime_value(settings, "password")
         if username and password:
             return "basic", {"username": username, "password": password}
-        return "none", {}
+        msg = "basic authentication needs a username and a password to read the destination schema"
+        raise DestinationSchemaReadError(msg, reason="credentials")
     else:
         token = _runtime_value(settings, "token")
     if token is None or method == "none":

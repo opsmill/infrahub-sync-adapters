@@ -254,3 +254,41 @@ peeringmanager and webex.
 | peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 29 passed, 1 warning in 0.55s |
 | genericrestapi suite | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 41 passed, 1 warning in 0.36s |
 | webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 146 passed, 2 skipped, 2 warnings in 1.93s |
+
+## Chunk: Phase 11: Findings of the final review (3e32008..1f04e13)
+
+| Task | Outcome | Reason when not done |
+|------|---------|----------------------|
+| T049 | ✅ done | |
+
+Decisions worth flagging: research R20. The lint loop of the earlier chunks read the last line of `ruff check -q`,
+which can be blank and hide findings; the final check below uses the exit code of `ruff check` and `ruff format
+--check` in genericrestapi, djangorestapi, peeringmanager, webex, netbox and nautobot: all 0.
+Lint and format: exit code 0 everywhere; `ty check` (with `PYTHONPATH`): All checks passed in the four changed
+adapters.
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
+| djangorestapi suite (final-review tests) | unit | cd adapters/djangorestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:44:11Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 95 passed, 1 warning in 0.28s |
+| genericrestapi suite | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:44:11Z | same | 41 passed, 1 warning in 0.15s |
+| peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:44:11Z | same | 29 passed, 1 warning in 0.31s |
+| webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:44:11Z | same | 146 passed, 2 skipped, 2 warnings in 1.65s |
+
+## Review
+
+Review mode: command (/code-review)
+Why not a full review: n/a. Three reviews ran at the medium level: on 3e32008..02d259f (finished after the
+restructure; its 8 findings were carried into `djangorestapi` as Phase 10), on 3e32008..4d597a2 (superseded), and on
+the final range before Phase 11, 3e32008..1f04e13 (8 findings). The Phase 11 fixes were tested but not reviewed again.
+
+| Severity | File | Line | Summary | Fixed or deferred |
+|----------|------|------|---------|-------------------|
+| important | djangorestapi/openapi.py | 118 | A `BlankEnum` branch made a choice nullable, so clearing it sent `null` | Fixed (T049) |
+| important | djangorestapi/adapter.py | 269 | The source read ignored `response_key_pattern` | Fixed (T049); the `requests` exception is kept (critique E1) |
+| important | djangorestapi/adapter.py | 277 | An empty-text identifier lost its key | Fixed (T049) |
+| nit | djangorestapi/adapter.py | 286 | A failed fetch of the OpenAPI document during an apply looks like a refused write | Deferred |
+| nit | djangorestapi/adapter.py | 311 | A single-value relationship with several peers wrote the first | Fixed (T049) |
+| nit | djangorestapi/openapi.py | 393 | Basic authentication without credentials was sent unauthenticated | Fixed (T049) |
+| nit | genericrestapi/adapter.py | 212 | A peer id of 0 is dropped | Deferred: pinned as a blank entry by an existing test |
+| nit | djangorestapi/testing.py | 51 | Misplaced docstring | Fixed (T049) |
+| first review, 8 findings | djangorestapi | — | Basic authentication; runtime resolution of url and token; ambiguous and missing identity peers in verify (2); Sync version range; CA bundle path; update without an id; `next` path prefix | All fixed (Phase 10, T041 to T048); the version range by lazy imports (research R19) |

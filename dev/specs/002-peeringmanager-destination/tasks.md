@@ -133,6 +133,10 @@ critique findings that the lead made required are fixed.
 - [X] T047 [P] Finding 8: put the path prefix back in front of a `next` address that lacks it; test in `test_http_client.py`
 - [X] T048 Update spec FR-013, plan, research R8 and R19, and the reader contract; run ruff, ty and the tests in `genericrestapi`, `djangorestapi`, `peeringmanager` and `webex`
 
+## Phase 11: Findings of the final review (3e32008..1f04e13)
+
+- [X] T049 Fix the three important findings (blank-only choice, `response_key_pattern`, empty-text identifier) and three nits (basic without credentials, several peers for a single-value relationship, fake API docstring), each with a test; record the deferred ones (research R20)
+
 ## Waiting for the lead (not tasks of this run)
 
 These steps need a live system or a Sync change that this run may not make. They are written as documentation, and

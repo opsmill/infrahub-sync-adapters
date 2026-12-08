@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 import requests
-from openapi_documents import DOCUMENT, configuration
+from openapi_documents import DOCUMENT, REF, configuration
 
 import infrahub_sync_djangorestapi
 from infrahub_sync import SyncConfig
@@ -21,7 +21,12 @@ from infrahub_sync.runtime_schema.errors import UnsupportedSchemaSemanticsError
 from infrahub_sync.runtime_schema.models import build_runtime_models
 from infrahub_sync_djangorestapi import http_client
 from infrahub_sync_djangorestapi.adapter import DjangorestapiModel
-from infrahub_sync_djangorestapi.openapi import OpenApiDocumentError, OpenApiSchemaReadMixin, snapshot_from_openapi
+from infrahub_sync_djangorestapi.openapi import (
+    OpenApiDocumentError,
+    OpenApiSchemaReadMixin,
+    empty_value,
+    snapshot_from_openapi,
+)
 
 TOKEN = "placeholder-token"  # noqa: S105 - a test value
 
@@ -465,3 +470,24 @@ def test_the_names_of_the_destination_contract_are_imported_lazily() -> None:
             if isinstance(node, ast.ImportFrom) and node.module is not None:
                 lazy = node.module == "infrahub_sync.configuration.credentials"
                 assert lazy or not node.module.startswith(contract), (module, node.module)
+
+
+def test_basic_authentication_without_a_username_is_refused_as_missing_credentials(session: _Session) -> None:
+    package = _package(settings={"url": "https://target.example.invalid", "auth_method": "basic", "password": "p"})
+
+    with pytest.raises(DestinationSchemaReadError) as raised:
+        _RuntimeReader.read_destination_schema(package, None)
+
+    assert raised.value.reason == "credentials"
+    assert session.calls == []
+
+
+def test_a_blank_only_choice_is_not_nullable_and_clears_with_the_empty_text() -> None:
+    document = copy.deepcopy(DOCUMENT)
+    schemas = document["components"]["schemas"]
+    schemas["WritableSiteRequest"]["properties"]["kind"] = {
+        "oneOf": [{"$ref": f"{REF}StatusEnum"}, {"$ref": f"{REF}BlankEnum"}]
+    }
+
+    assert empty_value(document, "net/sites", "kind") == ""  # noqa: PLC1901 - the empty text itself
+    assert empty_value(DOCUMENT, "net/sites", "kind") is None

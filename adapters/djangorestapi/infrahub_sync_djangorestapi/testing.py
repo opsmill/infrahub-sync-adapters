@@ -46,9 +46,9 @@ class FakeDjangoRestApi:
     page_size: int = 50
     records: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     nested: dict[str, set[str]] = field(default_factory=dict)
+    """Per endpoint, the properties that a read answers as `{"id": ...}`, as a foreign key is answered."""
     documents: dict[str, Any] = field(default_factory=dict)
     """Answers of GET by exact path, for example the OpenAPI document at `/api/schema/`."""
-    """Per endpoint, the properties that a read answers as `{"id": ...}`, as a foreign key is answered."""
     received: list[RecordedRequest] = field(default_factory=list)
     queued: list[tuple[int, dict[str, str], str | None]] = field(default_factory=list)
     next_id: int = 1
