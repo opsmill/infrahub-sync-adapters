@@ -1,0 +1,24 @@
+dev/specs/002-peeringmanager-destination/checklists/requirements.md
+  s_0d23ea8744f689::t_8e5a14cd54bf51 1-40
+dev/specs/002-peeringmanager-destination/spec.md
+  s_0d23ea8744f689::t_1f07b458f782af 186-189
+  s_0d23ea8744f689::t_16ecd3ae0a0139 172-174
+  s_0d23ea8744f689::t_9898f88554c472 114-115
+  s_0d23ea8744f689::t_b8760379c5bfe5 1-113,116-171,175-185,190-340
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2e6c15eb56a72f654a3be18c229540ca393adaac",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
