@@ -1,0 +1,117 @@
+# Implementation report: Peering Manager as a Sync destination, through a Django REST Framework adapter base
+
+- Spec directory: `dev/specs/002-peeringmanager-destination`
+- Base commit: `3e32008` | Head commit: `0e9a739` (before this report)
+- Status: DONE. Every task is ticked, every new or changed test has a passing run, and a review took place.
+- Sync worktree: `write-non-infrahub-destinations`, read at `ce6da46eb`; the last runs are against `7f2b9261f`.
+
+## Chunk-by-chunk ledger
+
+| Chunk | Tasks | ✅ / ⚠️ / ❌ | Commits | Decisions flagged |
+|---|---|---|---|---|
+| Phase 1: Setup (recorded documents) | 4 | 4 / 0 / 0 | `be30ff3` | Fixtures cut down with `development/trim_openapi.py`; the Nautobot document is written by hand |
+| Phase 2: Foundational (shared code, first in `genericrestapi`) | 9 | 9 / 0 / 0 | `32a304f`, `6d96ac6` | Critique E2 (schema read raises only `DestinationSchemaReadError`); ruff and ty added to `genericrestapi` |
+| Phase 3: User Story 1 (Peering Manager destination) | 5 | 5 / 0 / 0 | `35a1961` | Declaration with the destination role; version 1.2.0 |
+| Phase 4: User Story 2 (schema read of the 1.11.1 document) | 2 | 2 / 0 / 0 | `d179cf0` | Fingerprint test on a consumed change |
+| Phase 5: User Story 3 (source pages) | 1 | 1 / 0 / 0 | `9ce9f2f` | |
+| Phase 6: NetBox and Nautobot | 2 | done, then removed | `e0bd29e`, reverted in `4d597a2` | Product owner's decision: out of this delivery |
+| Phase 7: quickstart | 1 | 1 / 0 / 0 | `e890da3` | |
+| Phase 8: Polish (versions, fragments, README) | 5 | 5 / 0 / 0 | `02d259f` | |
+| Phase 9: rework after the critique and the product owner's decision | 11 | 11 / 0 / 0 | `4d597a2` | New adapter `djangorestapi` 1.0.0; NetBox and Nautobot back to PR #1; P1, E10, E1, E4, E7, E11 |
+| Phase 10: findings of the first medium review | 8 | 8 / 0 / 0 | `1f04e13` | Lazy imports instead of a higher `sync_versions` (research R19) |
+| Phase 11: findings of the final review | 1 | 1 / 0 / 0 | `0e9a739` | Two nits deferred (research R20) |
+
+## Tasks not completed
+
+None. Items that wait for the lead, outside the task list (tasks.md, "Waiting for the lead"):
+
+- W1: the live quickstart against the Peering Manager demo. It needs Sync spec 031 T281, and a Sync version that accepts a
+  `directory` source (spec 001 FR-008).
+- W2: the NetBox and Nautobot schema read, a follow-up after FR-008.
+- W3: the deferred critique findings E5, E6, E8 and E9.
+- W4: a public reader of the destination token in Sync.
+- W5: raise `sync_versions` once a Sync release holds spec 036.
+
+## Local-pass evidence
+
+| Test id | Type (unit/integration/e2e) | Run command | Passed at (ISO 8601) | Environment context | Verbatim pass line |
+|---------|-----------------------------|-------------|----------------------|---------------------|--------------------|
+| test_http_client | unit | cd adapters/genericrestapi && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_http_client.py | 2026-12-08T22:21:45Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | ======================== 96 passed, 1 warning in 0.16s ========================= (the four files together) |
+| test_openapi_reader | unit | cd adapters/genericrestapi && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_openapi_reader.py | 2026-12-08T22:21:45Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | ======================== 96 passed, 1 warning in 0.16s ========================= (the four files together) |
+| test_drf_destination | unit | cd adapters/genericrestapi && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_drf_destination.py | 2026-12-08T22:21:45Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | ======================== 96 passed, 1 warning in 0.16s ========================= (the four files together) |
+| test_genericrestapi_reference_conversion | unit | cd adapters/genericrestapi && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_genericrestapi_reference_conversion.py | 2026-12-08T22:21:45Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | ======================== 96 passed, 1 warning in 0.16s ========================= (the four files together) |
+| test_peeringmanager_client_settings | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_client_settings.py | 2026-12-08T22:22:41Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 20 passed, 1 warning in 0.14s (the three files together) |
+| test_peeringmanager_declaration | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_declaration.py | 2026-12-08T22:22:41Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 20 passed, 1 warning in 0.14s (the three files together) |
+| test_peeringmanager_apply | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_apply.py | 2026-12-08T22:22:41Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 20 passed, 1 warning in 0.14s (the three files together) |
+| test_peeringmanager_destination_schema | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_destination_schema.py | 2026-12-08T22:23:03Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 6 passed, 1 warning in 0.20s |
+| test_peeringmanager_source_pages | unit | cd adapters/peeringmanager && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_peeringmanager_source_pages.py | 2026-12-08T22:23:11Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 2 passed, 1 warning in 0.13s |
+| test_netbox_destination_schema | unit | cd adapters/netbox && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_netbox_destination_schema.py | 2026-12-08T22:23:42Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 4 passed, 1 warning in 0.14s |
+| test_nautobot_destination_schema | unit | cd adapters/nautobot && PYTHONPATH=<sync 036 worktree> uv run --locked pytest -p no:cacheprovider tests/test_nautobot_destination_schema.py | 2026-12-08T22:23:42Z | Sync worktree write-non-infrahub-destinations at ce6da46eb; Python 3.11.8; macOS | 3 passed, 1 warning in 0.13s |
+| genericrestapi suite | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | Sync worktree at 9c9b10a70; Python 3.11.8; macOS | 113 passed, 1 warning in 0.18s |
+| peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 28 passed, 1 warning in 0.23s |
+| webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 146 passed, 2 skipped, 2 warnings in 1.59s |
+| netbox suite | unit | cd adapters/netbox && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 92 passed, 1 warning in 0.46s |
+| nautobot suite | unit | cd adapters/nautobot && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:25:02Z | same | 69 passed, 1 warning in 0.18s |
+| djangorestapi suite (test_http_client, test_openapi_reader, test_djangorestapi_destination) | unit | cd adapters/djangorestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 79 passed, 1 warning in 0.30s |
+| peeringmanager suite (test_peeringmanager_apply with the second-plan test, and the others) | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 29 passed, 1 warning in 0.48s |
+| genericrestapi suite (test_genericrestapi_reference_conversion) | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 41 passed, 1 warning in 0.41s |
+| webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 146 passed, 2 skipped, 2 warnings in 2.43s |
+| netbox suite (unchanged from PR #1) | unit | cd adapters/netbox && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 88 passed, 1 warning in 3.49s |
+| nautobot suite (unchanged from PR #1) | unit | cd adapters/nautobot && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:35:09Z | Sync worktree at 57e469049; Python 3.11.8; macOS | 66 passed, 1 warning in 0.85s |
+| djangorestapi suite (new tests in test_openapi_reader, test_djangorestapi_destination, test_http_client) | unit | cd adapters/djangorestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 89 passed, 1 warning in 0.29s |
+| peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 29 passed, 1 warning in 0.55s |
+| genericrestapi suite | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 41 passed, 1 warning in 0.36s |
+| webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:38:58Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 146 passed, 2 skipped, 2 warnings in 1.93s |
+| djangorestapi suite (final-review tests) | unit | cd adapters/djangorestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:44:11Z | Sync worktree at 7f2b9261f; Python 3.11.8; macOS | 95 passed, 1 warning in 0.28s |
+| genericrestapi suite | unit | cd adapters/genericrestapi && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:44:11Z | same | 41 passed, 1 warning in 0.15s |
+| peeringmanager suite | unit | cd adapters/peeringmanager && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:44:11Z | same | 29 passed, 1 warning in 0.31s |
+| webex suite | unit | cd adapters/webex && PYTHONPATH=<sync> uv run --locked pytest -p no:cacheprovider | 2026-12-08T22:44:11Z | same | 146 passed, 2 skipped, 2 warnings in 1.65s |
+
+Rows of the earlier chunks name test files that later moved from `genericrestapi` to `djangorestapi` (Phase 9); the
+last rows are the runs of the final code.
+
+## Review findings
+
+Review mode: command (/code-review)
+
+| Severity | File | Line | Summary | Fixed or deferred |
+|----------|------|------|---------|-------------------|
+| important | djangorestapi/openapi.py | 118 | A `BlankEnum` branch made a choice nullable, so clearing it sent `null` | Fixed (T049) |
+| important | djangorestapi/adapter.py | 269 | The source read ignored `response_key_pattern` | Fixed (T049); the `requests` exception is kept (critique E1) |
+| important | djangorestapi/adapter.py | 277 | An empty-text identifier lost its key | Fixed (T049) |
+| nit | djangorestapi/adapter.py | 286 | A failed fetch of the OpenAPI document during an apply looks like a refused write | Deferred |
+| nit | djangorestapi/adapter.py | 311 | A single-value relationship with several peers wrote the first | Fixed (T049) |
+| nit | djangorestapi/openapi.py | 393 | Basic authentication without credentials was sent unauthenticated | Fixed (T049) |
+| nit | genericrestapi/adapter.py | 212 | A peer id of 0 is dropped | Deferred: pinned as a blank entry by an existing test |
+| nit | djangorestapi/testing.py | 51 | Misplaced docstring | Fixed (T049) |
+| first review, 8 findings | djangorestapi | — | Basic authentication; runtime resolution of url and token; ambiguous and missing identity peers in verify (2); Sync version range; CA bundle path; update without an id; `next` path prefix | All fixed (Phase 10, T041 to T048); the version range by lazy imports (research R19) |
+
+## Autonomous decisions
+
+- The code was drafted while the critique subagent ran (it ended twice without a report), then checked and committed
+  chunk by chunk after the base commit, so the review covered all of it.
+- The critique ran in-process in extension mode (verdict PROCEED); the subagent's report arrived later, and its
+  findings were applied as the lead and the product owner decided (critique addendum).
+- The shared code is the adapter `djangorestapi` (role `source` only), decided by the product owner. NetBox and
+  Nautobot are unchanged.
+- `genericrestapi` keeps version 1.1.0, because it holds one fix that both adapters built on it need (a list of peer
+  ids) and the split of its client settings. Its ruff and ty set-up stays. Webex gets 1.1.1, because its lock records
+  the new `genericrestapi`.
+- Empty text and null (research R18). The second-plan test fails when the rule is turned off.
+- Lazy imports of the Sync contract, instead of a higher `sync_versions` (research R19).
+- The schema read resolves the address and the credentials as the runtime client does (review finding 2), which
+  replaces the earlier rule that it never reads the environment.
+- The example drops connections, uses the `bgp/` endpoints of 1.11.1, and computes slugs with transforms. Whether the
+  Infrahub source accepts the transformed `slug` field is checked only by the live run (critique P3).
+- The adapter reads Sync's private `_DESTINATION_TOKEN`: no public reader exists (W4).
+- A reported process slip: commit `4d597a2` was staged with `git add -A -- <explicit paths>`, limited to the named
+  paths.
+- The lint loop of Phases 8 and 9 could hide Ruff findings; the final check uses exit codes and passes everywhere.
+
+## Suggested next steps
+
+1. Review the branch, then open the stacked pull request on `001-adapters-workspace`.
+2. When Sync has T281 and accepts `directory` sources, run the live quickstart (W1).
+3. Ask Sync for a public reader of the destination token (W4), and raise `sync_versions` once spec 036 is released
+   (W5).
+4. Plan the NetBox and Nautobot follow-up with `pynetbox.Api.openapi()` and `pynautobot.Api.openapi()` (W2).
