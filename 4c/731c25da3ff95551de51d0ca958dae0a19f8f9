@@ -1,0 +1,27 @@
+adapters/djangorestapi/infrahub_sync_djangorestapi/testing.py
+  s_0d23ea8744f689::t_642c6b2eb71ae9 169-173
+  s_0d23ea8744f689::t_68dc5a923e8b1e 204
+adapters/djangorestapi/infrahub_sync_djangorestapi/adapter.py
+  s_0d23ea8744f689::t_26032bf5ce33cf 341
+  s_0d23ea8744f689::t_00e447455fc96b 342-344
+  s_0d23ea8744f689::t_2263952436be7c 93-103,105-106
+adapters/djangorestapi/tests/test_djangorestapi_destination.py
+  s_0d23ea8744f689::t_53965c6b054d31 639-642,649
+  s_0d23ea8744f689::t_b0819ea4c0499e 609-638,643-648,650-661
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4c731c25da3ff95551de51d0ca958dae0a19f8f9",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
