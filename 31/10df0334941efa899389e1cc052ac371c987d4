@@ -1,0 +1,25 @@
+adapters/peeringmanager/tests/test_peeringmanager_source_pages.py
+  s_0d23ea8744f689::t_9eb2ab97d922c7 9-10
+  s_0d23ea8744f689::t_b32a15e079b07e 1-8,11-33,41-64
+  s_0d23ea8744f689::t_e4ffdaa3fac57e 34-40
+dev/specs/002-peeringmanager-destination/opsmill-implement-ledger.md
+  s_0d23ea8744f689::t_95ee2dae9bd2c1 102-114
+dev/specs/002-peeringmanager-destination/tasks.md
+  s_0d23ea8744f689::t_82c02228c26f95 82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3110df0334941efa899389e1cc052ac371c987d4",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+adapters/djangorestapi/infrahub_sync_djangorestapi/adapter.py
+  s_0d23ea8744f689::t_cc4d690856423e 266-271,274-277,284,286-289,323-328
+adapters/djangorestapi/tests/test_djangorestapi_destination.py
+  s_0d23ea8744f689::t_eb9f1b7253b343 601
+  s_0d23ea8744f689::t_1315e1f837b667 548-550
+  s_0d23ea8744f689::t_3d7e17a9ef5f56 5-6,26,543-547,551-600,602-627
+adapters/djangorestapi/infrahub_sync_djangorestapi/openapi.py
+  s_0d23ea8744f689::t_cc4d690856423e 96-99,112-114,119,121-129,404-405
+adapters/genericrestapi/infrahub_sync_genericrestapi/adapter.py
+  s_0d23ea8744f689::t_1315e1f837b667 213-214
+adapters/djangorestapi/tests/test_openapi_reader.py
+  s_0d23ea8744f689::t_eb9f1b7253b343 492
+  s_0d23ea8744f689::t_aea5f816738a6e 13,24-29,473-491,493
+adapters/djangorestapi/infrahub_sync_djangorestapi/testing.py
+  s_0d23ea8744f689::t_cc4d690856423e 49
+adapters/djangorestapi/infrahub_sync_djangorestapi/http_client.py
+  s_0d23ea8744f689::t_cc4d690856423e 107-109,112,126
+dev/specs/002-peeringmanager-destination/opsmill-implement-ledger.md
+  s_0d23ea8744f689::t_981f1e29ec5668 257-294
+dev/specs/002-peeringmanager-destination/research.md
+  s_0d23ea8744f689::t_18a2dc087563de 237-251
+dev/specs/002-peeringmanager-destination/tasks.md
+  s_0d23ea8744f689::t_319a2194b39d13 136-139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c3fdebf63c47635ee4cc2c94068e81393bd29936",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}

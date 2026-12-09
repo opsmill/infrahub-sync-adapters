@@ -1,0 +1,45 @@
+adapters/genericrestapi/infrahub_sync_genericrestapi/adapter.py
+  s_0d23ea8744f689::t_672e913bcdb442 213-214
+  s_0d23ea8744f689::t_e60e26b706eb88 215
+adapters/genericrestapi/tests/test_genericrestapi_reference_conversion.py
+  s_0d23ea8744f689::t_672e913bcdb442 336,454-465
+README.md
+  s_0d23ea8744f689::t_1098e911652df8 84-90
+dev/specs/002-peeringmanager-destination/research.md
+  s_0d23ea8744f689::t_1098e911652df8 259-285
+  s_0d23ea8744f689::t_20e599a6f2d8fe 254-257
+  s_0d23ea8744f689::t_6055de93c7ad2b 258
+adapters/djangorestapi/tests/test_djangorestapi_destination.py
+  s_0d23ea8744f689::t_dfe3e86c92740f 279,630-685
+  s_0d23ea8744f689::t_672e913bcdb442 686-697
+  s_0d23ea8744f689::t_dffdc517dbe6a3 6,126-128
+adapters/djangorestapi/infrahub_sync_djangorestapi/adapter.py
+  s_0d23ea8744f689::t_672e913bcdb442 219,327-328,334-338,341-345
+  s_0d23ea8744f689::t_ccb0d7aaedd026 34,40,46-59,64,216-218,220-225,316-326,329-332
+examples/infrahub_to_peering-manager/config.yml
+  s_0d23ea8744f689::t_1098e911652df8 32-33
+dev/specs/002-peeringmanager-destination/tasks.md
+  s_0d23ea8744f689::t_1098e911652df8 140-143
+adapters/djangorestapi/infrahub_sync_djangorestapi/openapi.py
+  s_0d23ea8744f689::t_b0abfa323e1f0f 350-373
+adapters/peeringmanager/tests/test_peeringmanager_declaration.py
+  s_0d23ea8744f689::t_6c5df9dad8d47f 5,19-22,24-25
+dev/specs/002-peeringmanager-destination/opsmill-implement-report.md
+  s_0d23ea8744f689::t_e9f3e5aa24a536 4,23-24,75-81,99,102,106-121,141-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6b7e6dfb1a88019023ff08ecca54b271c5b4e0b0",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}

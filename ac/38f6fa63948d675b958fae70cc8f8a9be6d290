@@ -1,0 +1,24 @@
+dev/specs/002-peeringmanager-destination/critiques/critique-20261208.md
+  s_0d23ea8744f689::t_54e9f3f0fb5be1 1-157
+dev/specs/002-peeringmanager-destination/spec.md
+  s_0d23ea8744f689::t_5ad36aebe96f81 229-230
+dev/specs/002-peeringmanager-destination/research.md
+  s_0d23ea8744f689::t_ea137b869724ad 57-60
+  s_0d23ea8744f689::t_40c831238c98b2 92-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ac38f6fa63948d675b958fae70cc8f8a9be6d290",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
