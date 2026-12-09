@@ -8,6 +8,8 @@ demo. The same record is in the Sync repository, in
 Result: steps 1 and 2 pass. Step 3, the plan, fails because the `peeringmanager` adapter cannot read
 the `status` of a Peering Manager BGP group, which the demo returns as an object. The run stopped
 there, as the rules of the run require. Steps 4 to 9 were not run. Sync wrote nothing to the demo.
+A corrected adapter needs a new version number, because Sync refuses the same name and version with
+another checksum (`adapter-version-exists`), or a new Sync stack.
 
 ## What the run used
 
@@ -21,7 +23,7 @@ there, as the rules of the run require. Steps 4 to 9 were not run. Sync wrote no
   `djangorestapi` and `genericrestapi`. No other adapter was installed.
 - Sync: branch `036-write-non-infrahub-destinations`, head `db089ba7a`, in the development stack of
   that branch (`uv run invoke dev.infrahub`, Compose project `sync-pm-live`). The Sync API reports
-  `server_version` 3.0.0a7. The stack's Infrahub is version 1.11.9.
+  `server_version` 3.0.0a7. The stack's Infrahub reports version 1.11.9 (`/api/info`).
 - Infrahub schema: every file of `frontend/vendor/infrahub/models/base/` of the Sync repository, then
   `frontend/vendor/infrahub/models/examples/extension_peering_manager.yml`. Every field that the
   example maps exists in the loaded schema, except `slug` on `InfraBGPPeerGroup` and `InfraIXP`, which
@@ -104,14 +106,24 @@ description that differs from the source, so that the plan would hold updates as
   takes the plain value, `"enabled"`. The adapter puts the object unchanged into the `status` field,
   which is a string, so it cannot read any BGP group of the destination. Internet exchanges would fail
   the same way.
+- Code: the destination load stores each mapped value as `get_value(record, field.mapping)` returns
+  it (`adapters/genericrestapi/infrahub_sync_genericrestapi/adapter.py`, lines 185 to 188). The read
+  that `verify` uses, `read_value` in `adapters/djangorestapi/infrahub_sync_djangorestapi/adapter.py`
+  (lines 93 to 96), also returns the object. The older reference mapping in the Sync repository,
+  `examples/infrahub_to_peering-manager/config.yml`, maps the status to `status.value`; this example
+  maps it to `status`. Whether the fix belongs in the adapter or in the example mapping is not
+  decided; `status.value` was not tried.
 - Why the offline tests pass: the fake API in
   `adapters/djangorestapi/infrahub_sync_djangorestapi/testing.py` returns the body that the test
   wrote, `"status": "enabled"`, so no test reads the object form that Peering Manager returns.
 - On the demo, the `type` of communities and routing policies and the `address_family` of routing
   policies are plain values.
-- Sync wrote nothing to the demo. Steps 4 to 9 need a plan and were not run.
+- Sync wrote nothing to the demo.
 
 ## Steps not run
+
+Steps 4 to 8 need a plan. Step 9 needs only the registered configuration version, but was not run
+either, because the rules of the run require a stop at the first failure.
 
 - Step 4: apply, with the worker stopped partway.
 - Step 5: verify the uncertain operations.
