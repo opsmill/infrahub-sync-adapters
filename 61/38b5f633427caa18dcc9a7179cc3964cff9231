@@ -1,0 +1,45 @@
+adapters/peeringmanager/pyproject.toml
+  s_b01bac2147913e::t_9675bf641a370f 6-7,11,23-27
+adapters/peeringmanager/infrahub_sync_peeringmanager/adapter.py
+  s_b01bac2147913e::t_9675bf641a370f 5
+adapters/webex/infrahub_sync_webex/adapter.py
+  s_b01bac2147913e::t_9675bf641a370f 13
+adapters/webex/pyproject.toml
+  s_b01bac2147913e::t_9675bf641a370f 6-7,11,23-27
+README.md
+  s_b01bac2147913e::t_d9b3dd4b04f71e 17-53
+dev/specs/001-adapters-workspace/overnight-2026-12-07.md
+  s_b01bac2147913e::t_5607f5d3f72970 135-157
+adapters/peeringmanager/tests/test_peeringmanager_client_settings.py
+  s_f029e0e96f516c::t_299338d4207aca 17
+adapters/peeringmanager/uv.lock
+  s_f029e0e96f516c::t_3cedda69d17bf6 304-317,324,335-338
+adapters/webex/uv.lock
+  s_f029e0e96f516c::t_5f6ffe6f9f4a1c 304-317,324,335-338
+dev/specs/001-adapters-workspace/tasks.md
+  s_b01bac2147913e::t_b613d48b76108e 49,55-56,59,61,65,69,72,75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6138b5f633427caa18dcc9a7179cc3964cff9231",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    },
+    "s_f029e0e96f516c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f5607306-e3e7-4a52-bd7f-4f555dc38226",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}

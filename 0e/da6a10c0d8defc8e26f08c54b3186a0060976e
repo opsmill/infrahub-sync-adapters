@@ -1,0 +1,57 @@
+adapters/webex/pyproject.toml
+  s_b01bac2147913e::t_b3dea40fb88c2f 21-22,59-61
+adapters/nautobot/changelog/+carries-pynautobot.changed.md
+  s_b01bac2147913e::t_24ff496ac9fc69 1
+adapters/ipfabricsync/pyproject.toml
+  s_b01bac2147913e::t_b3dea40fb88c2f 6-8,29-30,79-81
+adapters/netbox/pyproject.toml
+  s_b01bac2147913e::t_b3dea40fb88c2f 6-7,53-55
+adapters/msgraphsync/README.md
+  s_b01bac2147913e::t_89004e256850c7 3,9-10
+adapters/webex/README.md
+  s_b01bac2147913e::t_89004e256850c7 3,9-10,15-21
+adapters/netbox/changelog/+carries-pynetbox.changed.md
+  s_b01bac2147913e::t_24ff496ac9fc69 1
+adapters/peeringmanager/changelog/+peeringmanager-module-left-sync.changed.md
+  s_b01bac2147913e::t_24ff496ac9fc69 1
+dev/specs/001-adapters-workspace/tasks.md
+  s_b01bac2147913e::t_fc586c58989b66 157,164,167,170-171,176
+adapters/aci/tests/test_aci_verify_precedence.py
+  s_b01bac2147913e::t_b3dea40fb88c2f 4
+adapters/peeringmanager/pyproject.toml
+  s_b01bac2147913e::t_b3dea40fb88c2f 21-22,59-61
+adapters/prometheus/pyproject.toml
+  s_b01bac2147913e::t_b3dea40fb88c2f 6-9,54-56
+adapters/slurpitsync/pyproject.toml
+  s_b01bac2147913e::t_b3dea40fb88c2f 6-8,55-57
+adapters/nautobot/pyproject.toml
+  s_b01bac2147913e::t_b3dea40fb88c2f 6-7,53-55
+adapters/ipfabricsync/infrahub_sync_ipfabricsync/adapter.py
+  s_b01bac2147913e::t_b3dea40fb88c2f 23
+adapters/prometheus/changelog/+prometheus-module-left-sync.changed.md
+  s_b01bac2147913e::t_24ff496ac9fc69 1
+adapters/msgraphsync/infrahub_sync_msgraphsync/adapter.py
+  s_b01bac2147913e::t_b3dea40fb88c2f 7
+ruff.toml
+  s_b01bac2147913e::t_b3dea40fb88c2f 74
+adapters/aci/pyproject.toml
+  s_b01bac2147913e::t_b3dea40fb88c2f 6-8,52-54
+adapters/msgraphsync/pyproject.toml
+  s_b01bac2147913e::t_b3dea40fb88c2f 6-9,61-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0eda6a10c0d8defc8e26f08c54b3186a0060976e",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}

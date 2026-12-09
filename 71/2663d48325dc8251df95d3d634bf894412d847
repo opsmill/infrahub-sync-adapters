@@ -1,0 +1,28 @@
+dev/specs/001-adapters-workspace/overnight-2026-12-07.md
+  s_b01bac2147913e::t_9db2cbf8d821cd 72-92
+dev/specs/001-adapters-workspace/critiques/critique-2026-12-07.md
+  s_b01bac2147913e::t_9318d01d3b3cfc 1-134
+  s_b01bac2147913e::t_3be6b40fdeeefd 135-142
+dev/specs/001-adapters-workspace/contracts/release-script.md
+  s_b01bac2147913e::t_19b460e3ec6436 17-19,28-31
+dev/specs/001-adapters-workspace/plan.md
+  s_b01bac2147913e::t_2733f27256783d 44,60,100-101
+dev/specs/001-adapters-workspace/research.md
+  s_b01bac2147913e::t_67440781fd088e 102-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "712663d48325dc8251df95d3d634bf894412d847",
+  "prompts": {},
+  "sessions": {
+    "s_b01bac2147913e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "69f41043-e746-4a07-8f29-d045215aa0b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
