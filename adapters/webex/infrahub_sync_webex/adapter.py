@@ -10,8 +10,8 @@ from urllib.parse import quote
 
 import structlog
 from diffsync.enum import DiffSyncModelFlags
+from infrahub_sync_genericrestapi.adapter import GenericrestapiAdapter, GenericrestapiModel
 
-from infrahub_sync_webex.genericrestapi import GenericrestapiAdapter, GenericrestapiModel
 from infrahub_sync.adapters.utils import get_value
 from infrahub_sync_webex.client import WebexClient, WebexHTTPError, WebexResource
 

@@ -1,13 +1,13 @@
 # Microsoft Graph adapter project
 
-This project builds the adapter file of the `msgraphsync` source adapter, which reads users, groups and
+This project is the source of the `msgraphsync` source adapter, which reads users, groups and
 group membership from Microsoft Entra ID through Microsoft Graph. The recipe for an adapter project is
 [`adapters/README.md`](../README.md). The page for a user of the adapter is
 [`docs/docs/adapters/msgraphsync.mdx`](../../docs/docs/adapters/msgraphsync.mdx).
 
 ```bash
-uv run infrahub-sync adapters build adapters/msgraphsync --output /tmp/adapter-files   # from the repository root
-cd adapters/msgraphsync && uv run pytest                                               # the unit tests
+infrahub-sync adapters install adapters/msgraphsync --reason "Install the msgraphsync source adapter"   # from the repository root
+cd adapters/msgraphsync && uv run pytest                                                                 # the unit tests
 ```
 
 ## How this project differs from the recipe
@@ -87,7 +87,7 @@ The line numbers are those of `infrahub_sync_msgraphsync/adapter.py`.
 | `rules` | none | The only known rule, `relative-mapping-endpoints`, is for a `mapping` that is a request path. Here `mapping` is a collection name that `resolve_collection` checks against a closed list, and the adapter sends the token to the host of `graph_url` only (`allowed_hosts`). |
 | `request_error_modules` | none | Sync uses a prefix to read the HTTP status of a class named `RequestError` that holds the response as `req` (`infrahub_sync/service/failure_cause.py`). The adapter raises `MsgraphRequestError`, which has `status` and no `req` (line 158), and wraps `httpx.RequestError` (line 665). |
 | `entry` | `infrahub_sync_msgraphsync.adapter:MsgraphsyncAdapter`, `:MsgraphsyncModel` | The two classes of the module. |
-| `version`, `sync_versions` | `1.0.0`, `>=3.0.0a1,<4` | Equal to `pyproject.toml`. |
+| `version`, `sync_versions` | `1.0.1`, `>=3.0.0a1,<4` | Equal to `pyproject.toml`. |
 
 Facts that are a choice, and the other option:
 

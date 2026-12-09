@@ -1,7 +1,7 @@
 {
   "format_version": 1,
   "name": "peeringmanager",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sync_versions": ">=3.0.0a1,<4",
   "roles": [
     "source"

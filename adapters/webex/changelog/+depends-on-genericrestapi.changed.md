@@ -1,0 +1,1 @@
+The Webex adapter now depends on the `genericrestapi` adapter of this repository instead of carrying a copy of its code. Installing this version needs a Sync version that accepts a dependency on another adapter of this repository.

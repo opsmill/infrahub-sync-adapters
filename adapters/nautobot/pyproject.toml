@@ -1,10 +1,10 @@
 [project]
 name = "infrahub-sync-nautobot"
-version = "1.0.0"
+version = "1.0.1"
 description = "Nautobot source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
-# The adapter file carries `pynautobot`. Sync provides `infrahub-sync` and every other library that the
-# adapter imports (`diffsync`, `structlog`, `requests`): the build command leaves them out of the file.
+# The dependencies list what Sync does not provide: `pynautobot`. Sync provides every other library that
+# the adapter imports (`diffsync`, `structlog`, `requests`), so they are not dependencies of the adapter.
 # The range of `infrahub-sync` must agree with `sync_versions` in `infrahub-sync-adapter.json`.
 dependencies = [
     "infrahub-sync>=3.0.0a1,<4",
@@ -50,8 +50,9 @@ extend = "../../ruff.toml"
 known-first-party = ["infrahub_sync", "infrahub_sync_nautobot"]
 
 [tool.ruff.lint.extend-per-file-ignores]
-# The adapter module is a copy of `infrahub_sync/adapters/nautobot.py`; it keeps the exceptions of
-# `infrahub_sync/**.py` that the copy needs, so that the code can stay the same.
+# The adapter module came from `infrahub_sync/adapters/nautobot.py` of opsmill/infrahub-sync, which no
+# longer holds it. This project is the only source of the adapter; the module keeps the exceptions of
+# `infrahub_sync/**.py` that it had there, so that its code did not change when it moved.
 "infrahub_sync_nautobot/**.py" = [
     "ANN002",   # Missing type annotation for `*args`
     "ANN003",   # Missing type annotation for `**kwargs`

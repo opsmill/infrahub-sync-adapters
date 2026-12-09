@@ -1,7 +1,7 @@
 """Ambient `CISCO_APIC_VERIFY` precedence against a declared `verify` setting.
 
 The ACI declaration left the Sync package with its module (spec 031, T068): a registered run reads it
-from the registered adapter file. The registered case here reads the declaration of this project.
+from the installed adapter. The registered case here reads the declaration of this project.
 """
 
 from __future__ import annotations

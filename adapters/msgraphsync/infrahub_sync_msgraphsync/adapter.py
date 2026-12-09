@@ -4,7 +4,7 @@ The adapter builds every request with the `msgraph-sdk` request builders and rea
 body, so records keep the Graph property names (`displayName`, `userPrincipalName`) that the
 `schema_mapping` entries name. It sends `GET` requests only.
 
-The adapter file built from this project carries `msgraph-sdk` and `azure-identity`.
+`msgraph-sdk` and `azure-identity` are dependencies of this project; Sync does not provide them.
 """
 
 from __future__ import annotations

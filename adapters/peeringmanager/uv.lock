@@ -302,11 +302,26 @@ wheels = [
 ]
 
 [[package]]
+name = "infrahub-sync-genericrestapi"
+version = "1.0.1"
+source = { directory = "../genericrestapi" }
+dependencies = [
+    { name = "infrahub-sync" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "infrahub-sync", specifier = ">=3.0.0a1,<4" }]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.0.2,<10" }]
+
+[[package]]
 name = "infrahub-sync-peeringmanager"
-version = "1.0.0"
+version = "1.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "infrahub-sync" },
+    { name = "infrahub-sync-genericrestapi" },
 ]
 
 [package.dev-dependencies]
@@ -317,7 +332,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "infrahub-sync", specifier = ">=3.0.0a1,<4" }]
+requires-dist = [
+    { name = "infrahub-sync", specifier = ">=3.0.0a1,<4" },
+    { name = "infrahub-sync-genericrestapi", directory = "../genericrestapi" },
+]
 
 [package.metadata.requires-dev]
 dev = [

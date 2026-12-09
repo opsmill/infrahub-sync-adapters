@@ -1,12 +1,12 @@
 [project]
 name = "infrahub-sync-msgraphsync"
-version = "1.0.0"
+version = "1.0.1"
 description = "Microsoft Graph (Microsoft Entra ID) source adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
-# The adapter file carries `msgraph-sdk`, `azure-identity` and the libraries that they require and that
-# Sync does not provide (`msgraph-core`, `microsoft-kiota-*`, `azure-core`, `msal`, `aiohttp`, ...). Sync
-# provides `infrahub-sync` and the other libraries that the adapter imports (`diffsync`, `structlog`,
-# `httpx`, `jinja2`): the build command leaves them out of the file.
+# The dependencies list what Sync does not provide: `msgraph-sdk`, `azure-identity` and the libraries that
+# they require (`msgraph-core`, `microsoft-kiota-*`, `azure-core`, `msal`, `aiohttp`, ...). Sync provides
+# the other libraries that the adapter imports (`diffsync`, `structlog`, `httpx`, `jinja2`), so they are
+# not dependencies of the adapter.
 # The range of `infrahub-sync` must agree with `sync_versions` in `infrahub-sync-adapter.json`.
 dependencies = [
     "infrahub-sync>=3.0.0a1,<4",
@@ -58,9 +58,9 @@ extend = "../../ruff.toml"
 known-first-party = ["infrahub_sync", "infrahub_sync_msgraphsync"]
 
 [tool.ruff.lint.extend-per-file-ignores]
-# The adapter module was a copy of `infrahub_sync/adapters/msgraphsync.py`, with the credentials of a
-# registered run added, until that module left the Sync package (spec 031, T071); it keeps the
-# exceptions of `infrahub_sync/**.py` that the copy needed.
+# The adapter module came from `infrahub_sync/adapters/msgraphsync.py` of opsmill/infrahub-sync, which no
+# longer holds it (spec 031, T071), and adds the credentials of a registered run. This project is the only
+# source of the adapter; the module keeps the exceptions of `infrahub_sync/**.py` that it had there.
 "infrahub_sync_msgraphsync/**.py" = [
     "ANN401",   # Dynamically typed expressions (typing.Any) are disallowed
     "PLR2004",  # Magic value used in comparison

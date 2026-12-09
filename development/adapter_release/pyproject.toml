@@ -1,0 +1,60 @@
+[project]
+name = "adapter-release"
+version = "0.1.0"
+description = "Locks, tests and tags the adapters of this repository before a release of Infrahub Sync."
+requires-python = ">=3.11,<3.14"
+dependencies = ["packaging>=25,<27"]
+
+[project.scripts]
+adapter-release = "adapter_release:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2,<10",
+    "ruff==0.15.5",
+    "ty==0.0.32",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["adapter_release"]
+
+# Without this table pytest would take the configuration of the repository root.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+strict_markers = true
+
+[tool.ty.src]
+include = ["adapter_release", "tests"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ruff]
+extend = "../../ruff.toml"
+
+[tool.ruff.lint.isort]
+known-first-party = ["adapter_release"]
+
+[tool.ruff.lint.extend-per-file-ignores]
+# The script runs `git` and `uv` by name, with argument lists and never through a shell.
+"adapter_release/**.py" = [
+    "S404",     # `subprocess` module is possibly insecure
+    "S603",     # `subprocess` call: check for execution of untrusted input
+    "S607",     # Starting a process with a partial executable path
+    "T201",     # `print` found: the script reports to the terminal and to the job summary
+]
+
+# The root exceptions of `tests/**.py` do not match the paths of this project.
+"tests/**.py" = [
+    "INP001",   # File is part of an implicit namespace package: the tests are no package
+    "PLR2004",  # Magic value used in comparison
+    "S101",     # Use of `assert` detected
+    "S404",     # `subprocess` module is possibly insecure
+    "S603",     # `subprocess` call: the tests run `git` to build temporary repositories
+    "S607",     # Starting a process with a partial executable path
+]
