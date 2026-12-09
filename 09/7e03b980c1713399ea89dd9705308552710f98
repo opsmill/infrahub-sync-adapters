@@ -1,0 +1,28 @@
+examples/infrahub_to_peering-manager/config.yml
+  s_0d23ea8744f689::t_7adcac5d7604a3 133-138
+adapters/djangorestapi/infrahub_sync_djangorestapi/testing.py
+  s_0d23ea8744f689::t_09921b94ca04f6 59-62
+  s_0d23ea8744f689::t_b6cc32343fff2a 131-133
+adapters/peeringmanager/tests/test_peeringmanager_apply.py
+  s_0d23ea8744f689::t_20f71a8894e32c 35-36,90-92,119,142-155
+  s_0d23ea8744f689::t_544ab0e1bf585b 156
+  s_0d23ea8744f689::t_f3edb9797f64c1 253-255
+  s_0d23ea8744f689::t_c0a3efcf2ed735 231-232
+  s_0d23ea8744f689::t_c401ca2e5641cc 37-38,43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "097e03b980c1713399ea89dd9705308552710f98",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
