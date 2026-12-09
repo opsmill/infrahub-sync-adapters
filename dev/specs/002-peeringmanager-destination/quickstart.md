@@ -47,5 +47,6 @@ The demo is shared and can be reset. Record its address and the time of each ste
 5. `infrahub-sync verify <run>`. Expected: each uncertain operation is `matches`, `differs` or `missing`.
 6. `infrahub-sync runs resume <run>`. Expected: no node is created twice in Peering Manager (each create that had
    succeeded is sent again as a PATCH); the run succeeds.
-7. `infrahub-sync verify <run>`. Expected: every operation `matches`.
-8. Plan again without changing the source. Expected: no create and no update.
+7. Plan again without changing the source. Expected: no create and no update. This is the check after a successful
+   resume: Sync refuses `verify` on a run that holds its write admission (`409 run-execution-conflict`), for every
+   destination (decided 2026-12-09, after the live run).

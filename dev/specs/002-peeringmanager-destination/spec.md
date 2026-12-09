@@ -141,8 +141,10 @@ Additional acceptance scenarios of User Story 1, from the critique:
 
 8. **Given** a sync that was applied, **When** the team plans again with no source change, **Then** the plan holds no
    operation, although Peering Manager answers an empty text as `""` where the source holds `null`.
-9. **Given** an applied run, **When** the team runs `verify`, **Then** every applied operation is `matches`, including
-   a field that the plan writes as `null`.
+9. **Given** an apply that was interrupted, **When** the team runs `verify` before resuming it, **Then** every
+   operation that was applied is `matches`, including a field that the plan writes as `null`. After a successful
+   apply or resume, scenario 8 is the check: Sync refuses `verify` on a run that holds its write admission
+   (decided 2026-12-09, after the live run).
 
 ### Edge Cases
 
