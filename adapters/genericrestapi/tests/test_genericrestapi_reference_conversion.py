@@ -333,7 +333,7 @@ NO_USABLE_PEER_ID = (
 BLANK_PEER_ENTRIES = (
     pytest.param(None, id="null"),
     pytest.param("", id="empty-string"),
-    pytest.param(0, id="zero"),
+    pytest.param({}, id="empty-object"),
 )
 
 
@@ -403,7 +403,10 @@ def test_a_list_of_only_empty_peer_entries_emits_an_empty_list(adapter: str) -> 
 @pytest.mark.parametrize("blank", BLANK_PEER_ENTRIES)
 def test_genericrestapi_skips_blank_peer_entries(blank: object) -> None:
     """Generic REST passes decoded JSON straight through, so a blank entry stays blank and is
-    skipped by the falsy check while the real peer beside it still resolves."""
+    skipped while the real peer beside it still resolves.
+
+    Note: until version 1.1.0, `0` was in `BLANK_PEER_ENTRIES` and was skipped as blank. From 1.1.0 an id of 0 is a
+    peer (`test_a_list_peer_whose_id_is_zero_is_kept`), and the empty object took its place here."""
     first, _ = PEER_IDS["genericrestapi"]
     payload = _peer_list_payload("genericrestapi", [blank, {"id": first, "name": FIRST_PEER_NAME}])
 
@@ -416,14 +419,15 @@ def test_genericrestapi_skips_blank_peer_entries(blank: object) -> None:
 
 
 @pytest.mark.parametrize("adapter", ADAPTERS)
-def test_a_list_peer_that_is_not_a_mapping_raises_attribute_error(adapter: str) -> None:
-    """The peer loop calls `.get` on whatever it is handed and does not guard the call."""
-    obj = _source_object(adapter, _peer_list_payload(adapter, ["not-a-mapping"]))
+def test_a_list_peer_that_is_not_a_mapping_is_read_as_the_peer_id(adapter: str) -> None:
+    """Peering Manager 1.11 answers a many-peer field as a list of ids, so an item that is not a mapping is the id."""
+    first, second = PEER_IDS[adapter]
+    peers = {first: FIRST_PEER_NAME, second: SECOND_PEER_NAME}
+    obj = _source_object(adapter, _peer_list_payload(adapter, [first, second]))
 
-    with pytest.raises(AttributeError) as err:
-        _convert(adapter, obj, LIST_FIELD, _store(adapter, {}))
+    data = _convert(adapter, obj, LIST_FIELD, _store(adapter, peers))
 
-    assert str(err.value) == "'str' object has no attribute 'get'"
+    assert data["tags"] == sorted([FIRST_PEER_NAME, SECOND_PEER_NAME])
 
 
 # --- Ordering over more than two peers ----------------------------------------------------
@@ -450,3 +454,15 @@ def test_three_list_peers_come_out_fully_sorted(adapter: str) -> None:
     data = _convert(adapter, obj, LIST_FIELD, _store(adapter, peers))
 
     assert data["tags"] == [SECOND_PEER_NAME, THIRD_PEER_NAME, FIRST_PEER_NAME]
+
+
+@pytest.mark.parametrize("adapter", ADAPTERS)
+def test_a_list_peer_whose_id_is_zero_is_kept(adapter: str) -> None:
+    """An id of 0 is a peer: only `None`, the empty text and an empty object are blank entries."""
+    _, second = PEER_IDS[adapter]
+    peers = {"0": FIRST_PEER_NAME, second: SECOND_PEER_NAME}
+    obj = _source_object(adapter, _peer_list_payload(adapter, [0, second]))
+
+    data = _convert(adapter, obj, LIST_FIELD, _store(adapter, peers))
+
+    assert data["tags"] == sorted([FIRST_PEER_NAME, SECOND_PEER_NAME])

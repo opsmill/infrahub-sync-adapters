@@ -1,0 +1,8854 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "NetBox REST API",
+  "version": "4.7.6",
+  "license": {
+   "name": "Apache v2 License"
+  },
+  "x-recorded": {
+   "source": "https://github.com/netbox-community/netbox/blob/v4.7.6/contrib/openapi.json",
+   "recorded_on": "2026-12-08",
+   "paths_kept": [
+    "/api/dcim/sites/",
+    "/api/ipam/prefixes/",
+    "/api/tenancy/tenants/"
+   ],
+   "note": "Cut down by development/trim_openapi.py: only these paths and the components they refer to."
+  }
+ },
+ "paths": {
+  "/api/dcim/sites/": {
+   "get": {
+    "operationId": "dcim_sites_list",
+    "description": "Get a list of site objects.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "asn",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "maximum": 4294967295,
+        "minimum": 1,
+        "format": "int64"
+       }
+      },
+      "description": "AS (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "asn__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "maximum": 4294967295,
+        "minimum": 1,
+        "format": "int64"
+       }
+      },
+      "description": "AS (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "asn_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "AS (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "asn_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "AS (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "contact",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact group",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact group",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_role",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact Role",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_role__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact Role",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "created__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "description",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "description__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "facility__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "facility__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "query",
+      "name": "group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "group_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "group_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "id__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "last_updated__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "latitude",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "latitude__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "latitude__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "latitude__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "latitude__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "latitude__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "latitude__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "description": "Number of results to return per page.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "longitude",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "longitude__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "longitude__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "longitude__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "longitude__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "longitude__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "longitude__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "format": "double"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "modified_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "offset",
+      "required": false,
+      "in": "query",
+      "description": "The initial index from which to return the results.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "omit",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `omit=description,tags`."
+     },
+     {
+      "name": "ordering",
+      "required": false,
+      "in": "query",
+      "description": "Which field to use when ordering the results.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "owner",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner Group (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner Group (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Owner Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Owner Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Owner (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Owner (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search"
+     },
+     {
+      "in": "query",
+      "name": "region",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Region (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "region__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Region (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "region_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Region (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "region_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Region (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "slug__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "start",
+      "required": false,
+      "in": "query",
+      "description": "Cursor-based pagination: return results with pk >= start, ordered by pk. Mutually exclusive with offset.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__any",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag_id__any",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Tenant (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Tenant (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Tenant Group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Tenant Group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_group_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Tenant Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_group_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Tenant Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Tenant (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Tenant (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "time_zone__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "tags": [
+     "dcim"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedSiteList"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "post": {
+    "operationId": "dcim_sites_create",
+    "description": "Post a list of site objects.",
+    "tags": [
+     "dcim"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/WritableSiteRequest"
+         },
+         {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/WritableSiteRequest"
+          }
+         }
+        ]
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/WritableSiteRequest"
+         },
+         {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/WritableSiteRequest"
+          }
+         }
+        ]
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Site"
+        }
+       }
+      },
+      "description": ""
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "oneOf": [
+          {
+           "type": "object",
+           "additionalProperties": {}
+          },
+          {
+           "$ref": "#/components/schemas/BulkOperationError"
+          }
+         ]
+        }
+       }
+      },
+      "description": "The object could not be created. Where a list was submitted, no objects were created: a bulk creation is an all-or-none operation."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to create one or more of the objects specified. No objects were created."
+     }
+    }
+   },
+   "put": {
+    "operationId": "dcim_sites_bulk_update",
+    "description": "Put a list of site objects.",
+    "tags": [
+     "dcim"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BulkSiteRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BulkSiteRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Site"
+         }
+        }
+       }
+      },
+      "description": ""
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "One or more of the objects specified could not be updated. No objects were modified: a bulk update is an all-or-none operation."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to apply one or more of the modifications specified. No objects were modified."
+     }
+    }
+   },
+   "patch": {
+    "operationId": "dcim_sites_bulk_partial_update",
+    "description": "Patch a list of site objects.",
+    "tags": [
+     "dcim"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/PatchedBulkSiteRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/PatchedBulkSiteRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Site"
+         }
+        }
+       }
+      },
+      "description": ""
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "One or more of the objects specified could not be updated. No objects were modified: a bulk update is an all-or-none operation."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to apply one or more of the modifications specified. No objects were modified."
+     }
+    }
+   },
+   "delete": {
+    "operationId": "dcim_sites_bulk_destroy",
+    "description": "Delete a list of site objects.",
+    "tags": [
+     "dcim"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/SiteRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/SiteRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The request was malformed, one or more of the objects specified could not be found, or the deletion of one of them was prevented by a protection rule. No objects were deleted."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to delete one or more of the objects specified. No objects were deleted."
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "One or more of the objects specified could not be deleted, because a dependent object prevents it. No objects were deleted: a bulk deletion is an all-or-none operation."
+     }
+    }
+   }
+  },
+  "/api/ipam/prefixes/": {
+   "get": {
+    "operationId": "ipam_prefixes_list",
+    "description": "Get a list of prefix objects.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "children",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "children__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "children__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "children__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "children__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "children__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "children__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact group",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact group",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_role",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact Role",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_role__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact Role",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contains",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Prefixes which contain this prefix or IP"
+     },
+     {
+      "in": "query",
+      "name": "created",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "created__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "depth",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "depth__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "depth__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "depth__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "depth__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "depth__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "depth__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "description__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "family",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "query",
+      "name": "id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "id__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "is_pool",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "last_updated",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "last_updated__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "description": "Number of results to return per page.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "location",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Location (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "location__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Location (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "location_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Location (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "location_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Location (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "mark_utilized",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "mask_length",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "mask_length__gte",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "mask_length__lte",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "modified_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "offset",
+      "required": false,
+      "in": "query",
+      "description": "The initial index from which to return the results.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "omit",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `omit=description,tags`."
+     },
+     {
+      "name": "ordering",
+      "required": false,
+      "in": "query",
+      "description": "Which field to use when ordering the results.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "owner",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner Group (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner Group (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Owner Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Owner Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Owner (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Owner (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "prefix",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "present_in_vrf",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "present_in_vrf_id",
+      "schema": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search"
+     },
+     {
+      "in": "query",
+      "name": "region",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Region (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "region__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Region (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "region_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Region (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "region_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Region (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "role",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Role (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "role__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Role (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "role_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Role (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "role_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Role (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "scope_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "scope_id__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "scope_id__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "scope_id__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "scope_id__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "scope_id__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "scope_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "scope_type",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "scope_type__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "site",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Site (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "site__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Site (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "site_group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Site group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "site_group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Site group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "site_group_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Site group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "site_group_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Site group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "site_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Site (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "site_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Site (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "start",
+      "required": false,
+      "in": "query",
+      "description": "Cursor-based pagination: return results with pk >= start, ordered by pk. Mutually exclusive with offset.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       }
+      },
+      "description": "Operational status of this prefix",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__any",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag_id__any",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Tenant (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Tenant (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Tenant Group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Tenant Group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_group_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Tenant Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_group_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Tenant Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Tenant (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tenant_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Tenant (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "vlan_group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "VLAN Group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan_group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "VLAN Group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan_group_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "VLAN Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan_group_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "VLAN Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "VLAN (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "VLAN (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan_vid",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "VLAN number (1-4094)"
+     },
+     {
+      "in": "query",
+      "name": "vlan_vid__empty",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "VLAN number (1-4094)"
+     },
+     {
+      "in": "query",
+      "name": "vlan_vid__gt",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "VLAN number (1-4094)"
+     },
+     {
+      "in": "query",
+      "name": "vlan_vid__gte",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "VLAN number (1-4094)"
+     },
+     {
+      "in": "query",
+      "name": "vlan_vid__lt",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "VLAN number (1-4094)"
+     },
+     {
+      "in": "query",
+      "name": "vlan_vid__lte",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "VLAN number (1-4094)"
+     },
+     {
+      "in": "query",
+      "name": "vlan_vid__n",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "VLAN number (1-4094)"
+     },
+     {
+      "in": "query",
+      "name": "vrf",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "nullable": true,
+        "title": "Route distinguisher"
+       }
+      },
+      "description": "VRF (RD)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vrf__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "nullable": true,
+        "title": "Route distinguisher"
+       }
+      },
+      "description": "VRF (RD)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vrf_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "VRF",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vrf_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "VRF",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "within",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Within prefix"
+     },
+     {
+      "in": "query",
+      "name": "within_include",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Within and including prefix"
+     }
+    ],
+    "tags": [
+     "ipam"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedPrefixList"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "post": {
+    "operationId": "ipam_prefixes_create",
+    "description": "Post a list of prefix objects.",
+    "tags": [
+     "ipam"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/WritablePrefixRequest"
+         },
+         {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/WritablePrefixRequest"
+          }
+         }
+        ]
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/WritablePrefixRequest"
+         },
+         {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/WritablePrefixRequest"
+          }
+         }
+        ]
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Prefix"
+        }
+       }
+      },
+      "description": ""
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "oneOf": [
+          {
+           "type": "object",
+           "additionalProperties": {}
+          },
+          {
+           "$ref": "#/components/schemas/BulkOperationError"
+          }
+         ]
+        }
+       }
+      },
+      "description": "The object could not be created. Where a list was submitted, no objects were created: a bulk creation is an all-or-none operation."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to create one or more of the objects specified. No objects were created."
+     }
+    }
+   },
+   "put": {
+    "operationId": "ipam_prefixes_bulk_update",
+    "description": "Put a list of prefix objects.",
+    "tags": [
+     "ipam"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BulkPrefixRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BulkPrefixRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Prefix"
+         }
+        }
+       }
+      },
+      "description": ""
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "One or more of the objects specified could not be updated. No objects were modified: a bulk update is an all-or-none operation."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to apply one or more of the modifications specified. No objects were modified."
+     }
+    }
+   },
+   "patch": {
+    "operationId": "ipam_prefixes_bulk_partial_update",
+    "description": "Patch a list of prefix objects.",
+    "tags": [
+     "ipam"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/PatchedBulkPrefixRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/PatchedBulkPrefixRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Prefix"
+         }
+        }
+       }
+      },
+      "description": ""
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "One or more of the objects specified could not be updated. No objects were modified: a bulk update is an all-or-none operation."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to apply one or more of the modifications specified. No objects were modified."
+     }
+    }
+   },
+   "delete": {
+    "operationId": "ipam_prefixes_bulk_destroy",
+    "description": "Delete a list of prefix objects.",
+    "tags": [
+     "ipam"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/PrefixRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/PrefixRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The request was malformed, one or more of the objects specified could not be found, or the deletion of one of them was prevented by a protection rule. No objects were deleted."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to delete one or more of the objects specified. No objects were deleted."
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "One or more of the objects specified could not be deleted, because a dependent object prevents it. No objects were deleted: a bulk deletion is an all-or-none operation."
+     }
+    }
+   }
+  },
+  "/api/tenancy/tenants/": {
+   "get": {
+    "operationId": "tenancy_tenants_list",
+    "description": "Get a list of tenant objects.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "contact",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact group",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact group",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_role",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact Role",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "contact_role__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Contact Role",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "created__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "description",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "description__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "description__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "query",
+      "name": "group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Tenant group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Tenant group (slug)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "group_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Tenant group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "group_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Tenant group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "id__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "last_updated__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "last_updated__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "description": "Number of results to return per page.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "modified_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "offset",
+      "required": false,
+      "in": "query",
+      "description": "The initial index from which to return the results.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "omit",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `omit=description,tags`."
+     },
+     {
+      "name": "ordering",
+      "required": false,
+      "in": "query",
+      "description": "Which field to use when ordering the results.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "owner",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner Group (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "description": "Owner Group (name)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Owner Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_group_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "description": "Owner Group (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Owner (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "owner_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "nullable": true
+       }
+      },
+      "description": "Owner (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search"
+     },
+     {
+      "in": "query",
+      "name": "slug",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__empty",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "slug__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__iregex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "slug__regex",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "start",
+      "required": false,
+      "in": "query",
+      "description": "Cursor-based pagination: return results with pk >= start, ordered by pk. Mutually exclusive with offset.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__any",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag_id__any",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "tags": [
+     "tenancy"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedTenantList"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "post": {
+    "operationId": "tenancy_tenants_create",
+    "description": "Post a list of tenant objects.",
+    "tags": [
+     "tenancy"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/TenantRequest"
+         },
+         {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/TenantRequest"
+          }
+         }
+        ]
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/TenantRequest"
+         },
+         {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/TenantRequest"
+          }
+         }
+        ]
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Tenant"
+        }
+       }
+      },
+      "description": ""
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "oneOf": [
+          {
+           "type": "object",
+           "additionalProperties": {}
+          },
+          {
+           "$ref": "#/components/schemas/BulkOperationError"
+          }
+         ]
+        }
+       }
+      },
+      "description": "The object could not be created. Where a list was submitted, no objects were created: a bulk creation is an all-or-none operation."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to create one or more of the objects specified. No objects were created."
+     }
+    }
+   },
+   "put": {
+    "operationId": "tenancy_tenants_bulk_update",
+    "description": "Put a list of tenant objects.",
+    "tags": [
+     "tenancy"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BulkTenantRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BulkTenantRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Tenant"
+         }
+        }
+       }
+      },
+      "description": ""
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "One or more of the objects specified could not be updated. No objects were modified: a bulk update is an all-or-none operation."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to apply one or more of the modifications specified. No objects were modified."
+     }
+    }
+   },
+   "patch": {
+    "operationId": "tenancy_tenants_bulk_partial_update",
+    "description": "Patch a list of tenant objects.",
+    "tags": [
+     "tenancy"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/PatchedBulkTenantRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/PatchedBulkTenantRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Tenant"
+         }
+        }
+       }
+      },
+      "description": ""
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "One or more of the objects specified could not be updated. No objects were modified: a bulk update is an all-or-none operation."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to apply one or more of the modifications specified. No objects were modified."
+     }
+    }
+   },
+   "delete": {
+    "operationId": "tenancy_tenants_bulk_destroy",
+    "description": "Delete a list of tenant objects.",
+    "tags": [
+     "tenancy"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/TenantRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/TenantRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The request was malformed, one or more of the objects specified could not be found, or the deletion of one of them was prevented by a protection rule. No objects were deleted."
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "The requesting user is not permitted to delete one or more of the objects specified. No objects were deleted."
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BulkOperationError"
+        }
+       }
+      },
+      "description": "One or more of the objects specified could not be deleted, because a dependent object prevents it. No objects were deleted: a bulk deletion is an all-or-none operation."
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "BriefASN": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "asn": {
+      "type": "integer",
+      "maximum": 4294967295,
+      "minimum": 1,
+      "format": "int64",
+      "description": "16- or 32-bit autonomous system number"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "asn",
+     "display",
+     "id",
+     "url"
+    ]
+   },
+   "BriefOwner": {
+    "type": "object",
+    "description": "Extends the built-in ModelSerializer to enforce calling full_clean() on a copy of the associated instance during\nvalidation. (DRF does not do this by default; see https://github.com/encode/django-rest-framework/issues/3144)\n\nSerializers may declare `model_clean_fields` in Meta, naming scalar model fields whose clean()-normalized values\nmust reach the database. DRF builds a fresh instance from the validated data on create, discarding what clean()\nwrote.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "display",
+     "id",
+     "name",
+     "url"
+    ]
+   },
+   "BriefOwnerRequest": {
+    "type": "object",
+    "description": "Extends the built-in ModelSerializer to enforce calling full_clean() on a copy of the associated instance during\nvalidation. (DRF does not do this by default; see https://github.com/encode/django-rest-framework/issues/3144)\n\nSerializers may declare `model_clean_fields` in Meta, naming scalar model fields whose clean()-normalized values\nmust reach the database. DRF builds a fresh instance from the validated data on create, discarding what clean()\nwrote.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "BriefRegion": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from NestedGroupModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "site_count": {
+      "type": "integer",
+      "readOnly": true,
+      "default": 0
+     },
+     "_depth": {
+      "type": "integer",
+      "readOnly": true,
+      "title": " depth"
+     }
+    },
+    "required": [
+     "_depth",
+     "display",
+     "id",
+     "name",
+     "site_count",
+     "slug",
+     "url"
+    ]
+   },
+   "BriefRegionRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from NestedGroupModel.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "BriefRole": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from OrganizationalModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "display",
+     "id",
+     "name",
+     "slug",
+     "url"
+    ]
+   },
+   "BriefRoleRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from OrganizationalModel.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "BriefSiteGroup": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from NestedGroupModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "site_count": {
+      "type": "integer",
+      "readOnly": true,
+      "default": 0
+     },
+     "_depth": {
+      "type": "integer",
+      "readOnly": true,
+      "title": " depth"
+     }
+    },
+    "required": [
+     "_depth",
+     "display",
+     "id",
+     "name",
+     "site_count",
+     "slug",
+     "url"
+    ]
+   },
+   "BriefSiteGroupRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from NestedGroupModel.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "BriefTenant": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "display",
+     "id",
+     "name",
+     "slug",
+     "url"
+    ]
+   },
+   "BriefTenantGroup": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from NestedGroupModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "tenant_count": {
+      "type": "integer",
+      "readOnly": true,
+      "default": 0
+     },
+     "_depth": {
+      "type": "integer",
+      "readOnly": true,
+      "title": " depth"
+     }
+    },
+    "required": [
+     "_depth",
+     "display",
+     "id",
+     "name",
+     "slug",
+     "tenant_count",
+     "url"
+    ]
+   },
+   "BriefTenantGroupRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from NestedGroupModel.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "BriefTenantRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "BriefVLAN": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "vid": {
+      "type": "integer",
+      "maximum": 4094,
+      "minimum": 1,
+      "title": "VLAN ID",
+      "description": "Numeric VLAN ID (1-4094)"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 64
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "display",
+     "id",
+     "name",
+     "url",
+     "vid"
+    ]
+   },
+   "BriefVLANRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "vid": {
+      "type": "integer",
+      "maximum": 4094,
+      "minimum": 1,
+      "title": "VLAN ID",
+      "description": "Numeric VLAN ID (1-4094)"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "name",
+     "vid"
+    ]
+   },
+   "BriefVRF": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "rd": {
+      "type": "string",
+      "nullable": true,
+      "title": "Route distinguisher",
+      "description": "Unique route distinguisher (as defined in RFC 4364)",
+      "maxLength": 21
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "display",
+     "id",
+     "name",
+     "url"
+    ]
+   },
+   "BriefVRFRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "rd": {
+      "type": "string",
+      "nullable": true,
+      "title": "Route distinguisher",
+      "description": "Unique route distinguisher (as defined in RFC 4364)",
+      "maxLength": 21
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "BulkOperationEntryError": {
+    "type": "object",
+    "description": "The failure of a single object within a bulk operation.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "maximum": 9223372036854775807,
+      "format": "int64",
+      "description": "The ID of the object which failed. Present once the entry has been matched to an object; mutually exclusive with `index`."
+     },
+     "index": {
+      "type": "integer",
+      "description": "The zero-based position of the entry within the submitted list. Used where no object has been identified for the entry: always for creations, and for updates and deletions where the entry itself could not be interpreted (e.g. a missing or non-numeric `id`). Mutually exclusive with `id`."
+     },
+     "errors": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "The errors for this entry, keyed by field name. Values are ordinarily arrays of messages. Errors which pertain to no particular field -- model validation, protection rules, restricted tags, object-level permissions, or the shape of the entry itself -- all appear under the single key `__all__`."
+     }
+    },
+    "required": [
+     "errors"
+    ]
+   },
+   "BulkOperationError": {
+    "type": "object",
+    "description": "The body returned when a bulk operation fails, correlating each failure with the object\nresponsible for it.",
+    "properties": {
+     "detail": {
+      "type": "string",
+      "description": "A summary of the failure, e.g. \"1 of 3 objects could not be updated.\""
+     },
+     "errors": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/BulkOperationEntryError"
+      },
+      "description": "One entry per object which failed; objects which would have succeeded are omitted, as a bulk operation is all-or-none. Absent where the request could not be attributed to individual entries at all (e.g. a request body which is not a list)."
+     }
+    },
+    "required": [
+     "detail"
+    ]
+   },
+   "BulkPrefixRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "maximum": 9223372036854775807,
+      "format": "int64"
+     },
+     "prefix": {
+      "type": "string",
+      "minLength": 1
+     },
+     "vrf": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefVRFRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "scope_type": {
+      "type": "string",
+      "nullable": true
+     },
+     "scope_id": {
+      "type": "integer",
+      "nullable": true,
+      "format": "int64"
+     },
+     "tenant": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "vlan": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefVLANRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "status": {
+      "enum": [
+       "container",
+       "active",
+       "reserved",
+       "deprecated"
+      ],
+      "type": "string",
+      "description": "* `container` - Container\n* `active` - Active\n* `reserved` - Reserved\n* `deprecated` - Deprecated",
+      "x-spec-enum-id": "026173ce39f2ee63"
+     },
+     "role": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefRoleRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "is_pool": {
+      "type": "boolean",
+      "title": "Is a pool",
+      "description": "All IP addresses within this prefix are considered usable"
+     },
+     "mark_utilized": {
+      "type": "boolean",
+      "description": "Treat as fully utilized"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "id",
+     "prefix"
+    ]
+   },
+   "BulkSiteRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "maximum": 9223372036854775807,
+      "format": "int64"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Full name of the site",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "status": {
+      "enum": [
+       "planned",
+       "staging",
+       "active",
+       "decommissioning",
+       "retired"
+      ],
+      "type": "string",
+      "description": "* `planned` - Planned\n* `staging` - Staging\n* `active` - Active\n* `decommissioning` - Decommissioning\n* `retired` - Retired",
+      "x-spec-enum-id": "1cf60831fbb35e7f"
+     },
+     "region": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefRegionRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "group": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefSiteGroupRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "tenant": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "facility": {
+      "type": "string",
+      "description": "Local facility ID or description",
+      "maxLength": 50
+     },
+     "time_zone": {
+      "type": "string",
+      "nullable": true,
+      "minLength": 1
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "physical_address": {
+      "type": "string",
+      "description": "Physical location of the building",
+      "maxLength": 200
+     },
+     "shipping_address": {
+      "type": "string",
+      "description": "If different from the physical address",
+      "maxLength": 200
+     },
+     "latitude": {
+      "type": "number",
+      "format": "double",
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "nullable": true,
+      "description": "GPS coordinate in decimal format (xx.yyyyyy)"
+     },
+     "longitude": {
+      "type": "number",
+      "format": "double",
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "nullable": true,
+      "description": "GPS coordinate in decimal format (xx.yyyyyy)"
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "asns": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "slug"
+    ]
+   },
+   "BulkTenantRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "maximum": 9223372036854775807,
+      "format": "int64"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "group": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantGroupRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "slug"
+    ]
+   },
+   "NestedTag": {
+    "type": "object",
+    "description": "Represents an object related through a ForeignKey field. On write, it accepts a primary key (PK) value or a\ndictionary of attributes which can be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "pattern": "^[-\\w]+$",
+      "maxLength": 100
+     },
+     "color": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{6}$",
+      "maxLength": 6
+     }
+    },
+    "required": [
+     "display",
+     "display_url",
+     "id",
+     "name",
+     "slug",
+     "url"
+    ]
+   },
+   "NestedTagRequest": {
+    "type": "object",
+    "description": "Represents an object related through a ForeignKey field. On write, it accepts a primary key (PK) value or a\ndictionary of attributes which can be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[-\\w]+$",
+      "maxLength": 100
+     },
+     "color": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{6}$",
+      "maxLength": 6
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "PaginatedPrefixList": {
+    "type": "object",
+    "required": [
+     "count",
+     "results"
+    ],
+    "properties": {
+     "count": {
+      "type": "integer",
+      "example": 123
+     },
+     "next": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=400&limit=100"
+     },
+     "previous": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=200&limit=100"
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Prefix"
+      }
+     }
+    }
+   },
+   "PaginatedSiteList": {
+    "type": "object",
+    "required": [
+     "count",
+     "results"
+    ],
+    "properties": {
+     "count": {
+      "type": "integer",
+      "example": 123
+     },
+     "next": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=400&limit=100"
+     },
+     "previous": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=200&limit=100"
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Site"
+      }
+     }
+    }
+   },
+   "PaginatedTenantList": {
+    "type": "object",
+    "required": [
+     "count",
+     "results"
+    ],
+    "properties": {
+     "count": {
+      "type": "integer",
+      "example": 123
+     },
+     "next": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=400&limit=100"
+     },
+     "previous": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=200&limit=100"
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Tenant"
+      }
+     }
+    }
+   },
+   "PatchedBulkPrefixRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "maximum": 9223372036854775807,
+      "format": "int64"
+     },
+     "prefix": {
+      "type": "string",
+      "minLength": 1
+     },
+     "vrf": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefVRFRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "scope_type": {
+      "type": "string",
+      "nullable": true
+     },
+     "scope_id": {
+      "type": "integer",
+      "nullable": true,
+      "format": "int64"
+     },
+     "tenant": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "vlan": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefVLANRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "status": {
+      "enum": [
+       "container",
+       "active",
+       "reserved",
+       "deprecated"
+      ],
+      "type": "string",
+      "description": "* `container` - Container\n* `active` - Active\n* `reserved` - Reserved\n* `deprecated` - Deprecated",
+      "x-spec-enum-id": "026173ce39f2ee63"
+     },
+     "role": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefRoleRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "is_pool": {
+      "type": "boolean",
+      "title": "Is a pool",
+      "description": "All IP addresses within this prefix are considered usable"
+     },
+     "mark_utilized": {
+      "type": "boolean",
+      "description": "Treat as fully utilized"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "PatchedBulkSiteRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "maximum": 9223372036854775807,
+      "format": "int64"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Full name of the site",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "status": {
+      "enum": [
+       "planned",
+       "staging",
+       "active",
+       "decommissioning",
+       "retired"
+      ],
+      "type": "string",
+      "description": "* `planned` - Planned\n* `staging` - Staging\n* `active` - Active\n* `decommissioning` - Decommissioning\n* `retired` - Retired",
+      "x-spec-enum-id": "1cf60831fbb35e7f"
+     },
+     "region": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefRegionRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "group": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefSiteGroupRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "tenant": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "facility": {
+      "type": "string",
+      "description": "Local facility ID or description",
+      "maxLength": 50
+     },
+     "time_zone": {
+      "type": "string",
+      "nullable": true,
+      "minLength": 1
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "physical_address": {
+      "type": "string",
+      "description": "Physical location of the building",
+      "maxLength": 200
+     },
+     "shipping_address": {
+      "type": "string",
+      "description": "If different from the physical address",
+      "maxLength": 200
+     },
+     "latitude": {
+      "type": "number",
+      "format": "double",
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "nullable": true,
+      "description": "GPS coordinate in decimal format (xx.yyyyyy)"
+     },
+     "longitude": {
+      "type": "number",
+      "format": "double",
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "nullable": true,
+      "description": "GPS coordinate in decimal format (xx.yyyyyy)"
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "asns": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "PatchedBulkTenantRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "maximum": 9223372036854775807,
+      "format": "int64"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "group": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantGroupRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "Prefix": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "family": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "enum": [
+         4,
+         6
+        ],
+        "type": "integer",
+        "description": "* `4` - IPv4\n* `6` - IPv6",
+        "x-spec-enum-id": "d72003fd1af3603d"
+       },
+       "label": {
+        "type": "string",
+        "enum": [
+         "IPv4",
+         "IPv6"
+        ]
+       }
+      },
+      "readOnly": true
+     },
+     "prefix": {
+      "type": "string"
+     },
+     "vrf": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefVRF"
+       }
+      ],
+      "nullable": true
+     },
+     "scope_type": {
+      "type": "string",
+      "nullable": true
+     },
+     "scope_id": {
+      "type": "integer",
+      "nullable": true,
+      "format": "int64"
+     },
+     "scope": {
+      "readOnly": true,
+      "nullable": true
+     },
+     "tenant": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefTenant"
+       }
+      ],
+      "nullable": true
+     },
+     "vlan": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefVLAN"
+       }
+      ],
+      "nullable": true
+     },
+     "status": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "enum": [
+         "container",
+         "active",
+         "reserved",
+         "deprecated"
+        ],
+        "type": "string",
+        "description": "* `container` - Container\n* `active` - Active\n* `reserved` - Reserved\n* `deprecated` - Deprecated",
+        "x-spec-enum-id": "026173ce39f2ee63"
+       },
+       "label": {
+        "type": "string",
+        "enum": [
+         "Container",
+         "Active",
+         "Reserved",
+         "Deprecated"
+        ]
+       }
+      }
+     },
+     "role": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefRole"
+       }
+      ],
+      "nullable": true
+     },
+     "is_pool": {
+      "type": "boolean",
+      "title": "Is a pool",
+      "description": "All IP addresses within this prefix are considered usable"
+     },
+     "mark_utilized": {
+      "type": "boolean",
+      "description": "Treat as fully utilized"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "owner": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefOwner"
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTag"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "last_updated": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "children": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "_depth": {
+      "type": "integer",
+      "readOnly": true,
+      "title": " depth"
+     }
+    },
+    "required": [
+     "_depth",
+     "children",
+     "created",
+     "display",
+     "display_url",
+     "family",
+     "id",
+     "last_updated",
+     "prefix",
+     "scope",
+     "url"
+    ]
+   },
+   "PrefixRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "prefix": {
+      "type": "string",
+      "minLength": 1
+     },
+     "vrf": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefVRFRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "scope_type": {
+      "type": "string",
+      "nullable": true
+     },
+     "scope_id": {
+      "type": "integer",
+      "nullable": true,
+      "format": "int64"
+     },
+     "tenant": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "vlan": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefVLANRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "status": {
+      "enum": [
+       "container",
+       "active",
+       "reserved",
+       "deprecated"
+      ],
+      "type": "string",
+      "description": "* `container` - Container\n* `active` - Active\n* `reserved` - Reserved\n* `deprecated` - Deprecated",
+      "x-spec-enum-id": "026173ce39f2ee63"
+     },
+     "role": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefRoleRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "is_pool": {
+      "type": "boolean",
+      "title": "Is a pool",
+      "description": "All IP addresses within this prefix are considered usable"
+     },
+     "mark_utilized": {
+      "type": "boolean",
+      "description": "Treat as fully utilized"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "prefix"
+    ]
+   },
+   "Site": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "description": "Full name of the site",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "status": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "enum": [
+         "planned",
+         "staging",
+         "active",
+         "decommissioning",
+         "retired"
+        ],
+        "type": "string",
+        "description": "* `planned` - Planned\n* `staging` - Staging\n* `active` - Active\n* `decommissioning` - Decommissioning\n* `retired` - Retired",
+        "x-spec-enum-id": "1cf60831fbb35e7f"
+       },
+       "label": {
+        "type": "string",
+        "enum": [
+         "Planned",
+         "Staging",
+         "Active",
+         "Decommissioning",
+         "Retired"
+        ]
+       }
+      }
+     },
+     "region": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefRegion"
+       }
+      ],
+      "nullable": true
+     },
+     "group": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefSiteGroup"
+       }
+      ],
+      "nullable": true
+     },
+     "tenant": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefTenant"
+       }
+      ],
+      "nullable": true
+     },
+     "facility": {
+      "type": "string",
+      "description": "Local facility ID or description",
+      "maxLength": 50
+     },
+     "time_zone": {
+      "type": "string",
+      "nullable": true
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "physical_address": {
+      "type": "string",
+      "description": "Physical location of the building",
+      "maxLength": 200
+     },
+     "shipping_address": {
+      "type": "string",
+      "description": "If different from the physical address",
+      "maxLength": 200
+     },
+     "latitude": {
+      "type": "number",
+      "format": "double",
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "nullable": true,
+      "description": "GPS coordinate in decimal format (xx.yyyyyy)"
+     },
+     "longitude": {
+      "type": "number",
+      "format": "double",
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "nullable": true,
+      "description": "GPS coordinate in decimal format (xx.yyyyyy)"
+     },
+     "owner": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefOwner"
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "asns": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/BriefASN"
+      }
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTag"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "last_updated": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "circuit_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "device_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "prefix_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "rack_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "virtualmachine_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "vlan_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     }
+    },
+    "required": [
+     "circuit_count",
+     "created",
+     "device_count",
+     "display",
+     "display_url",
+     "id",
+     "last_updated",
+     "name",
+     "prefix_count",
+     "rack_count",
+     "slug",
+     "url",
+     "virtualmachine_count",
+     "vlan_count"
+    ]
+   },
+   "SiteRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Full name of the site",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "status": {
+      "enum": [
+       "planned",
+       "staging",
+       "active",
+       "decommissioning",
+       "retired"
+      ],
+      "type": "string",
+      "description": "* `planned` - Planned\n* `staging` - Staging\n* `active` - Active\n* `decommissioning` - Decommissioning\n* `retired` - Retired",
+      "x-spec-enum-id": "1cf60831fbb35e7f"
+     },
+     "region": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefRegionRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "group": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefSiteGroupRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "tenant": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "facility": {
+      "type": "string",
+      "description": "Local facility ID or description",
+      "maxLength": 50
+     },
+     "time_zone": {
+      "type": "string",
+      "nullable": true,
+      "minLength": 1
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "physical_address": {
+      "type": "string",
+      "description": "Physical location of the building",
+      "maxLength": 200
+     },
+     "shipping_address": {
+      "type": "string",
+      "description": "If different from the physical address",
+      "maxLength": 200
+     },
+     "latitude": {
+      "type": "number",
+      "format": "double",
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "nullable": true,
+      "description": "GPS coordinate in decimal format (xx.yyyyyy)"
+     },
+     "longitude": {
+      "type": "number",
+      "format": "double",
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "nullable": true,
+      "description": "GPS coordinate in decimal format (xx.yyyyyy)"
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "asns": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "Tenant": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true,
+      "format": "int64"
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "group": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefTenantGroup"
+       }
+      ],
+      "nullable": true
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "owner": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/BriefOwner"
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTag"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "last_updated": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "circuit_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "device_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "ipaddress_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "prefix_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "rack_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "site_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "virtualmachine_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "vlan_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "vrf_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     },
+     "cluster_count": {
+      "type": "integer",
+      "format": "int64",
+      "readOnly": true
+     }
+    },
+    "required": [
+     "circuit_count",
+     "cluster_count",
+     "created",
+     "device_count",
+     "display",
+     "display_url",
+     "id",
+     "ipaddress_count",
+     "last_updated",
+     "name",
+     "prefix_count",
+     "rack_count",
+     "site_count",
+     "slug",
+     "url",
+     "virtualmachine_count",
+     "vlan_count",
+     "vrf_count"
+    ]
+   },
+   "TenantRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "group": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantGroupRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "WritablePrefixRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "prefix": {
+      "type": "string",
+      "minLength": 1
+     },
+     "vrf": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefVRFRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "scope_type": {
+      "type": "string",
+      "nullable": true
+     },
+     "scope_id": {
+      "type": "integer",
+      "nullable": true,
+      "format": "int64"
+     },
+     "tenant": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "vlan": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefVLANRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "status": {
+      "enum": [
+       "container",
+       "active",
+       "reserved",
+       "deprecated"
+      ],
+      "type": "string",
+      "x-spec-enum-id": "026173ce39f2ee63",
+      "description": "Operational status of this prefix\n\n* `container` - Container\n* `active` - Active\n* `reserved` - Reserved\n* `deprecated` - Deprecated"
+     },
+     "role": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefRoleRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "is_pool": {
+      "type": "boolean",
+      "title": "Is a pool",
+      "description": "All IP addresses within this prefix are considered usable"
+     },
+     "mark_utilized": {
+      "type": "boolean",
+      "description": "Treat as fully utilized"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "prefix"
+    ]
+   },
+   "WritableSiteRequest": {
+    "type": "object",
+    "description": "Base serializer class for models inheriting from PrimaryModel.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Full name of the site",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "status": {
+      "enum": [
+       "planned",
+       "staging",
+       "active",
+       "decommissioning",
+       "retired"
+      ],
+      "type": "string",
+      "description": "* `planned` - Planned\n* `staging` - Staging\n* `active` - Active\n* `decommissioning` - Decommissioning\n* `retired` - Retired",
+      "x-spec-enum-id": "1cf60831fbb35e7f"
+     },
+     "region": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefRegionRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "group": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefSiteGroupRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "tenant": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefTenantRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "facility": {
+      "type": "string",
+      "description": "Local facility ID or description",
+      "maxLength": 50
+     },
+     "time_zone": {
+      "type": "string",
+      "nullable": true,
+      "minLength": 1
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "physical_address": {
+      "type": "string",
+      "description": "Physical location of the building",
+      "maxLength": 200
+     },
+     "shipping_address": {
+      "type": "string",
+      "description": "If different from the physical address",
+      "maxLength": 200
+     },
+     "latitude": {
+      "type": "number",
+      "format": "double",
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "nullable": true,
+      "description": "GPS coordinate in decimal format (xx.yyyyyy)"
+     },
+     "longitude": {
+      "type": "number",
+      "format": "double",
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "nullable": true,
+      "description": "GPS coordinate in decimal format (xx.yyyyyy)"
+     },
+     "owner": {
+      "oneOf": [
+       {
+        "type": "integer",
+        "format": "int64"
+       },
+       {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/BriefOwnerRequest"
+         }
+        ],
+        "nullable": true
+       }
+      ],
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "asns": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "format": "int64"
+      }
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     },
+     "custom_fields": {
+      "type": "object",
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   }
+  },
+  "securitySchemes": {
+   "cookieAuth": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "sessionid"
+   },
+   "tokenAuth": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "Authorization",
+    "description": "`Token <token>` (v1) or `Bearer <key>.<token>` (v2)"
+   }
+  }
+ }
+}

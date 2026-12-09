@@ -55,6 +55,6 @@
     "model": "infrahub_sync_genericrestapi.adapter:GenericrestapiModel"
   },
   "request_error_modules": [],
-  "version": "1.0.1",
+  "version": "1.1.0",
   "sync_versions": ">=3.0.0a1,<4"
 }

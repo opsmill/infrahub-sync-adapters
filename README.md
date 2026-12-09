@@ -11,22 +11,25 @@ a GitHub token granting read access to repository contents. Select a commit from
 infrahub-sync adapters install adapters/netbox --reason "Install the NetBox source adapter"
 ```
 
-The other projects are aci, genericrestapi, ipfabricsync, msgraphsync, nautobot, peeringmanager, prometheus, slurpitsync and webex.
+The other projects are aci, djangorestapi, genericrestapi, ipfabricsync, msgraphsync, nautobot, peeringmanager, prometheus, slurpitsync and webex.
 Installing the IP Fabric adapter needs access to the urllib3-future isolation index
 (https://jawah.github.io/urllib3.future/isolation/simple/), which its lock names.
 
-The locks of `peeringmanager` and `webex` record `genericrestapi` as a `directory` source, as described in
-"Dependencies between adapters" below. To install `peeringmanager` or `webex` from a commit where their locks record
-this source, you need a Sync version that accepts a `directory` source inside the fetched repository. No Sync release accepts it
-yet. An earlier Sync version refuses the install with the error `adapter-source-local-path`, because it refuses every
-local source in a lock. The locks of the other adapters record no `directory` source, so those adapters install as
-before.
+The locks of `djangorestapi`, `peeringmanager` and `webex` record `genericrestapi` as a `directory` source, and the
+lock of `peeringmanager` also records `djangorestapi`, as described in "Dependencies between adapters" below. To
+install one of these adapters from a commit where its lock records such a source, you need a Sync version that accepts
+a `directory` source inside the fetched repository. No Sync
+release accepts it yet. An earlier Sync version refuses the install with the error `adapter-source-local-path`, because
+it refuses every local source in a lock. The locks of the other adapters record no `directory` source, so those
+adapters install as before.
 
 ## Dependencies between adapters
 
 An adapter can use the code of another adapter of this repository by declaring it as a dependency. Peering Manager
 and Webex depend on `genericrestapi` in this way, so the Generic REST code exists only in
-`adapters/genericrestapi/infrahub_sync_genericrestapi/adapter.py`. A fix to that file reaches both adapters.
+`adapters/genericrestapi/infrahub_sync_genericrestapi/adapter.py`. A fix to that file reaches both adapters. The
+`djangorestapi` adapter subclasses the Generic REST adapter in the same way, and Peering Manager subclasses
+`djangorestapi`.
 
 The adapter that depends on another one names it by its directory in its `pyproject.toml`:
 
@@ -59,6 +62,33 @@ cache-keys = [{ file = "pyproject.toml" }, { file = "infrahub_sync_genericrestap
 
 Without this table, uv keeps the build that it made from the earlier code, and the tests of Peering Manager and
 Webex would not run against a change to `genericrestapi`.
+
+## Destination adapters
+
+Peering Manager is a destination from version 1.2.0: a team can plan a sync into Peering Manager, apply the saved
+plan, run `verify` and resume an interrupted apply. Its declaration states the roles `source` and `destination`, the
+write operations `create` and `update`, and `destination_schema_read`, which only a Sync version with spec 036 of
+`opsmill/infrahub-sync` accepts. `examples/infrahub_to_peering-manager/config.yml` is an example for Peering Manager
+1.11.
+
+The shared code of these destinations is the `djangorestapi` adapter (`adapters/djangorestapi`), which subclasses
+the Generic REST adapter:
+
+- `http_client.py`: a client that writes with POST and PATCH and reads every page of a list;
+- `openapi.py`: a reader that turns the OpenAPI 3 document of a Django REST Framework tool and the configuration into
+  the destination schema snapshot that Sync checks a plan against, and the class method `read_destination_schema`;
+- `adapter.py`: `DjangorestapiAdapter`, a destination base that applies a saved plan convergently, resolves peers by
+  their identifiers, and reads nodes for `verify`.
+
+Its declaration states the role `source` only: a tool needs its own schema address and defaults, which a subclass such
+as Peering Manager gives.
+
+A Peering Manager destination needs `url` in its settings, and either a stored credential (`credential:` in the
+destination block) or `token` in its settings. Sync reads the destination schema from the configuration package,
+as a registered run reads its settings: the `PEERING_MANAGER_*` environment variables of the worker are not read for
+it, so that a stored credential's token is never sent to an address taken from the worker's environment. Basic
+authentication works with `username` and `password` in the settings, not with a stored credential. NetBox and Nautobot are source adapters only; their schema read comes once Sync accepts a
+`directory` source.
 
 ## Reusing an adapter from another repository
 

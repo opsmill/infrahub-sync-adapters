@@ -1,14 +1,14 @@
 [project]
 name = "infrahub-sync-peeringmanager"
-version = "1.1.0"
-description = "Peering Manager source adapter of infrahub-sync."
+version = "1.2.0"
+description = "Peering Manager source and destination adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
-# The adapter depends on the `genericrestapi` adapter of this repository, which it names by its directory
-# in `[tool.uv.sources]` below.
+# The adapter subclasses the `djangorestapi` adapter of this repository, which subclasses the `genericrestapi`
+# adapter. It names both by their directories in `[tool.uv.sources]` below.
 # The range of `infrahub-sync` must agree with `sync_versions` in `infrahub-sync-adapter.json`.
 dependencies = [
     "infrahub-sync>=3.0.0a1,<4",
-    "infrahub-sync-genericrestapi",
+    "infrahub-sync-djangorestapi",
 ]
 
 [dependency-groups]
@@ -18,11 +18,12 @@ dev = [
     "ty==0.0.32",
 ]
 
-# `uv` reads this table: it takes `infrahub-sync-genericrestapi` from its directory in this repository,
-# and the lock records it as `source = { directory = "../genericrestapi" }`.
-# The path names the directory of the `genericrestapi` adapter in this repository. It is not editable and the
-# repository has no uv workspace, because both would make the lock record an `editable` source, which Sync refuses.
+# `uv` reads this table: it takes `infrahub-sync-djangorestapi` and `infrahub-sync-genericrestapi` from their
+# directories in this repository, and the lock records them as `source = { directory = "../djangorestapi" }` and
+# `source = { directory = "../genericrestapi" }`. The paths are not editable and the repository has no uv
+# workspace, because both would make the lock record an `editable` source, which Sync refuses.
 [tool.uv.sources]
+infrahub-sync-djangorestapi = { path = "../djangorestapi" }
 infrahub-sync-genericrestapi = { path = "../genericrestapi" }
 
 [build-system]

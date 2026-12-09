@@ -1,0 +1,8234 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Peering Manager API",
+  "version": "1.11.1 (1.11)",
+  "description": "API to access Peering Manager data",
+  "license": {
+   "name": "Apache v2 License"
+  },
+  "x-recorded": {
+   "source": "https://demo.peering-manager.net/api/schema/?format=json",
+   "recorded_on": "2026-12-08",
+   "paths_kept": [
+    "/api/peering/autonomous-systems/",
+    "/api/peering/autonomous-systems/{id}/",
+    "/api/bgp/communities/",
+    "/api/bgp/communities/{id}/",
+    "/api/bgp/routing-policies/",
+    "/api/bgp/routing-policies/{id}/",
+    "/api/peering/bgp-groups/",
+    "/api/peering/bgp-groups/{id}/",
+    "/api/peering/internet-exchanges/",
+    "/api/peering/internet-exchanges/{id}/",
+    "/api/net/connections/"
+   ],
+   "note": "Cut down by development/trim_openapi.py: only these paths and the components they refer to."
+  }
+ },
+ "paths": {
+  "/api/peering/autonomous-systems/": {
+   "get": {
+    "operationId": "peering_autonomous_systems_list",
+    "description": "Get a list of autonomous system objects.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "affiliated",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "asn",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "asn__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "asn__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "asn__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "asn__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "asn__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "created",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "query",
+      "name": "id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv4_max_prefixes",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv4_max_prefixes__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv4_max_prefixes__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv4_max_prefixes__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv4_max_prefixes__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv4_max_prefixes__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv6_max_prefixes",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv6_max_prefixes__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv6_max_prefixes__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv6_max_prefixes__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv6_max_prefixes__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "ipv6_max_prefixes__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "irr_as_set",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "irr_as_set__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "irr_as_set__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "irr_as_set__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "irr_as_set__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "irr_as_set__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "irr_as_set__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "irr_as_set__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "irr_as_set__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "irr_as_set__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "description": "Number of results to return per page.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "name",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "name__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "offset",
+      "required": false,
+      "in": "query",
+      "description": "The initial index from which to return the results.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "ordering",
+      "required": false,
+      "in": "query",
+      "description": "Which field to use when ordering the results.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search"
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedAutonomousSystemList"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "post": {
+    "operationId": "peering_autonomous_systems_create",
+    "description": "Post a list of autonomous system objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableAutonomousSystemRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableAutonomousSystemRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableAutonomousSystemRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AutonomousSystem"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "peering_autonomous_systems_bulk_update",
+    "description": "Put a list of autonomous system objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/AutonomousSystemRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/AutonomousSystemRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/AutonomousSystemRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AutonomousSystem"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "peering_autonomous_systems_bulk_partial_update",
+    "description": "Patch a list of autonomous system objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/AutonomousSystemRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/AutonomousSystemRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/AutonomousSystemRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AutonomousSystem"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "peering_autonomous_systems_bulk_destroy",
+    "description": "Delete a list of autonomous system objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/AutonomousSystemRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/AutonomousSystemRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/AutonomousSystemRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  },
+  "/api/peering/autonomous-systems/{id}/": {
+   "get": {
+    "operationId": "peering_autonomous_systems_retrieve",
+    "description": "Get a autonomous system object.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this autonomous system.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AutonomousSystem"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "peering_autonomous_systems_update",
+    "description": "Put a autonomous system object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this autonomous system.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableAutonomousSystemRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableAutonomousSystemRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableAutonomousSystemRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AutonomousSystem"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "peering_autonomous_systems_partial_update",
+    "description": "Patch a autonomous system object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this autonomous system.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableAutonomousSystemRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableAutonomousSystemRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableAutonomousSystemRequest"
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AutonomousSystem"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "peering_autonomous_systems_destroy",
+    "description": "Delete a autonomous system object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this autonomous system.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  },
+  "/api/bgp/communities/": {
+   "get": {
+    "operationId": "bgp_communities_list",
+    "description": "Get a list of community objects.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "category",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "8376e888d9908b06",
+        "nullable": true
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "category__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "8376e888d9908b06",
+        "nullable": true
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "query",
+      "name": "id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "description": "Number of results to return per page.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "required": false,
+      "in": "query",
+      "description": "The initial index from which to return the results.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "ordering",
+      "required": false,
+      "in": "query",
+      "description": "Which field to use when ordering the results.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "private",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search"
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "59190a9481a705fe",
+        "nullable": true
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "type__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "59190a9481a705fe",
+        "nullable": true
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "value",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "value__ic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "value__ie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "value__iew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "value__isw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "value__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "value__nic",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "value__nie",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "value__niew",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "value__nisw",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     }
+    ],
+    "tags": [
+     "bgp"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedCommunityList"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "post": {
+    "operationId": "bgp_communities_create",
+    "description": "Post a list of community objects.",
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommunityRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/CommunityRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/CommunityRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Community"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "bgp_communities_bulk_update",
+    "description": "Put a list of community objects.",
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CommunityRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CommunityRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CommunityRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Community"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "bgp_communities_bulk_partial_update",
+    "description": "Patch a list of community objects.",
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CommunityRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CommunityRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CommunityRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Community"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "bgp_communities_bulk_destroy",
+    "description": "Delete a list of community objects.",
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CommunityRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CommunityRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CommunityRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  },
+  "/api/bgp/communities/{id}/": {
+   "get": {
+    "operationId": "bgp_communities_retrieve",
+    "description": "Get a community object.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this community.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "bgp"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Community"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "bgp_communities_update",
+    "description": "Put a community object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this community.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommunityRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/CommunityRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/CommunityRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Community"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "bgp_communities_partial_update",
+    "description": "Patch a community object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this community.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedCommunityRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedCommunityRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedCommunityRequest"
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Community"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "bgp_communities_destroy",
+    "description": "Delete a community object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this community.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "bgp"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  },
+  "/api/bgp/routing-policies/": {
+   "get": {
+    "operationId": "bgp_routing_policies_list",
+    "description": "Get a list of routing policy objects.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "address_family",
+      "schema": {
+       "type": "integer",
+       "x-spec-enum-id": "1899bfabcbfe05cc",
+       "enum": [
+        0,
+        4,
+        6,
+        "null"
+       ]
+      },
+      "description": "* `0` - All\n* `4` - IPv4\n* `6` - IPv6"
+     },
+     {
+      "in": "query",
+      "name": "address_family__n",
+      "schema": {
+       "type": "integer",
+       "x-spec-enum-id": "1899bfabcbfe05cc",
+       "enum": [
+        0,
+        4,
+        6,
+        "null"
+       ]
+      },
+      "description": "* `0` - All\n* `4` - IPv4\n* `6` - IPv6"
+     },
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "created",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "query",
+      "name": "id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "description": "Number of results to return per page.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "required": false,
+      "in": "query",
+      "description": "The initial index from which to return the results.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "ordering",
+      "required": false,
+      "in": "query",
+      "description": "Which field to use when ordering the results.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search"
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "42fe8a71625ca5a9"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "weight",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "weight__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "weight__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "weight__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "weight__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "weight__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     }
+    ],
+    "tags": [
+     "bgp"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedRoutingPolicyList"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "post": {
+    "operationId": "bgp_routing_policies_create",
+    "description": "Post a list of routing policy objects.",
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableRoutingPolicyRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableRoutingPolicyRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableRoutingPolicyRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RoutingPolicy"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "bgp_routing_policies_bulk_update",
+    "description": "Put a list of routing policy objects.",
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/RoutingPolicyRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/RoutingPolicyRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/RoutingPolicyRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RoutingPolicy"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "bgp_routing_policies_bulk_partial_update",
+    "description": "Patch a list of routing policy objects.",
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/RoutingPolicyRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/RoutingPolicyRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/RoutingPolicyRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RoutingPolicy"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "bgp_routing_policies_bulk_destroy",
+    "description": "Delete a list of routing policy objects.",
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/RoutingPolicyRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/RoutingPolicyRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/RoutingPolicyRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  },
+  "/api/bgp/routing-policies/{id}/": {
+   "get": {
+    "operationId": "bgp_routing_policies_retrieve",
+    "description": "Get a routing policy object.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this routing policy.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "bgp"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RoutingPolicy"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "bgp_routing_policies_update",
+    "description": "Put a routing policy object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this routing policy.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableRoutingPolicyRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableRoutingPolicyRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableRoutingPolicyRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RoutingPolicy"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "bgp_routing_policies_partial_update",
+    "description": "Patch a routing policy object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this routing policy.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "bgp"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableRoutingPolicyRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableRoutingPolicyRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableRoutingPolicyRequest"
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RoutingPolicy"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "bgp_routing_policies_destroy",
+    "description": "Delete a routing policy object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this routing policy.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "bgp"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  },
+  "/api/peering/bgp-groups/": {
+   "get": {
+    "operationId": "peering_bgp_groups_list",
+    "description": "Get a list of BGP group objects.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "created",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "query",
+      "name": "id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "description": "Number of results to return per page.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "required": false,
+      "in": "query",
+      "description": "The initial index from which to return the results.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "ordering",
+      "required": false,
+      "in": "query",
+      "description": "Which field to use when ordering the results.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search"
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "c1ad6a95b4f38dd8"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "c1ad6a95b4f38dd8"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedBGPGroupList"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "post": {
+    "operationId": "peering_bgp_groups_create",
+    "description": "Post a list of BGP group objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableBGPGroupRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableBGPGroupRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableBGPGroupRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BGPGroup"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "peering_bgp_groups_bulk_update",
+    "description": "Put a list of BGP group objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BGPGroupRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BGPGroupRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BGPGroupRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BGPGroup"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "peering_bgp_groups_bulk_partial_update",
+    "description": "Patch a list of BGP group objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BGPGroupRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BGPGroupRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BGPGroupRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BGPGroup"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "peering_bgp_groups_bulk_destroy",
+    "description": "Delete a list of BGP group objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BGPGroupRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BGPGroupRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/BGPGroupRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  },
+  "/api/peering/bgp-groups/{id}/": {
+   "get": {
+    "operationId": "peering_bgp_groups_retrieve",
+    "description": "Get a BGP group object.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this BGP group.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BGPGroup"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "peering_bgp_groups_update",
+    "description": "Put a BGP group object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this BGP group.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableBGPGroupRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableBGPGroupRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableBGPGroupRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BGPGroup"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "peering_bgp_groups_partial_update",
+    "description": "Patch a BGP group object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this BGP group.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableBGPGroupRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableBGPGroupRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableBGPGroupRequest"
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BGPGroup"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "peering_bgp_groups_destroy",
+    "description": "Delete a BGP group object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this BGP group.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  },
+  "/api/peering/internet-exchanges/": {
+   "get": {
+    "operationId": "peering_internet_exchanges_list",
+    "description": "Get a list of internet exchange objects.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "created",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "export_routing_policies",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "description": "Export routing policies",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "export_routing_policies__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "description": "Export routing policies",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "query",
+      "name": "id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "import_routing_policies",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "description": "Import routing policies",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "import_routing_policies__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "description": "Import routing policies",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "description": "Number of results to return per page.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "local_autonomous_system",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "local_autonomous_system__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "local_autonomous_system_asn",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "local_autonomous_system_asn__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "local_autonomous_system_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "description": "Local AS (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "local_autonomous_system_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "description": "Local AS (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "offset",
+      "required": false,
+      "in": "query",
+      "description": "The initial index from which to return the results.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "ordering",
+      "required": false,
+      "in": "query",
+      "description": "Which field to use when ordering the results.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search"
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "c1ad6a95b4f38dd8"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "c1ad6a95b4f38dd8"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedInternetExchangeList"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "post": {
+    "operationId": "peering_internet_exchanges_create",
+    "description": "Post a list of internet exchange objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableInternetExchangeRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableInternetExchangeRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableInternetExchangeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InternetExchange"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "peering_internet_exchanges_bulk_update",
+    "description": "Put a list of internet exchange objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/InternetExchangeRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/InternetExchangeRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/InternetExchangeRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/InternetExchange"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "peering_internet_exchanges_bulk_partial_update",
+    "description": "Patch a list of internet exchange objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/InternetExchangeRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/InternetExchangeRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/InternetExchangeRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/InternetExchange"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "peering_internet_exchanges_bulk_destroy",
+    "description": "Delete a list of internet exchange objects.",
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/InternetExchangeRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/InternetExchangeRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/InternetExchangeRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  },
+  "/api/peering/internet-exchanges/{id}/": {
+   "get": {
+    "operationId": "peering_internet_exchanges_retrieve",
+    "description": "Get a internet exchange object.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this internet exchange.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InternetExchange"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "peering_internet_exchanges_update",
+    "description": "Put a internet exchange object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this internet exchange.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableInternetExchangeRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableInternetExchangeRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableInternetExchangeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InternetExchange"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "peering_internet_exchanges_partial_update",
+    "description": "Patch a internet exchange object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this internet exchange.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableInternetExchangeRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableInternetExchangeRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchedWritableInternetExchangeRequest"
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InternetExchange"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "peering_internet_exchanges_destroy",
+    "description": "Delete a internet exchange object.",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "type": "integer"
+      },
+      "description": "A unique integer value identifying this internet exchange.",
+      "required": true
+     }
+    ],
+    "tags": [
+     "peering"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  },
+  "/api/net/connections/": {
+   "get": {
+    "operationId": "net_connections_list",
+    "description": "Get a list of connection objects.",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "brief",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Return only brief fields for each object."
+     },
+     {
+      "in": "query",
+      "name": "created",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "created_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "exclude",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to exclude from the response. Example: `exclude=description,tags`."
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated list of fields to include in the response. Example: `fields=id,name`."
+     },
+     {
+      "in": "query",
+      "name": "id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "internet_exchange_point",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "internet_exchange_point__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "internet_exchange_point_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "description": "IXP (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "internet_exchange_point_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "description": "IXP (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "description": "Number of results to return per page.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "required": false,
+      "in": "query",
+      "description": "The initial index from which to return the results.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "ordering",
+      "required": false,
+      "in": "query",
+      "description": "Which field to use when ordering the results.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Search"
+     },
+     {
+      "in": "query",
+      "name": "router",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "router__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "router_id",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "description": "Router (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "router_id__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "description": "Router (ID)",
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "router_name",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "router_name__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "c1ad6a95b4f38dd8"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "status__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "x-spec-enum-id": "c1ad6a95b4f38dd8"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "tag__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "updated_by_request",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "vlan",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan__gt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan__gte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan__lt",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan__lte",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     },
+     {
+      "in": "query",
+      "name": "vlan__n",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int32"
+       }
+      },
+      "explode": true,
+      "style": "form"
+     }
+    ],
+    "tags": [
+     "net"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaginatedConnectionList"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "post": {
+    "operationId": "net_connections_create",
+    "description": "Post a list of connection objects.",
+    "tags": [
+     "net"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableConnectionRequest"
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableConnectionRequest"
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/WritableConnectionRequest"
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Connection"
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "put": {
+    "operationId": "net_connections_bulk_update",
+    "description": "Put a list of connection objects.",
+    "tags": [
+     "net"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ConnectionRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ConnectionRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ConnectionRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Connection"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "patch": {
+    "operationId": "net_connections_bulk_partial_update",
+    "description": "Patch a list of connection objects.",
+    "tags": [
+     "net"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ConnectionRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ConnectionRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ConnectionRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Connection"
+         }
+        }
+       }
+      },
+      "description": ""
+     }
+    }
+   },
+   "delete": {
+    "operationId": "net_connections_bulk_destroy",
+    "description": "Delete a list of connection objects.",
+    "tags": [
+     "net"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ConnectionRequest"
+        }
+       }
+      },
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ConnectionRequest"
+        }
+       }
+      },
+      "multipart/form-data": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ConnectionRequest"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "cookieAuth": []
+     },
+     {
+      "tokenAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No response body"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AutonomousSystem": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "asn": {
+      "type": "integer",
+      "maximum": 4294967295,
+      "minimum": 1,
+      "format": "int64"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "name_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "comments": {
+      "type": "string"
+     },
+     "irr_as_set": {
+      "type": "string",
+      "nullable": true,
+      "maxLength": 255
+     },
+     "irr_as_set_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "ipv6_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv6 max prefix"
+     },
+     "ipv6_max_prefixes_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "ipv4_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv4 max prefix"
+     },
+     "ipv4_max_prefixes_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "prefixes": {
+      "readOnly": true,
+      "nullable": true
+     },
+     "prefixes_updated": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "retrieve_prefixes": {
+      "type": "boolean"
+     },
+     "as_list": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 0
+      },
+      "readOnly": true
+     },
+     "retrieve_as_list": {
+      "type": "boolean"
+     },
+     "irr_sources_override": {
+      "type": "string",
+      "description": "Override for BGPQ3_SOURCES, use a comma separated list of sources, e.g. RIPE,RADB",
+      "maxLength": 255
+     },
+     "irr_ipv6_prefixes_args_override": {
+      "type": "string",
+      "title": "IRR IPv6 prefix arguments override",
+      "description": "Override for BGPQ3_ARGS['ipv6']",
+      "maxLength": 255
+     },
+     "irr_ipv4_prefixes_args_override": {
+      "type": "string",
+      "title": "IRR IPv4 prefix arguments override",
+      "description": "Override for BGPQ3_ARGS['ipv4']",
+      "maxLength": 255
+     },
+     "affiliated": {
+      "type": "boolean"
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "config_context": {
+      "nullable": true,
+      "readOnly": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTag"
+      }
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "updated": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     }
+    },
+    "required": [
+     "as_list",
+     "asn",
+     "config_context",
+     "created",
+     "display",
+     "display_url",
+     "id",
+     "name",
+     "prefixes",
+     "prefixes_updated",
+     "updated",
+     "url"
+    ]
+   },
+   "AutonomousSystemRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "asn": {
+      "type": "integer",
+      "maximum": 4294967295,
+      "minimum": 1,
+      "format": "int64"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "name_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "comments": {
+      "type": "string"
+     },
+     "irr_as_set": {
+      "type": "string",
+      "nullable": true,
+      "maxLength": 255
+     },
+     "irr_as_set_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "ipv6_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv6 max prefix"
+     },
+     "ipv6_max_prefixes_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "ipv4_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv4 max prefix"
+     },
+     "ipv4_max_prefixes_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "retrieve_prefixes": {
+      "type": "boolean"
+     },
+     "retrieve_as_list": {
+      "type": "boolean"
+     },
+     "irr_sources_override": {
+      "type": "string",
+      "description": "Override for BGPQ3_SOURCES, use a comma separated list of sources, e.g. RIPE,RADB",
+      "maxLength": 255
+     },
+     "irr_ipv6_prefixes_args_override": {
+      "type": "string",
+      "title": "IRR IPv6 prefix arguments override",
+      "description": "Override for BGPQ3_ARGS['ipv6']",
+      "maxLength": 255
+     },
+     "irr_ipv4_prefixes_args_override": {
+      "type": "string",
+      "title": "IRR IPv4 prefix arguments override",
+      "description": "Override for BGPQ3_ARGS['ipv4']",
+      "maxLength": 255
+     },
+     "affiliated": {
+      "type": "boolean"
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    },
+    "required": [
+     "asn",
+     "name"
+    ]
+   },
+   "BGPGroup": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "status": {
+      "type": "string"
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "config_context": {
+      "nullable": true,
+      "readOnly": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTag"
+      }
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "updated": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     }
+    },
+    "required": [
+     "config_context",
+     "created",
+     "display",
+     "display_url",
+     "id",
+     "name",
+     "slug",
+     "updated",
+     "url"
+    ]
+   },
+   "BGPGroupRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "status": {
+      "type": "string"
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "Community": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "value": {
+      "type": "string",
+      "maxLength": 50
+     },
+     "type": {
+      "enum": [
+       "egress",
+       "ingress",
+       "ingress-egress",
+       "",
+       null
+      ],
+      "type": "string",
+      "description": "* `egress` - Egress\n* `ingress` - Ingress\n* `ingress-egress` - Ingress+Egress",
+      "x-spec-enum-id": "59190a9481a705fe",
+      "nullable": true
+     },
+     "category": {
+      "enum": [
+       "informational",
+       "action",
+       "",
+       null
+      ],
+      "type": "string",
+      "description": "* `informational` - Informational\n* `action` - Action",
+      "x-spec-enum-id": "8376e888d9908b06",
+      "nullable": true
+     },
+     "private": {
+      "type": "boolean",
+      "description": "Indicates whether this community can be published publicly or not"
+     },
+     "kind": {
+      "type": "string",
+      "nullable": true,
+      "readOnly": true
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "config_context": {
+      "nullable": true,
+      "readOnly": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTag"
+      }
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "updated": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     }
+    },
+    "required": [
+     "config_context",
+     "created",
+     "display",
+     "display_url",
+     "id",
+     "kind",
+     "name",
+     "slug",
+     "updated",
+     "url",
+     "value"
+    ]
+   },
+   "CommunityRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50
+     },
+     "type": {
+      "enum": [
+       "egress",
+       "ingress",
+       "ingress-egress",
+       "",
+       null
+      ],
+      "type": "string",
+      "description": "* `egress` - Egress\n* `ingress` - Ingress\n* `ingress-egress` - Ingress+Egress",
+      "x-spec-enum-id": "59190a9481a705fe",
+      "nullable": true
+     },
+     "category": {
+      "enum": [
+       "informational",
+       "action",
+       "",
+       null
+      ],
+      "type": "string",
+      "description": "* `informational` - Informational\n* `action` - Action",
+      "x-spec-enum-id": "8376e888d9908b06",
+      "nullable": true
+     },
+     "private": {
+      "type": "boolean",
+      "description": "Indicates whether this community can be published publicly or not"
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    },
+    "required": [
+     "name",
+     "slug",
+     "value"
+    ]
+   },
+   "Connection": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "readOnly": true
+     },
+     "peeringdb_netixlan": {
+      "type": "integer",
+      "nullable": true
+     },
+     "status": {
+      "type": "string"
+     },
+     "vlan": {
+      "type": "integer",
+      "maximum": 4094,
+      "minimum": 1,
+      "nullable": true
+     },
+     "mac_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "ipv6_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "ipv4_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "internet_exchange_point": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/NestedInternetExchange"
+       }
+      ],
+      "nullable": true
+     },
+     "router": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/NestedRouter"
+       }
+      ],
+      "nullable": true
+     },
+     "interface": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "config_context": {
+      "nullable": true,
+      "readOnly": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTag"
+      }
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "updated": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     }
+    },
+    "required": [
+     "config_context",
+     "created",
+     "display",
+     "display_url",
+     "id",
+     "internet_exchange_point",
+     "name",
+     "router",
+     "updated",
+     "url"
+    ]
+   },
+   "ConnectionRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "peeringdb_netixlan": {
+      "type": "integer",
+      "nullable": true
+     },
+     "status": {
+      "type": "string"
+     },
+     "vlan": {
+      "type": "integer",
+      "maximum": 4094,
+      "minimum": 1,
+      "nullable": true
+     },
+     "mac_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "ipv6_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "ipv4_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "internet_exchange_point": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/NestedInternetExchangeRequest"
+       }
+      ],
+      "nullable": true
+     },
+     "router": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/NestedRouterRequest"
+       }
+      ],
+      "nullable": true
+     },
+     "interface": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    },
+    "required": [
+     "internet_exchange_point",
+     "router"
+    ]
+   },
+   "InternetExchange": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "peeringdb_ixlan": {
+      "type": "integer",
+      "nullable": true
+     },
+     "peeringdb_prefixes": {
+      "type": "object",
+      "additionalProperties": {},
+      "readOnly": true
+     },
+     "ixapi_endpoint": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/NestedIXAPI"
+       }
+      ],
+      "nullable": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "status": {
+      "type": "string"
+     },
+     "local_autonomous_system": {
+      "$ref": "#/components/schemas/NestedAutonomousSystem"
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "config_context": {
+      "nullable": true,
+      "readOnly": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTag"
+      }
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "updated": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     }
+    },
+    "required": [
+     "config_context",
+     "created",
+     "display",
+     "display_url",
+     "id",
+     "local_autonomous_system",
+     "name",
+     "peeringdb_prefixes",
+     "slug",
+     "updated",
+     "url"
+    ]
+   },
+   "InternetExchangeRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "peeringdb_ixlan": {
+      "type": "integer",
+      "nullable": true
+     },
+     "ixapi_endpoint": {
+      "allOf": [
+       {
+        "$ref": "#/components/schemas/NestedIXAPIRequest"
+       }
+      ],
+      "nullable": true
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "status": {
+      "type": "string"
+     },
+     "local_autonomous_system": {
+      "$ref": "#/components/schemas/NestedAutonomousSystemRequest"
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    },
+    "required": [
+     "local_autonomous_system",
+     "name",
+     "slug"
+    ]
+   },
+   "NestedAutonomousSystem": {
+    "type": "object",
+    "description": "Represents an object related through a `ForeignKey` field.\n\nOn write, it accepts a primary key (PK) value or a dictionary of attributes which\ncan be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "asn": {
+      "type": "integer",
+      "maximum": 4294967295,
+      "minimum": 1,
+      "format": "int64"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "ipv6_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv6 max prefix"
+     },
+     "ipv4_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv4 max prefix"
+     }
+    },
+    "required": [
+     "asn",
+     "display",
+     "display_url",
+     "id",
+     "name",
+     "url"
+    ]
+   },
+   "NestedAutonomousSystemRequest": {
+    "type": "object",
+    "description": "Represents an object related through a `ForeignKey` field.\n\nOn write, it accepts a primary key (PK) value or a dictionary of attributes which\ncan be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "asn": {
+      "type": "integer",
+      "maximum": 4294967295,
+      "minimum": 1,
+      "format": "int64"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "ipv6_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv6 max prefix"
+     },
+     "ipv4_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv4 max prefix"
+     }
+    },
+    "required": [
+     "asn",
+     "name"
+    ]
+   },
+   "NestedIXAPI": {
+    "type": "object",
+    "description": "Represents an object related through a `ForeignKey` field.\n\nOn write, it accepts a primary key (PK) value or a dictionary of attributes which\ncan be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     }
+    },
+    "required": [
+     "display",
+     "display_url",
+     "id",
+     "name",
+     "url"
+    ]
+   },
+   "NestedIXAPIRequest": {
+    "type": "object",
+    "description": "Represents an object related through a `ForeignKey` field.\n\nOn write, it accepts a primary key (PK) value or a dictionary of attributes which\ncan be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "NestedInternetExchange": {
+    "type": "object",
+    "description": "Represents an object related through a `ForeignKey` field.\n\nOn write, it accepts a primary key (PK) value or a dictionary of attributes which\ncan be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "status": {
+      "enum": [
+       "enabled",
+       "pre-maintenance",
+       "maintenance",
+       "post-maintenance",
+       "disabled"
+      ],
+      "type": "string",
+      "description": "* `enabled` - Enabled\n* `pre-maintenance` - Pre-maintenance\n* `maintenance` - Maintenance\n* `post-maintenance` - Post-maintenance\n* `disabled` - Disabled",
+      "x-spec-enum-id": "c1ad6a95b4f38dd8"
+     }
+    },
+    "required": [
+     "display",
+     "display_url",
+     "id",
+     "name",
+     "slug",
+     "url"
+    ]
+   },
+   "NestedInternetExchangeRequest": {
+    "type": "object",
+    "description": "Represents an object related through a `ForeignKey` field.\n\nOn write, it accepts a primary key (PK) value or a dictionary of attributes which\ncan be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "status": {
+      "enum": [
+       "enabled",
+       "pre-maintenance",
+       "maintenance",
+       "post-maintenance",
+       "disabled"
+      ],
+      "type": "string",
+      "description": "* `enabled` - Enabled\n* `pre-maintenance` - Pre-maintenance\n* `maintenance` - Maintenance\n* `post-maintenance` - Post-maintenance\n* `disabled` - Disabled",
+      "x-spec-enum-id": "c1ad6a95b4f38dd8"
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "NestedRouter": {
+    "type": "object",
+    "description": "Represents an object related through a `ForeignKey` field.\n\nOn write, it accepts a primary key (PK) value or a dictionary of attributes which\ncan be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 128
+     },
+     "hostname": {
+      "type": "string",
+      "maxLength": 256
+     }
+    },
+    "required": [
+     "display",
+     "display_url",
+     "hostname",
+     "id",
+     "name",
+     "url"
+    ]
+   },
+   "NestedRouterRequest": {
+    "type": "object",
+    "description": "Represents an object related through a `ForeignKey` field.\n\nOn write, it accepts a primary key (PK) value or a dictionary of attributes which\ncan be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "hostname": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+     }
+    },
+    "required": [
+     "hostname",
+     "name"
+    ]
+   },
+   "NestedTag": {
+    "type": "object",
+    "description": "Represents an object related through a `ForeignKey` field.\n\nOn write, it accepts a primary key (PK) value or a dictionary of attributes which\ncan be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "pattern": "^[-\\w]+$",
+      "maxLength": 100
+     },
+     "color": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{6}$",
+      "maxLength": 6
+     }
+    },
+    "required": [
+     "display",
+     "display_url",
+     "id",
+     "name",
+     "slug",
+     "url"
+    ]
+   },
+   "NestedTagRequest": {
+    "type": "object",
+    "description": "Represents an object related through a `ForeignKey` field.\n\nOn write, it accepts a primary key (PK) value or a dictionary of attributes which\ncan be used to uniquely identify the related object. This class should be\nsubclassed to return a full representation of the related object on read.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[-\\w]+$",
+      "maxLength": 100
+     },
+     "color": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{6}$",
+      "maxLength": 6
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "PaginatedAutonomousSystemList": {
+    "type": "object",
+    "required": [
+     "count",
+     "results"
+    ],
+    "properties": {
+     "count": {
+      "type": "integer",
+      "example": 123
+     },
+     "next": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=400&limit=100"
+     },
+     "previous": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=200&limit=100"
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/AutonomousSystem"
+      }
+     }
+    }
+   },
+   "PaginatedBGPGroupList": {
+    "type": "object",
+    "required": [
+     "count",
+     "results"
+    ],
+    "properties": {
+     "count": {
+      "type": "integer",
+      "example": 123
+     },
+     "next": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=400&limit=100"
+     },
+     "previous": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=200&limit=100"
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/BGPGroup"
+      }
+     }
+    }
+   },
+   "PaginatedCommunityList": {
+    "type": "object",
+    "required": [
+     "count",
+     "results"
+    ],
+    "properties": {
+     "count": {
+      "type": "integer",
+      "example": 123
+     },
+     "next": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=400&limit=100"
+     },
+     "previous": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=200&limit=100"
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Community"
+      }
+     }
+    }
+   },
+   "PaginatedConnectionList": {
+    "type": "object",
+    "required": [
+     "count",
+     "results"
+    ],
+    "properties": {
+     "count": {
+      "type": "integer",
+      "example": 123
+     },
+     "next": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=400&limit=100"
+     },
+     "previous": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=200&limit=100"
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Connection"
+      }
+     }
+    }
+   },
+   "PaginatedInternetExchangeList": {
+    "type": "object",
+    "required": [
+     "count",
+     "results"
+    ],
+    "properties": {
+     "count": {
+      "type": "integer",
+      "example": 123
+     },
+     "next": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=400&limit=100"
+     },
+     "previous": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=200&limit=100"
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/InternetExchange"
+      }
+     }
+    }
+   },
+   "PaginatedRoutingPolicyList": {
+    "type": "object",
+    "required": [
+     "count",
+     "results"
+    ],
+    "properties": {
+     "count": {
+      "type": "integer",
+      "example": 123
+     },
+     "next": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=400&limit=100"
+     },
+     "previous": {
+      "type": "string",
+      "nullable": true,
+      "format": "uri",
+      "example": "http://api.example.org/accounts/?offset=200&limit=100"
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RoutingPolicy"
+      }
+     }
+    }
+   },
+   "PatchedCommunityRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50
+     },
+     "type": {
+      "enum": [
+       "egress",
+       "ingress",
+       "ingress-egress",
+       "",
+       null
+      ],
+      "type": "string",
+      "description": "* `egress` - Egress\n* `ingress` - Ingress\n* `ingress-egress` - Ingress+Egress",
+      "x-spec-enum-id": "59190a9481a705fe",
+      "nullable": true
+     },
+     "category": {
+      "enum": [
+       "informational",
+       "action",
+       "",
+       null
+      ],
+      "type": "string",
+      "description": "* `informational` - Informational\n* `action` - Action",
+      "x-spec-enum-id": "8376e888d9908b06",
+      "nullable": true
+     },
+     "private": {
+      "type": "boolean",
+      "description": "Indicates whether this community can be published publicly or not"
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    }
+   },
+   "PatchedWritableAutonomousSystemRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "asn": {
+      "type": "integer",
+      "maximum": 4294967295,
+      "minimum": 1,
+      "format": "int64"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "name_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "comments": {
+      "type": "string"
+     },
+     "irr_as_set": {
+      "type": "string",
+      "nullable": true,
+      "maxLength": 255
+     },
+     "irr_as_set_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "ipv6_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv6 max prefix"
+     },
+     "ipv6_max_prefixes_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "ipv4_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv4 max prefix"
+     },
+     "ipv4_max_prefixes_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "retrieve_prefixes": {
+      "type": "boolean"
+     },
+     "retrieve_as_list": {
+      "type": "boolean"
+     },
+     "irr_sources_override": {
+      "type": "string",
+      "description": "Override for BGPQ3_SOURCES, use a comma separated list of sources, e.g. RIPE,RADB",
+      "maxLength": 255
+     },
+     "irr_ipv6_prefixes_args_override": {
+      "type": "string",
+      "title": "IRR IPv6 prefix arguments override",
+      "description": "Override for BGPQ3_ARGS['ipv6']",
+      "maxLength": 255
+     },
+     "irr_ipv4_prefixes_args_override": {
+      "type": "string",
+      "title": "IRR IPv4 prefix arguments override",
+      "description": "Override for BGPQ3_ARGS['ipv4']",
+      "maxLength": 255
+     },
+     "affiliated": {
+      "type": "boolean"
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    }
+   },
+   "PatchedWritableBGPGroupRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "status": {
+      "enum": [
+       "enabled",
+       "pre-maintenance",
+       "maintenance",
+       "post-maintenance",
+       "disabled"
+      ],
+      "type": "string",
+      "description": "* `enabled` - Enabled\n* `pre-maintenance` - Pre-maintenance\n* `maintenance` - Maintenance\n* `post-maintenance` - Post-maintenance\n* `disabled` - Disabled",
+      "x-spec-enum-id": "c1ad6a95b4f38dd8"
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    }
+   },
+   "PatchedWritableInternetExchangeRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "peeringdb_ixlan": {
+      "type": "integer",
+      "nullable": true
+     },
+     "ixapi_endpoint": {
+      "type": "integer",
+      "nullable": true,
+      "title": "IX-API",
+      "description": "URL and authentication details to interact with IX-API"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "status": {
+      "enum": [
+       "enabled",
+       "pre-maintenance",
+       "maintenance",
+       "post-maintenance",
+       "disabled"
+      ],
+      "type": "string",
+      "description": "* `enabled` - Enabled\n* `pre-maintenance` - Pre-maintenance\n* `maintenance` - Maintenance\n* `post-maintenance` - Post-maintenance\n* `disabled` - Disabled",
+      "x-spec-enum-id": "c1ad6a95b4f38dd8"
+     },
+     "local_autonomous_system": {
+      "type": "integer",
+      "nullable": true
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    }
+   },
+   "PatchedWritableRoutingPolicyRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "type": {
+      "enum": [
+       "export-policy",
+       "import-policy",
+       "import-export-policy"
+      ],
+      "type": "string",
+      "description": "* `export-policy` - Export\n* `import-policy` - Import\n* `import-export-policy` - Import+Export",
+      "x-spec-enum-id": "42fe8a71625ca5a9"
+     },
+     "weight": {
+      "type": "integer",
+      "maximum": 32767,
+      "minimum": 0,
+      "description": "The higher the number, the higher the priority"
+     },
+     "address_family": {
+      "enum": [
+       0,
+       4,
+       6
+      ],
+      "type": "integer",
+      "description": "* `0` - All\n* `4` - IPv4\n* `6` - IPv6",
+      "x-spec-enum-id": "1899bfabcbfe05cc",
+      "minimum": 0,
+      "maximum": 32767
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    }
+   },
+   "RoutingPolicy": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "id": {
+      "type": "integer",
+      "readOnly": true
+     },
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display_url": {
+      "type": "string",
+      "format": "uri",
+      "readOnly": true
+     },
+     "display": {
+      "type": "string",
+      "readOnly": true
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "type": {
+      "enum": [
+       "export-policy",
+       "import-policy",
+       "import-export-policy"
+      ],
+      "type": "string",
+      "description": "* `export-policy` - Export\n* `import-policy` - Import\n* `import-export-policy` - Import+Export",
+      "x-spec-enum-id": "42fe8a71625ca5a9"
+     },
+     "weight": {
+      "type": "integer",
+      "maximum": 32767,
+      "minimum": 0,
+      "description": "The higher the number, the higher the priority"
+     },
+     "address_family": {
+      "enum": [
+       0,
+       4,
+       6
+      ],
+      "type": "integer",
+      "description": "* `0` - All\n* `4` - IPv4\n* `6` - IPv6",
+      "x-spec-enum-id": "1899bfabcbfe05cc",
+      "minimum": 0,
+      "maximum": 32767
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "config_context": {
+      "nullable": true,
+      "readOnly": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTag"
+      }
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     },
+     "updated": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true,
+      "nullable": true
+     }
+    },
+    "required": [
+     "config_context",
+     "created",
+     "display",
+     "display_url",
+     "id",
+     "name",
+     "slug",
+     "updated",
+     "url"
+    ]
+   },
+   "RoutingPolicyRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "type": {
+      "enum": [
+       "export-policy",
+       "import-policy",
+       "import-export-policy"
+      ],
+      "type": "string",
+      "description": "* `export-policy` - Export\n* `import-policy` - Import\n* `import-export-policy` - Import+Export",
+      "x-spec-enum-id": "42fe8a71625ca5a9"
+     },
+     "weight": {
+      "type": "integer",
+      "maximum": 32767,
+      "minimum": 0,
+      "description": "The higher the number, the higher the priority"
+     },
+     "address_family": {
+      "enum": [
+       0,
+       4,
+       6
+      ],
+      "type": "integer",
+      "description": "* `0` - All\n* `4` - IPv4\n* `6` - IPv6",
+      "x-spec-enum-id": "1899bfabcbfe05cc",
+      "minimum": 0,
+      "maximum": 32767
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "WritableAutonomousSystemRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "asn": {
+      "type": "integer",
+      "maximum": 4294967295,
+      "minimum": 1,
+      "format": "int64"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "name_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "comments": {
+      "type": "string"
+     },
+     "irr_as_set": {
+      "type": "string",
+      "nullable": true,
+      "maxLength": 255
+     },
+     "irr_as_set_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "ipv6_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv6 max prefix"
+     },
+     "ipv6_max_prefixes_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "ipv4_max_prefixes": {
+      "type": "integer",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "nullable": true,
+      "title": "IPv4 max prefix"
+     },
+     "ipv4_max_prefixes_peeringdb_sync": {
+      "type": "boolean"
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "retrieve_prefixes": {
+      "type": "boolean"
+     },
+     "retrieve_as_list": {
+      "type": "boolean"
+     },
+     "irr_sources_override": {
+      "type": "string",
+      "description": "Override for BGPQ3_SOURCES, use a comma separated list of sources, e.g. RIPE,RADB",
+      "maxLength": 255
+     },
+     "irr_ipv6_prefixes_args_override": {
+      "type": "string",
+      "title": "IRR IPv6 prefix arguments override",
+      "description": "Override for BGPQ3_ARGS['ipv6']",
+      "maxLength": 255
+     },
+     "irr_ipv4_prefixes_args_override": {
+      "type": "string",
+      "title": "IRR IPv4 prefix arguments override",
+      "description": "Override for BGPQ3_ARGS['ipv4']",
+      "maxLength": 255
+     },
+     "affiliated": {
+      "type": "boolean"
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    },
+    "required": [
+     "asn",
+     "name"
+    ]
+   },
+   "WritableBGPGroupRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "status": {
+      "enum": [
+       "enabled",
+       "pre-maintenance",
+       "maintenance",
+       "post-maintenance",
+       "disabled"
+      ],
+      "type": "string",
+      "description": "* `enabled` - Enabled\n* `pre-maintenance` - Pre-maintenance\n* `maintenance` - Maintenance\n* `post-maintenance` - Post-maintenance\n* `disabled` - Disabled",
+      "x-spec-enum-id": "c1ad6a95b4f38dd8"
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "WritableConnectionRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "peeringdb_netixlan": {
+      "type": "integer",
+      "nullable": true
+     },
+     "status": {
+      "enum": [
+       "enabled",
+       "pre-maintenance",
+       "maintenance",
+       "post-maintenance",
+       "disabled"
+      ],
+      "type": "string",
+      "description": "* `enabled` - Enabled\n* `pre-maintenance` - Pre-maintenance\n* `maintenance` - Maintenance\n* `post-maintenance` - Post-maintenance\n* `disabled` - Disabled",
+      "x-spec-enum-id": "c1ad6a95b4f38dd8"
+     },
+     "vlan": {
+      "type": "integer",
+      "maximum": 4094,
+      "minimum": 1,
+      "nullable": true
+     },
+     "mac_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "ipv6_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "ipv4_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "internet_exchange_point": {
+      "type": "integer",
+      "nullable": true
+     },
+     "router": {
+      "type": "integer",
+      "nullable": true
+     },
+     "interface": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "comments": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    }
+   },
+   "WritableInternetExchangeRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "peeringdb_ixlan": {
+      "type": "integer",
+      "nullable": true
+     },
+     "ixapi_endpoint": {
+      "type": "integer",
+      "nullable": true,
+      "title": "IX-API",
+      "description": "URL and authentication details to interact with IX-API"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "status": {
+      "enum": [
+       "enabled",
+       "pre-maintenance",
+       "maintenance",
+       "post-maintenance",
+       "disabled"
+      ],
+      "type": "string",
+      "description": "* `enabled` - Enabled\n* `pre-maintenance` - Pre-maintenance\n* `maintenance` - Maintenance\n* `post-maintenance` - Post-maintenance\n* `disabled` - Disabled",
+      "x-spec-enum-id": "c1ad6a95b4f38dd8"
+     },
+     "local_autonomous_system": {
+      "type": "integer",
+      "nullable": true
+     },
+     "import_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "export_routing_policies": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   },
+   "WritableRoutingPolicyRequest": {
+    "type": "object",
+    "description": "Adds support for tags.",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[-a-zA-Z0-9_]+$"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "type": {
+      "enum": [
+       "export-policy",
+       "import-policy",
+       "import-export-policy"
+      ],
+      "type": "string",
+      "description": "* `export-policy` - Export\n* `import-policy` - Import\n* `import-export-policy` - Import+Export",
+      "x-spec-enum-id": "42fe8a71625ca5a9"
+     },
+     "weight": {
+      "type": "integer",
+      "maximum": 32767,
+      "minimum": 0,
+      "description": "The higher the number, the higher the priority"
+     },
+     "address_family": {
+      "enum": [
+       0,
+       4,
+       6
+      ],
+      "type": "integer",
+      "description": "* `0` - All\n* `4` - IPv4\n* `6` - IPv6",
+      "x-spec-enum-id": "1899bfabcbfe05cc",
+      "minimum": 0,
+      "maximum": 32767
+     },
+     "communities": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "local_context_data": {
+      "nullable": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/NestedTagRequest"
+      }
+     }
+    },
+    "required": [
+     "name",
+     "slug"
+    ]
+   }
+  },
+  "securitySchemes": {
+   "cookieAuth": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "sessionid"
+   },
+   "tokenAuth": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "Authorization",
+    "description": "Token-based authentication with required prefix \"Token\""
+   }
+  }
+ }
+}

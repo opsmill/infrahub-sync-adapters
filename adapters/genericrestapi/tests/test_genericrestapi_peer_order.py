@@ -9,9 +9,9 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from peer_order import PEER_NAMES, adapter_class, plan_peer_order
 
 from infrahub_sync_genericrestapi.adapter import GenericrestapiAdapter, GenericrestapiModel
-from peer_order import PEER_NAMES, adapter_class, plan_peer_order
 
 PEER_IDS = ("tag-20", "tag-21", "tag-22")
 

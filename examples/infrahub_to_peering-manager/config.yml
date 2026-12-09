@@ -1,0 +1,147 @@
+---
+# to-peering-manager: a sync from Infrahub to Peering Manager.
+#
+# Peering Manager is a destination of the `peeringmanager` adapter from version 1.2.0. The adapter reads the
+# destination schema from the OpenAPI document of Peering Manager (`api/schema/?format=json`), and writes
+# with POST and PATCH through the REST API. It writes creates and updates only: a planned delete is not applied.
+#
+# The endpoints and properties below follow Peering Manager 1.11.1, as recorded in
+# `adapters/peeringmanager/tests/fixtures/peering-manager-1.11.1-openapi.json`:
+#
+#   - communities and routing policies are under `bgp/`, not under `peering/`;
+#   - BGP groups, internet exchanges, communities and routing policies require a `slug`, which the
+#     transforms below compute from the name;
+#   - every identifier is a property that Peering Manager lets a client write. Connections
+#     (`net/connections`) are left out: Peering Manager computes their name, and no writable property
+#     identifies a connection.
+#
+# Peering Manager has no branches: a plan writes directly to it, and the destination block sets no branch.
+#
+# The `name` of each mapping entry and field is the Infrahub kind and attribute. The `mapping` is the
+# Peering Manager endpoint and property. The live run that checks this example against the Peering
+# Manager demo is described in `dev/specs/002-peeringmanager-destination/quickstart.md`.
+name: to-peering-manager
+source:
+  name: infrahub
+  settings:
+    url: "http://localhost:8000"
+
+destination:
+  name: peeringmanager
+  # A stored credential that holds a Peering Manager token. The demo address is the one that the
+  # Peering Manager documentation names. The destination needs `url` here and a stored credential or a
+  # `token` setting: the schema read takes no address or token from the worker's environment variables.
+  credential: peering-manager-demo
+  settings:
+    url: "https://demo.peering-manager.net"
+
+schema_mapping:
+  - name: InfraAutonomousSystem
+    mapping: peering/autonomous-systems
+    identifiers: ["asn"]
+    fields:
+      - name: asn
+        mapping: asn
+      - name: name
+        mapping: name
+      - name: description
+        mapping: description
+      - name: irr_as_set
+        mapping: irr_as_set
+      - name: ipv4_max_prefixes
+        mapping: ipv4_max_prefixes
+      - name: ipv6_max_prefixes
+        mapping: ipv6_max_prefixes
+      - name: affiliated
+        mapping: affiliated
+
+  - name: InfraBGPCommunity
+    mapping: bgp/communities
+    identifiers: ["name"]
+    fields:
+      - name: name
+        mapping: slug
+      - name: label
+        mapping: name
+      - name: description
+        mapping: description
+      - name: value
+        mapping: value
+      - name: community_type
+        mapping: type
+
+  - name: InfraBGPRoutingPolicy
+    mapping: bgp/routing-policies
+    identifiers: ["name"]
+    fields:
+      - name: name
+        mapping: slug
+      - name: label
+        mapping: name
+      - name: description
+        mapping: description
+      - name: policy_type
+        mapping: type
+      - name: weight
+        mapping: weight
+      - name: address_family
+        mapping: address_family
+      - name: bgp_communities
+        mapping: communities
+        reference: InfraBGPCommunity
+
+  - name: InfraBGPPeerGroup
+    mapping: peering/bgp-groups
+    identifiers: ["name"]
+    transforms:
+      - field: slug
+        expression: "{{ name | lower | replace(' ', '-') }}"
+    fields:
+      - name: name
+        mapping: name
+      - name: slug
+        mapping: slug
+      - name: description
+        mapping: description
+      - name: status
+        mapping: status
+      - name: import_policies
+        mapping: import_routing_policies
+        reference: InfraBGPRoutingPolicy
+      - name: export_policies
+        mapping: export_routing_policies
+        reference: InfraBGPRoutingPolicy
+      - name: bgp_communities
+        mapping: communities
+        reference: InfraBGPCommunity
+
+  - name: InfraIXP
+    mapping: peering/internet-exchanges
+    identifiers: ["name"]
+    transforms:
+      - field: slug
+        expression: "{{ name | lower | replace(' ', '-') }}"
+    fields:
+      - name: name
+        mapping: name
+      - name: slug
+        mapping: slug
+      - name: description
+        mapping: description
+      - name: status
+        mapping: status
+      # Peering Manager 1.11.1 refuses an internet exchange without a local autonomous system, although its
+      # OpenAPI document marks `local_autonomous_system` as nullable and not required (live run, 2026-12-09).
+      # Each InfraIXP of the source must have `local_as` set.
+      - name: local_as
+        mapping: local_autonomous_system
+        reference: InfraAutonomousSystem
+      - name: import_policies
+        mapping: import_routing_policies
+        reference: InfraBGPRoutingPolicy
+      - name: export_policies
+        mapping: export_routing_policies
+        reference: InfraBGPRoutingPolicy
+      - name: bgp_communities
+        mapping: communities
+        reference: InfraBGPCommunity
