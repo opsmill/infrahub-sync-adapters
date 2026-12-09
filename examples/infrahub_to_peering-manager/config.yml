@@ -130,6 +130,12 @@ schema_mapping:
         mapping: description
       - name: status
         mapping: status
+      # Peering Manager 1.11.1 refuses an internet exchange without a local autonomous system, although its
+      # OpenAPI document marks `local_autonomous_system` as nullable and not required (live run, 2026-12-09).
+      # Each InfraIXP of the source must have `local_as` set.
+      - name: local_as
+        mapping: local_autonomous_system
+        reference: InfraAutonomousSystem
       - name: import_policies
         mapping: import_routing_policies
         reference: InfraBGPRoutingPolicy

@@ -32,11 +32,15 @@ ENDPOINTS = (
     "peering/bgp-groups",
     "peering/internet-exchanges",
 )
+REQUIRED = {"peering/internet-exchanges": frozenset({"local_autonomous_system"})}
+"""What Peering Manager 1.11.1 requires on a create beyond its OpenAPI document (live run of 2026-12-09)."""
+NESTED = {"peering/internet-exchanges": {"local_autonomous_system"}}
+"""Properties that Peering Manager 1.11.1 reads as a nested object with `id`, as the demo answers them."""
 
 
 @pytest.fixture
 def api(monkeypatch: pytest.MonkeyPatch) -> FakeDjangoRestApi:
-    fake = FakeDjangoRestApi(page_size=2)
+    fake = FakeDjangoRestApi(page_size=2, required=REQUIRED, nested=NESTED)
     for endpoint in ENDPOINTS:
         fake.records.setdefault(endpoint, [])
     monkeypatch.setattr(http_client.requests, "Session", lambda: fake)
@@ -83,6 +87,9 @@ def _plan() -> list[PlannedOperation]:
     policies = RelationshipReference(
         field="import_policies", peer_kind="InfraBGPRoutingPolicy", cardinality="many", peers=[{"name": "accept-all"}]
     )
+    local_as = RelationshipReference(
+        field="local_as", peer_kind="InfraAutonomousSystem", cardinality="one", peers=[{"asn": 64500}]
+    )
     return [
         _operation("create", "InfraAutonomousSystem", {"asn": 64500}, {"asn": 64500, "name": "Example AS"}),
         _operation(
@@ -109,7 +116,7 @@ def _plan() -> list[PlannedOperation]:
             "InfraIXP",
             {"name": "Example IX"},
             {"name": "Example IX", "slug": "example-ix", "status": "enabled"},
-            [policies],
+            [local_as, policies],
         ),
     ]
 
@@ -132,6 +139,21 @@ def test_the_apply_writes_each_node_under_the_peering_manager_names(api: FakeDja
     policy = api.records["bgp/routing-policies"][0]
     assert policy["communities"] == [2, 3]
     assert api.records["peering/internet-exchanges"][0]["import_routing_policies"] == [policy["id"]]
+    assert api.records["peering/internet-exchanges"][0]["local_autonomous_system"] == 1
+
+
+def test_an_internet_exchange_without_a_local_autonomous_system_is_refused(api: FakeDjangoRestApi) -> None:
+    """Peering Manager 1.11.1 answers 400 on such a create, which the live run of 2026-12-09 met on resume."""
+    exchange = _operation(
+        "create", "InfraIXP", {"name": "Lonely IX"}, {"name": "Lonely IX", "slug": "lonely-ix", "status": "enabled"}
+    )
+
+    with pytest.raises(requests.HTTPError) as raised:
+        _apply(_adapter(), [exchange])
+
+    assert raised.value.response is not None
+    assert raised.value.response.status_code == 400
+    assert api.records["peering/internet-exchanges"] == []
 
 
 def test_a_resume_after_an_interruption_creates_no_second_node(api: FakeDjangoRestApi) -> None:
@@ -206,7 +228,8 @@ def test_a_second_plan_with_no_source_change_holds_no_operation(api: FakeDjangoR
     for operation in operations:
         data: dict[str, Any] = dict(operation.payload or {})
         for reference in operation.relationships or ():
-            data[reference.field] = sorted(str(peer["name"]) for peer in reference.peers)
+            keys = sorted(str(next(iter(peer.values()))) for peer in reference.peers)
+            data[reference.field] = keys[0] if reference.cardinality == "one" else keys
         source.add(models[operation.kind](**data))
 
     diff = source.diff_to(destination)
@@ -227,7 +250,9 @@ def test_a_second_plan_with_no_source_change_holds_no_operation(api: FakeDjangoR
 
 @pytest.fixture
 def recorded_api(monkeypatch: pytest.MonkeyPatch) -> FakeDjangoRestApi:
-    fake = FakeDjangoRestApi.from_document(recorded_document(), list(ENDPOINTS), page_size=2)
+    fake = FakeDjangoRestApi.from_document(
+        recorded_document(), list(ENDPOINTS), page_size=2, required=REQUIRED, nested=NESTED
+    )
     monkeypatch.setattr(http_client.requests, "Session", lambda: fake)
     return fake
 

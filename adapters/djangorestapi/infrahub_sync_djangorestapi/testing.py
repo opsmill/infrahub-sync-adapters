@@ -56,6 +56,10 @@ class FakeDjangoRestApi:
     that its records hold; with an entry, any other parameter is ignored, as a tool ignores an unknown filter."""
     choices: dict[str, dict[str, frozenset[Any]]] = field(default_factory=dict)
     """Per endpoint, the allowed values of each choice property; a write with another value is answered with 400."""
+    required: dict[str, frozenset[str]] = field(default_factory=dict)
+    """Per endpoint, the properties that a create must hold, also when the OpenAPI document does not require them (Peering
+    Manager 1.11.1 requires `local_autonomous_system` on an internet exchange); a POST without one is answered with
+    400."""
 
     @classmethod
     def from_document(cls, document: dict[str, Any], endpoints: list[str], **kwargs: Any) -> FakeDjangoRestApi:  # noqa: ANN401
@@ -124,6 +128,9 @@ class FakeDjangoRestApi:
         if refused is not None:
             return _response(400, {refused: ["The value is not a valid choice."]}, url)
         if node_id is None and method == "POST":
+            missing = sorted(name for name in self.required.get(endpoint, ()) if (body or {}).get(name) is None)
+            if missing:
+                return _response(400, {name: ["This field is required."] for name in missing}, url)
             stored = self.add(endpoint, body or {})
             return _response(201, self._render(endpoint, stored), url)
         record = self._find(endpoint, node_id)
