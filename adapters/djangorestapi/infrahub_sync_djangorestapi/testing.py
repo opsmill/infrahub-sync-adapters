@@ -166,6 +166,11 @@ class FakeDjangoRestApi:
             value = rendered.get(prop)
             if value is not None and not isinstance(value, dict):
                 rendered[prop] = {"id": value}
+        for prop in self.choices.get(endpoint, {}):
+            value = rendered.get(prop)
+            if value is not None and value != "" and not isinstance(value, dict):  # noqa: PLC1901 - only the empty text
+                # A choice is read as `{"value": ..., "label": ...}`, as Peering Manager and NetBox answer it.
+                rendered[prop] = {"value": value, "label": str(value).replace("-", " ").capitalize()}
         return rendered
 
     def _list(self, endpoint: str, params: dict[str, str], url: str) -> requests.Response:
@@ -196,7 +201,7 @@ def _text(value: Any) -> str:  # noqa: ANN401 - a JSON value
     if isinstance(value, bool):
         return str(value).lower()
     if isinstance(value, dict):
-        return str(value.get("id"))
+        return str(value.get("value", value.get("id")))
     return str(value)
 
 

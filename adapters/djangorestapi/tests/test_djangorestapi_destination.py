@@ -606,6 +606,59 @@ def test_an_identifier_that_holds_the_empty_text_keeps_its_value(api: FakeDjango
     assert api.received == []
 
 
+def test_a_plan_load_reads_a_choice_mapped_whole_as_its_value(api: FakeDjangoRestApi) -> None:
+    """The live run of 2026-12-09: Peering Manager reads `status` as `{value, label}`, which failed the plan load."""
+
+    class Community(DjangorestapiModel):
+        _modelname = "TestCommunity"
+        _identifiers = ("name",)
+        _attributes = ("value",)
+        name: str
+        value: str | None = None
+
+    adapter = _adapter()
+    entry = adapter.config.schema_mapping[0]
+
+    data = adapter.record_to_data(
+        {"id": 3, "slug": "a", "value": {"value": "enabled", "label": "Enabled"}}, entry, Community
+    )
+
+    assert data["value"] == "enabled"
+    assert api.received == []
+
+
+def test_a_plan_load_still_reads_a_choice_at_its_full_path(api: FakeDjangoRestApi) -> None:
+    class Connection(DjangorestapiModel):
+        _modelname = "TestConnection"
+        _identifiers = ("vlan",)
+        _attributes = ("status",)
+        vlan: int
+        status: str | None = None
+
+    adapter = _adapter()
+    connections = adapter.config.schema_mapping[2]
+    entry = connections.model_copy(
+        update={"identifiers": ["vlan"], "fields": [field for field in connections.fields if not field.reference]}
+    )
+
+    data = adapter.record_to_data(
+        {"id": 4, "vlan": 10, "status": {"value": "active", "label": "Active"}}, entry, Connection
+    )
+
+    assert data["status"] == "active"
+    assert api.received == []
+
+
+def test_an_object_that_is_not_a_choice_is_read_unchanged() -> None:
+    from infrahub_sync_djangorestapi.adapter import choice_value
+
+    assert choice_value({"value": "a", "label": "A"}) == "a"
+    assert choice_value({"value": "a"}) == "a"
+    assert choice_value({"id": 1, "value": "a"}) == {"id": 1, "value": "a"}
+    assert choice_value({"label": "A"}) == {"label": "A"}
+    assert choice_value("a") == "a"
+
+
 def test_a_single_value_relationship_with_several_peers_is_refused(api: FakeDjangoRestApi) -> None:
     exchange_one = api.add("peering/internet-exchanges", {"name": "IX-1"})
     api.add("peering/internet-exchanges", {"name": "IX-2"})

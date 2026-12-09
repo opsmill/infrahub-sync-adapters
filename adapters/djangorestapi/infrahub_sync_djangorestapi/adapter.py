@@ -90,9 +90,20 @@ def value_at(record: Mapping[str, Any], path: Sequence[str]) -> Any:  # noqa: AN
     return current
 
 
+def choice_value(value: Any) -> Any:  # noqa: ANN401 - a JSON value
+    """The value of a choice as the API reads it, `{"value": ..., "label": ...}`, or `value` unchanged.
+
+    Django REST Framework tools such as Peering Manager and NetBox read a choice property (for example `status`) as an
+    object with its `value` and its `label`, and take only the value on a write.
+    """
+    if isinstance(value, Mapping) and "value" in value and set(value) <= {"value", "label"}:
+        return value["value"]
+    return value
+
+
 def read_value(record: Mapping[str, Any], path: Sequence[str]) -> Any:  # noqa: ANN401 - a JSON value
-    """The value of `record` at an API property path, with the empty text taken as `None`."""
-    value = value_at(record, path)
+    """The value of `record` at an API property path, with a choice read as its value and the empty text as `None`."""
+    value = choice_value(value_at(record, path))
     return None if value == "" else value  # noqa: PLC1901 - only the empty text, never 0 or False
 
 
@@ -327,7 +338,10 @@ class DjangorestapiAdapter(OpenApiSchemaReadMixin, GenericrestapiAdapter):
     def record_to_data(
         self, record: dict[str, Any], element: SchemaMappingModel, model: type[GenericrestapiModel]
     ) -> dict:
-        """Convert one record to model data, with an empty text value taken as no value (`None`)."""
+        """Convert one record to model data, with a choice read as its value and an empty text as no value (`None`)."""
+        # Only a property that a field maps whole: a mapping such as `status.value` still reads inside the object.
+        whole = {field.mapping for field in element.fields or () if field.mapping and not field.reference}
+        record = {prop: choice_value(value) if prop in whole else value for prop, value in record.items()}
         data = super().record_to_data(record=record, element=element, model=model)
         identifiers = set(element.identifiers or ())
         for field in element.fields or ():
