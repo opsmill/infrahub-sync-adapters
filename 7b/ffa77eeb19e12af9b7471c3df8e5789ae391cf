@@ -1,0 +1,19 @@
+adapters/djangorestapi/uv.lock
+  s_943334129e4d18::t_87dbe23ab87dd0 7,9,11,25,31,33,38,40,42,47-120,148,154-176,181,183,185,199,201,203,230,238,240,245,247,249,374,379,381,453,455,457,462,464,466,600,608,610,649-681,781,789,791,805,810,812,838-894
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7bffa77eeb19e12af9b7471c3df8e5789ae391cf",
+  "prompts": {},
+  "sessions": {
+    "s_943334129e4d18": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-anb-nautobot-schema-88965174b5ad1832",
+        "model": "unknown"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
