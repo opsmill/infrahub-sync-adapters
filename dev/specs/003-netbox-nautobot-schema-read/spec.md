@@ -73,7 +73,9 @@ The same as User Story 1, for Nautobot: one GET of `<url>/api/swagger.json`, and
 
 - An address in the worker's environment (`NETBOX_ADDRESS`, `NAUTOBOT_URL`) is never used by the read: the token of a
   stored credential is never sent to an address that the configuration does not name.
-- A NetBox decimal number (`position` of a device) is read with the kind `Float`, which Sync does not model.
+- A NetBox decimal number (`position` of a device, which can be 1.5) is read with the kind `Float`. Sync models that
+  kind only from the branch `feat/float-attribute-type` of `opsmill/infrahub-sync` (`plan.md`, D5); a Sync without it
+  refuses a configuration that maps a decimal.
 
 ## Requirements *(mandatory)*
 
@@ -98,6 +100,11 @@ The same as User Story 1, for Nautobot: one GET of `<url>/api/swagger.json`, and
   example and of the Nautobot example of Sync that the instance has (`quickstart-results.md`).
 
 ## Assumptions
+
+- A decimal property is modelled by Sync once Sync holds the attribute kind `Float` (branch `feat/float-attribute-type`
+  of `opsmill/infrahub-sync`, decided by the product owner on 2026-12-10: "infrahub is not handling float, we could
+  have them in the sync when we sync between 2 other tools, and we would be ready for infrahub to have it later"). The
+  reader of `djangorestapi` already gives a decimal the kind `Float`, so no adapter of this repository changes for it.
 
 - NetBox and Nautobot 1.1.0 can be installed only by a Sync version that accepts a `directory` source in a lock
   (spec 001, FR-008), because their locks record `djangorestapi` and `genericrestapi`. No Sync release accepts it yet;

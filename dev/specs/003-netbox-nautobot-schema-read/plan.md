@@ -84,6 +84,23 @@ matches paths that end in `/dcim/sites/`. Each adapter writes the mapping as its
   owner allowed a local Nautobot on 2026-12-10. Nautobot writes its paths without `/api`; the reader matches the end of
   a path, so this needs no change.
 
+### D5. A decimal stays `Float`; Sync gets the kind
+
+NetBox 4.7.1 states decimals as `type: number, format: double` (`position` and `latitude` of a device, `weight`,
+`u_height` of a device type). Sync's runtime models had no type that holds them: `Number` (int) refuses 1.5, `Text`
+(str) refuses 1.5 and 42.0, `List` refuses both, and the Infrahub destination has no decimal either. A plan already
+carries a float (`canonical_value`, `infrahub_sync/plan/canonical.py`).
+
+The product owner chose on 2026-12-10 to add the kind `Float` to `ATTRIBUTE_TYPE_DOMAIN` of Sync (branch
+`feat/float-attribute-type`), so the reader of `djangorestapi` keeps `Float` and does not change. The NetBox tests
+check both cases, chosen by whether the Sync on `PYTHONPATH` holds `Float`:
+
+- with `Float`, Sync builds the model of a device with `position`, and the model keeps 1.5;
+- without it, Sync refuses that configuration (`UnsupportedSchemaSemanticsError`).
+
+The case with `Float` was checked by patching `ATTRIBUTE_TYPE_DOMAIN` in a run outside the suite; it runs against the
+Sync branch once that branch is pushed.
+
 ## Constitution Check
 
 | Principle | Result |
@@ -102,10 +119,9 @@ matches paths that end in `/dcim/sites/`. Each adapter writes the mapping as its
 - **NetBox and Nautobot 1.1.0 need a Sync version that accepts `directory` sources, even as sources.** No Sync release
   accepts them yet; an earlier Sync version keeps 1.0.x. Accepted by the product owner on 2026-12-10 (spec,
   "Assumptions"; the changelog fragments `+depends-on-djangorestapi.changed.md`).
-- **A decimal number cannot be modelled by Sync.** The `djangorestapi` reader gives a decimal property the kind
-  `Float`, which `ATTRIBUTE_TYPE_DOMAIN` of Sync (`infrahub_sync/runtime_schema/models.py`) does not hold, so Sync
-  refuses a configuration that maps one. This applies to every adapter built on the reader, Peering Manager included.
-  In NetBox 4.7.1, `position` of a device is such a property.
+- **A decimal number needs the Sync branch `feat/float-attribute-type` (D5).** Until a Sync with `Float` is released,
+  Sync refuses a configuration that maps a decimal, for every adapter built on the reader, Peering Manager included.
+  The NetBox test of `position` with `Float` has run only against a patched table, not yet against that branch.
 - **For the later destination specification: the NetBox example is written for NetBox as a source.** Some of its
   fields are computed by transforms (`namespace_name`) and are no property of NetBox. A NetBox destination needs its
   own example.

@@ -20,7 +20,8 @@ from infrahub_sync import SyncConfig
 from infrahub_sync.configuration.capabilities import DestinationSchemaReadError, destination_token
 from infrahub_sync.configuration.models import parse_configuration_package
 from infrahub_sync.runtime_schema.domain import normalize_destination_schema
-from infrahub_sync.runtime_schema.models import build_runtime_models
+from infrahub_sync.runtime_schema.errors import UnsupportedSchemaSemanticsError
+from infrahub_sync.runtime_schema.models import ATTRIBUTE_TYPE_DOMAIN, build_runtime_models
 from infrahub_sync_netbox.adapter import NetboxAdapter, NetboxModel
 
 HERE = Path(__file__).parent
@@ -141,14 +142,49 @@ def test_sync_normalizes_the_snapshot_and_builds_a_model_for_each_kind(monkeypat
     assert sorted(models) == sorted(snapshot)
 
 
-def test_the_rack_position_of_a_device_is_a_decimal_that_sync_cannot_model_yet(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # NetBox 4.7 states `position` as a decimal number. The reader gives it the kind `Float`, which the runtime models
-    # of Sync do not support (`ATTRIBUTE_TYPE_DOMAIN`, `infrahub_sync/runtime_schema/models.py`). Open point of spec 003.
-    snapshot, _ = _read(monkeypatch)
+SYNC_HAS_FLOAT = "Float" in ATTRIBUTE_TYPE_DOMAIN
+"""Whether the Sync on the path models the kind `Float` (Sync branch `feat/float-attribute-type`; spec 003, plan D5)."""
+
+
+def _position_data() -> dict[str, Any]:
+    """NetBox as the destination of devices, with `position`, a decimal (`type: number, format: double`)."""
+    data = _example_as_destination()
+    data["schema_mapping"] = [
+        {"name": "DcimDevice", "mapping": "dcim.devices", "identifiers": ["name"],
+         "fields": [{"name": "name", "mapping": "name"}, {"name": "position", "mapping": "position"}]},
+    ]  # fmt: skip
+    return data
+
+
+def test_the_rack_position_of_a_device_is_read_as_a_float(monkeypatch: pytest.MonkeyPatch) -> None:
+    snapshot, _ = _read(monkeypatch, data=_position_data())
 
     assert snapshot["DcimDevice"]["attributes"]["position"]["kind"] == "Float"
+
+
+@pytest.mark.skipif(not SYNC_HAS_FLOAT, reason="the Sync on PYTHONPATH has no `Float` in ATTRIBUTE_TYPE_DOMAIN yet")
+def test_sync_models_the_rack_position_as_a_float(monkeypatch: pytest.MonkeyPatch) -> None:
+    data = _position_data()
+    snapshot, _ = _read(monkeypatch, data=data)
+
+    model = build_runtime_models(
+        snapshot=normalize_destination_schema(snapshot), configuration=SyncConfig(**data), model_base=NetboxModel
+    )["DcimDevice"]
+
+    # A half rack unit, as NetBox accepts it (`minimum: 0.5`).
+    device = model.model_validate({"name": "device-1", "position": 1.5})
+    assert getattr(device, "position") == pytest.approx(1.5)  # noqa: B009 - a field of a model built at run time
+
+
+@pytest.mark.skipif(SYNC_HAS_FLOAT, reason="the Sync on PYTHONPATH models `Float`")
+def test_a_sync_without_float_refuses_the_rack_position(monkeypatch: pytest.MonkeyPatch) -> None:
+    data = _position_data()
+    snapshot, _ = _read(monkeypatch, data=data)
+
+    with pytest.raises(UnsupportedSchemaSemanticsError, match="Float"):
+        build_runtime_models(
+            snapshot=normalize_destination_schema(snapshot), configuration=SyncConfig(**data), model_base=NetboxModel
+        )
 
 
 def test_the_kinds_carry_what_netbox_states(monkeypatch: pytest.MonkeyPatch) -> None:
