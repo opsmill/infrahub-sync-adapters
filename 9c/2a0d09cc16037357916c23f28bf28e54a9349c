@@ -1,0 +1,20 @@
+dev/specs/003-netbox-nautobot-schema-read/plan.md
+  s_0d23ea8744f689::t_aaab9c38773978 138
+  s_0d23ea8744f689::t_c92b4e82ca98fa 104-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9c2a0d09cc16037357916c23f28bf28e54a9349c",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
