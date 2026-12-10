@@ -15,10 +15,10 @@ import pytest
 import requests
 import yaml
 from infrahub_sync_djangorestapi import http_client
+from infrahub_sync_djangorestapi.sync_configuration import parse_sync_configuration
 
 from infrahub_sync import SyncConfig
 from infrahub_sync.configuration.capabilities import DestinationSchemaReadError, destination_token
-from infrahub_sync.configuration.models import parse_configuration_package
 from infrahub_sync.runtime_schema.domain import normalize_destination_schema
 from infrahub_sync.runtime_schema.errors import UnsupportedSchemaSemanticsError
 from infrahub_sync.runtime_schema.models import ATTRIBUTE_TYPE_DOMAIN, build_runtime_models
@@ -73,7 +73,7 @@ def _read(
 ) -> tuple[dict[str, Any], _Session]:
     session = _Session(_document() if answer is None else answer)
     monkeypatch.setattr(http_client.requests, "Session", lambda: session)
-    package = parse_configuration_package({"format_version": 1, "configuration": data or _example_as_destination()})
+    package = parse_sync_configuration({"format_version": 1, "configuration": data or _example_as_destination()})
     if token is None:
         return NetboxAdapter.read_destination_schema(package, None), session
     with destination_token(token):

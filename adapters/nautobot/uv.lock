@@ -303,7 +303,7 @@ wheels = [
 
 [[package]]
 name = "infrahub-sync-djangorestapi"
-version = "1.0.0"
+version = "1.0.1"
 source = { directory = "../djangorestapi" }
 dependencies = [
     { name = "infrahub-sync" },

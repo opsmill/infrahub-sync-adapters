@@ -1,6 +1,7 @@
 # Feature Specification: the NetBox and Nautobot schema read, without the write
 
-**Feature Branch**: `003-netbox-nautobot-schema-read` (from `main` at `ae2d9df`)
+**Feature Branch**: `003-netbox-nautobot-schema-read` (from `main` at `ae2d9df`, rebased on 2026-12-10 onto
+`fix/sync-configuration-names` at `50bec80`, adapters PR #3)
 
 **Created**: 2026-12-10
 

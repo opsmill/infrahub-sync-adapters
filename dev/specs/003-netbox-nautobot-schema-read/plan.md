@@ -4,7 +4,7 @@
 
 ## Summary
 
-`NetboxAdapter` and `NautobotAdapter` subclass `OpenApiSchemaReadMixin` of `djangorestapi` 1.0.0, set the address of
+`NetboxAdapter` and `NautobotAdapter` subclass `OpenApiSchemaReadMixin` of `djangorestapi` 1.0.1, set the address of
 their document, and write each mapping as an endpoint path before they call the mixin. Both depend on `djangorestapi`
 through a `directory` source, take the version 1.1.0, and keep a declaration with the role `source` only.
 
@@ -22,7 +22,10 @@ third-party dependency.
 **Testing**: from each adapter directory,
 `PYTHONPATH=/Users/bkohler/automation/opsmill/infrahub-sync/.worktrees/v3-develop-003-read uv run --locked pytest`,
 `uv run --locked ruff check`, `uv run --locked ruff format --check` and `uv run --locked ty check` with the same
-`PYTHONPATH`.
+`PYTHONPATH`. The same commands also run with
+`PYTHONPATH=/Users/bkohler/automation/opsmill/infrahub-sync/.worktrees/pr476-new-names`, a Sync after the rename of
+`ConfigurationPackage` to `SyncConfiguration` (Sync PR #476): the adapters take both names from
+`infrahub_sync_djangorestapi.sync_configuration`.
 
 **Constraints**: no change to Sync; no write to NetBox; no Nautobot instance, local or public; messages never hold a
 token or an address.
@@ -131,4 +134,5 @@ Sync branch once that branch is pushed.
   `openapi()` of pynetbox sends no token in either case.
 - **Fixed in this branch: the lock of `djangorestapi` on `main` was not the one that the release workflow writes.**
   Locked against the libraries of the Sync checkout, it changed (for example `anyio` 4.16.0 to 4.15.1), so the release
-  report blocked every adapter that records it. Commit `7bffa77` holds the lock that the release tool writes.
+  report blocked every adapter that records it. The base branch `fix/sync-configuration-names` (`50bec80`) holds the
+  lock that the release tool writes, so this branch no longer changes it.

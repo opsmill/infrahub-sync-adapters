@@ -45,5 +45,6 @@ No task pushes the branch or opens a pull request.
 
 - [X] T017 The six suites, and `ruff check`, `ruff format --check` and `ty check` in `netbox` and `nautobot`
 - [X] T018 Run `read_destination_schema` against a local NetBox, record `quickstart-results.md`, then `invoke netbox.destroy`
-- [X] T019 Run `adapter-release lock`, `test` and `plan` against the Sync checkout: the `netbox` and `nautobot` locks do not change, and their tests pass on Python 3.11, 3.12 and 3.13. The `djangorestapi` lock of `main` changed; commit `7bffa77` holds the lock that the release tool writes
+- [X] T019 Run `adapter-release lock`, `test` and `plan` against the Sync checkout: the `netbox` and `nautobot` locks do not change, and their tests pass on Python 3.11, 3.12 and 3.13. The `djangorestapi` lock of `main` changed; the base branch `fix/sync-configuration-names` holds the lock that the release tool writes
+- [X] T021 Rebase onto `fix/sync-configuration-names` (`50bec80`): `netbox` and `nautobot` take `SyncConfiguration` and `parse_sync_configuration` from `infrahub_sync_djangorestapi.sync_configuration`, and their locks record `djangorestapi` 1.0.1. The six suites pass with Sync before (`a7a72d03e`) and after (`95aa56524`, PR #476) the rename
 - [X] T020 Run `read_destination_schema` against a local Nautobot 3.3.0, check the token requirement and the redirect of `docs/?format=openapi`, record `quickstart-results.md`, then remove the Compose project, its volume, its files and the image

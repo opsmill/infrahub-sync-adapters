@@ -27,7 +27,7 @@ logger = structlog.get_logger(__name__)
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from infrahub_sync.configuration.models import ConfigurationPackage
+    from infrahub_sync_djangorestapi.sync_configuration import SyncConfiguration
 
 
 def endpoint_path(mapping: str) -> str:
@@ -40,7 +40,7 @@ def endpoint_path(mapping: str) -> str:
     return "/".join(segment.replace("_", "-") for segment in mapping.replace("/", ".").split("."))
 
 
-def with_endpoint_paths(package: ConfigurationPackage) -> ConfigurationPackage:
+def with_endpoint_paths(package: SyncConfiguration) -> SyncConfiguration:
     """Return `package` with the `mapping` of each schema mapping entry written as the path of its endpoint."""
     configuration = package.configuration
     entries = [
@@ -113,7 +113,7 @@ class NautobotAdapter(OpenApiSchemaReadMixin, DiffSyncMixin, Adapter):
     schema_document_params: ClassVar[dict[str, str]] = {}
 
     @classmethod
-    def read_destination_schema(cls, package: ConfigurationPackage, branch: str | None) -> dict[str, Any]:
+    def read_destination_schema(cls, package: SyncConfiguration, branch: str | None) -> dict[str, Any]:
         """Read the destination schema snapshot of `package` from the OpenAPI document of Nautobot.
 
         The mapping entries name their endpoints as the source does (`dcim.locations`); the reader finds them by path.
