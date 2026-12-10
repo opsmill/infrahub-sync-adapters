@@ -55,6 +55,6 @@
     "model": "infrahub_sync_djangorestapi.adapter:DjangorestapiModel"
   },
   "request_error_modules": [],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "sync_versions": ">=3.0.0a1,<4"
 }

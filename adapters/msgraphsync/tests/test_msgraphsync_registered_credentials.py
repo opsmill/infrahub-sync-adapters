@@ -28,9 +28,9 @@ from msgraphsync_fakes import (
     set_msgraphsync_env,
     user_record,
 )
+from sync_configuration import parse_sync_configuration
 
 from infrahub_sync.adapter_files.declaration import DECLARATION_FILE_NAME, parse_declaration
-from infrahub_sync.configuration import parse_configuration_package
 from infrahub_sync.configuration.capabilities import PACKAGED_DECLARATIONS
 from infrahub_sync.configuration.credentials import is_registered_context
 from infrahub_sync.configuration.runtime import resolve_runtime_instance
@@ -268,7 +268,7 @@ def test_sync_releases_the_secret_into_the_setting_that_the_adapter_reads(
     """The declaration of the project maps the stored field `token` to the setting `client_secret`."""
     stated = {"tenant_id": SETTING_TENANT, "client_id": SETTING_CLIENT, "page_size": 2}
     instance = resolve_runtime_instance(
-        parse_configuration_package(package(stated)),
+        parse_sync_configuration(package(stated)),
         directory=str(tmp_path),
         released={"source": {"token": RELEASED_SECRET}},
         declarations=Declarations(),

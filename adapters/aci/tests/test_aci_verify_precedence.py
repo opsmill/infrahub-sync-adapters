@@ -13,11 +13,11 @@ from unittest.mock import patch
 
 import pytest
 from requests import Response
+from sync_configuration import SyncConfiguration
 
 from infrahub_sync import SyncAdapter
 from infrahub_sync.adapter_files.declaration import DECLARATION_FILE_NAME, AdapterDeclaration, parse_declaration
 from infrahub_sync.adapter_files.libraries import PURE_PLATFORM, PURE_PYTHON_TAG
-from infrahub_sync.configuration import ConfigurationPackage
 from infrahub_sync.configuration.capabilities import PACKAGED_DECLARATIONS
 from infrahub_sync.configuration.runtime import resolve_runtime_instance
 from infrahub_sync_aci.adapter import AciAdapter
@@ -136,7 +136,7 @@ def test_registered_verify_reaches_http_request(
     monkeypatch.setenv("CISCO_APIC_URL", "https://ambient.example.test")
     monkeypatch.setenv("CISCO_APIC_USERNAME", "ambient-user")
     monkeypatch.setenv("CISCO_APIC_PASSWORD", "ambient-password")
-    package = ConfigurationPackage.model_validate(
+    package = SyncConfiguration.model_validate(
         {
             "format_version": 1,
             "configuration": {

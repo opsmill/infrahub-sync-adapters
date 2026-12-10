@@ -32,7 +32,8 @@ from .http_client import HttpApiClient
 
 if TYPE_CHECKING:
     from infrahub_sync import SchemaMappingField, SchemaMappingModel, SyncConfig
-    from infrahub_sync.configuration.models import ConfigurationPackage
+
+    from .sync_configuration import SyncConfiguration
 
 _COMPONENT_PREFIX = "#/components/schemas/"
 _PATH_SEPARATOR = "."
@@ -471,7 +472,7 @@ def _runtime_value(settings: Mapping[str, Any], name: str) -> str | None:
     return value or None
 
 
-def _read_credentials(package: ConfigurationPackage, settings: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
+def _read_credentials(package: SyncConfiguration, settings: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
     """Return the authentication method of the read and the arguments of the client that carry its credentials.
 
     A stored credential gives one token, through Sync's destination token; with `auth_method: basic` it cannot be used,
@@ -520,7 +521,7 @@ class OpenApiSchemaReadMixin:
     `url_env_vars`, `token_env_vars`, `username_env_vars` and `password_env_vars` of the runtime client."""
 
     @classmethod
-    def read_destination_schema(cls, package: ConfigurationPackage, branch: str | None) -> dict[str, Any]:
+    def read_destination_schema(cls, package: SyncConfiguration, branch: str | None) -> dict[str, Any]:
         """Read the destination schema snapshot of `package` from the tool's OpenAPI document.
 
         `branch` is ignored: these tools have no branches. The address and the credentials are resolved as the runtime

@@ -13,10 +13,10 @@ from typing import TYPE_CHECKING, Any
 import requests
 from example_config import example_config, example_data, recorded_document
 from infrahub_sync_djangorestapi import http_client
+from infrahub_sync_djangorestapi.sync_configuration import parse_sync_configuration
 
 from infrahub_sync import SyncConfig
 from infrahub_sync.configuration.capabilities import destination_token
-from infrahub_sync.configuration.models import parse_configuration_package
 from infrahub_sync.plan.keying import writable_convergence_reason
 from infrahub_sync.runtime_schema.domain import normalize_destination_schema
 from infrahub_sync.runtime_schema.models import build_runtime_models
@@ -46,7 +46,7 @@ class _Session:
 def _read(monkeypatch: pytest.MonkeyPatch, document: dict[str, Any], data: dict[str, Any] | None = None) -> Any:  # noqa: ANN401
     session = _Session(document)
     monkeypatch.setattr(http_client.requests, "Session", lambda: session)
-    package = parse_configuration_package({"format_version": 1, "configuration": data or example_data()})
+    package = parse_sync_configuration({"format_version": 1, "configuration": data or example_data()})
     with destination_token(TOKEN):
         snapshot = PeeringmanagerAdapter.read_destination_schema(package, None)
     return snapshot, session
