@@ -1,0 +1,32 @@
+dev/specs/003-netbox-nautobot-schema-read/plan.md
+  s_0d23ea8744f689::t_c78c2ff279e49a 102-103
+  s_0d23ea8744f689::t_c4c1f99577bf0e 63-69
+dev/specs/003-netbox-nautobot-schema-read/spec.md
+  s_0d23ea8744f689::t_31c545f50cc194 22-36
+adapters/djangorestapi/uv.lock
+  s_943334129e4d18::t_87dbe23ab87dd0 7,9,11,25,31,33,38,40,42,47-120,148,154-176,181,183,185,199,201,203,230,238,240,245,247,249,374,379,381,453,455,457,462,464,466,600,608,610,649-681,781,789,791,805,810,812,838-894
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2c37c888282b6aa73355a89ad77542dc183636ef",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    },
+    "s_943334129e4d18": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-anb-nautobot-schema-88965174b5ad1832",
+        "model": "unknown"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}

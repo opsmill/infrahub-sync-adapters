@@ -1,0 +1,28 @@
+dev/specs/003-netbox-nautobot-schema-read/plan.md
+  s_0d23ea8744f689::t_e0c9b723ef41ec 122-124
+  s_0d23ea8744f689::t_ec93b357cc9c44 87-103
+adapters/netbox/tests/test_netbox_destination_schema.py
+  s_0d23ea8744f689::t_02baff41decaa0 175-176
+  s_0d23ea8744f689::t_601b75ac16ecfb 23-24
+  s_0d23ea8744f689::t_7f2d74ceaaebaf 145-160,165-174,177-187
+  s_0d23ea8744f689::t_26c579473f7d70 188-189
+dev/specs/003-netbox-nautobot-schema-read/spec.md
+  s_0d23ea8744f689::t_3088ce452e1cc5 104-108
+  s_0d23ea8744f689::t_ea49cb5481b429 76-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dedae779b1f53a1f3aab15e0724a8fc756acbb99",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
