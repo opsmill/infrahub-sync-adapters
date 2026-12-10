@@ -101,8 +101,19 @@ check both cases, chosen by whether the Sync on `PYTHONPATH` holds `Float`:
 - with `Float`, Sync builds the model of a device with `position`, and the model keeps 1.5;
 - without it, Sync refuses that configuration (`UnsupportedSchemaSemanticsError`).
 
-The case with `Float` was checked by patching `ATTRIBUTE_TYPE_DOMAIN` in a run outside the suite; it runs against the
-Sync branch once that branch is pushed.
+Run on 2026-12-10 with `PYTHONPATH` set to the Sync branch `feat/float-attribute-type` at `b9aa90021`: the netbox
+suite gave 110 passed and 1 skipped. The test with `Float` passed (the device model keeps `position` 1.5), and the
+test of a Sync without `Float` was skipped. ty passed with the same `PYTHONPATH`. That branch still has the names from
+before Sync PR #476, so the run also used the fallback of `infrahub_sync_djangorestapi.sync_configuration`.
+
+The rules of the kind on that branch (`infrahub_sync/runtime_schema/models.py`, module docstring), which a later NetBox
+destination must follow:
+
+- a `Float` attribute cannot identify a record, because two tools can round the same decimal differently. NetBox
+  `position` is not an identifier in any configuration of this specification;
+- a value read as an int, a decimal string or a `Decimal` becomes a float, so 42 and 42.0 are the same value, and
+  -0.0 is stored as 0.0;
+- NaN and the infinities are refused when the value is loaded, because the canonical JSON of a plan cannot hold them.
 
 ## Constitution Check
 
@@ -124,7 +135,7 @@ Sync branch once that branch is pushed.
   "Assumptions"; the changelog fragments `+depends-on-djangorestapi.changed.md`).
 - **A decimal number needs the Sync branch `feat/float-attribute-type` (D5).** Until a Sync with `Float` is released,
   Sync refuses a configuration that maps a decimal, for every adapter built on the reader, Peering Manager included.
-  The NetBox test of `position` with `Float` has run only against a patched table, not yet against that branch.
+  The NetBox test of `position` with `Float` passed against that branch at `b9aa90021`.
 - **For the later destination specification: the NetBox example is written for NetBox as a source.** Some of its
   fields are computed by transforms (`namespace_name`) and are no property of NetBox. A NetBox destination needs its
   own example.
