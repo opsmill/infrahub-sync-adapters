@@ -1,0 +1,53 @@
+dev/specs/003-netbox-nautobot-schema-read/spec.md
+  s_0d23ea8744f689::t_8003fb569177b5 3-4
+dev/specs/003-netbox-nautobot-schema-read/tasks.md
+  s_0d23ea8744f689::t_a505b21919e7a3 48-49
+dev/specs/003-netbox-nautobot-schema-read/plan.md
+  s_0d23ea8744f689::t_b03277fe053157 137-138
+  s_0d23ea8744f689::t_d86debe17181bb 7
+  s_0d23ea8744f689::t_7206429397a847 25-28
+adapters/nautobot/tests/test_nautobot_destination_schema.py
+  s_31c9a31680a410::t_ebb013e641ee0c 18,132
+adapters/nautobot/uv.lock
+  s_31c9a31680a410::t_27bc640f1e8dc4 306
+adapters/netbox/uv.lock
+  s_31c9a31680a410::t_4f09d25b4f7cbf 310
+adapters/nautobot/infrahub_sync_nautobot/adapter.py
+  s_943334129e4d18::t_a957645ca7280e 30,43,116
+adapters/netbox/infrahub_sync_netbox/adapter.py
+  s_943334129e4d18::t_f3f8978ea43e29 30,43,65
+adapters/netbox/tests/test_netbox_destination_schema.py
+  s_943334129e4d18::t_d887447a77cbcc 18,76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4d96b838d6a6e3744ea105c684cd6dac1e0347f5",
+  "prompts": {},
+  "sessions": {
+    "s_0d23ea8744f689": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5e430f5b-a0de-4ff1-8af8-4f2a92870eaa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    },
+    "s_31c9a31680a410": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "07d6ff53-0c6e-4d61-b9b2-099c501fc52a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    },
+    "s_943334129e4d18": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-anb-nautobot-schema-88965174b5ad1832",
+        "model": "unknown"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
