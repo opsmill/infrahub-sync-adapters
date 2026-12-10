@@ -1,0 +1,104 @@
+# Implementation Plan: the NetBox and Nautobot schema read, without the write
+
+**Branch**: `003-netbox-nautobot-schema-read` | **Date**: 2026-12-10 | **Spec**: [spec.md](./spec.md)
+
+## Summary
+
+`NetboxAdapter` and `NautobotAdapter` subclass `OpenApiSchemaReadMixin` of `djangorestapi` 1.0.0, set the address of
+their document, and write each mapping as an endpoint path before they call the mixin. Both depend on `djangorestapi`
+through a `directory` source, take the version 1.1.0, and keep a declaration with the role `source` only.
+
+The Sync side is `feature/v3-develop` of `opsmill/infrahub-sync` at `a7a72d03e` (spec 036). This plan does not change
+Sync or `djangorestapi`.
+
+## Technical Context
+
+**Language/Version**: Python `>=3.11,<3.14`.
+
+**Primary Dependencies**: `infrahub-sync` `>=3.0.0a1,<4`; `pynetbox` `>=7.6,<8` and `pynautobot` `>=2.5,<3`
+(unchanged); `infrahub-sync-djangorestapi` and `infrahub-sync-genericrestapi` from their directories. No new
+third-party dependency.
+
+**Testing**: from each adapter directory,
+`PYTHONPATH=/Users/bkohler/automation/opsmill/infrahub-sync/.worktrees/v3-develop-003-read uv run --locked pytest`,
+`uv run --locked ruff check`, `uv run --locked ruff format --check` and `uv run --locked ty check` with the same
+`PYTHONPATH`.
+
+**Constraints**: no change to Sync; no write to NetBox; no Nautobot instance, local or public; messages never hold a
+token or an address.
+
+## Decisions
+
+### D1. The document is fetched by the HTTP client of `djangorestapi`, not by `openapi()` of pynetbox or pynautobot
+
+What each `openapi()` sends was read in the code of the locked versions and, for NetBox, captured against a local
+NetBox 4.7.1 (`quickstart-results.md`).
+
+| | `pynetbox.Api.openapi()` (7.8.0 and 7.9.0) | `pynautobot.Api.openapi()` (2.7.2) | `djangorestapi` HTTP client |
+|---|---|---|---|
+| Requests | `GET /api/` to read the `API-Version` header, then `GET /api/schema/` (NetBox 3.5 and later) or `GET /api/docs/?format=openapi` | `GET /api/` in the constructor (version check), then `GET /api/docs/?format=openapi`, which Nautobot 3.3 redirects to `/api/swagger.json` | one GET of the configured address |
+| Token sent | No. `openapi()` builds its request without the token, so a wrong token is never found | Yes, `Authorization: Token <token>` | Yes, `Authorization: Token <token>` |
+| Timeout | none | none | the `timeout` setting, 60 seconds by default |
+| Failure | `pynetbox.RequestError`; `packaging.InvalidVersion` when `API-Version` is missing | `pynautobot.RequestError` | `requests` exceptions, which `schema_read_error` turns into the reasons of Sync |
+
+Using `openapi()` would also mean writing again, in each adapter, the address and credential rules of
+`read_destination_schema` (private functions of `djangorestapi`), or adding a hook to the mixin, which needs a new
+`djangorestapi` version and a new lock and version of `peeringmanager`. The HTTP client keeps one source for these
+rules (constitution Principle III) and the same error reasons as Peering Manager.
+
+For NetBox, `openapi()` sends the token only if the caller puts an `Authorization` header on the pynetbox session
+itself, which is no longer the library's own request. For Nautobot, `openapi()` would work; it was not
+chosen because it has no timeout, sends one more request, and would need the code above.
+
+The `Token` scheme works with NetBox v2 tokens (`nbt_...`) on NetBox 4.7.1: `/api/status/` answered 200 with
+`Token nbt_...` and with `Bearer nbt_...`.
+
+### D2. The declaration keeps the role `source` only
+
+Sync refuses `destination_schema_read: true` without the role `destination` ("can be true only with the role
+destination", `infrahub_sync/adapter_files/declaration.py:419`), and calls the method only through a declaration that
+states it (`registered_destination_schema_read`, `infrahub_sync/runtime_schema/worker.py:286`). Declaring the role
+`destination` with no write operation is accepted by the declaration, but every configuration with that destination
+then gets the finding "does not support requested destination write operations", because Sync always requests
+`update` (`requested_destination_write_operations`, `infrahub_sync/__init__.py:278`). The lead was asked to choose
+between these options on 2026-12-10; the source role only is the one implemented.
+
+### D3. A mapping is written as the path of its endpoint in each adapter
+
+The NetBox and Nautobot sources name an endpoint as `dcim.sites` (`resolve_endpoint` of Sync), and the OpenAPI reader
+matches paths that end in `/dcim/sites/`. Each adapter writes the mapping as its client library builds the path
+(`Endpoint.name.replace("_", "-")` in pynetbox and pynautobot). The rule is three lines in each adapter rather than in
+`djangorestapi`, so that `djangorestapi` and `peeringmanager` keep their versions.
+
+### D4. Test documents
+
+- NetBox: the document of the local NetBox 4.7.1, cut by `development/trim_openapi.py` to the 18 endpoints of
+  `examples/netbox_to_infrahub/config.yml`.
+- Nautobot: the document written by hand for spec 002 in the shape of Nautobot 3.3, copied from `djangorestapi`.
+  Nautobot publishes no document, no instance was read, and `nautobot-server spectacular` needs a database.
+
+## Constitution Check
+
+| Principle | Result |
+|---|---|
+| I. One adapter, one project | Pass: each adapter changes in its own project. |
+| II. Sync provides its libraries | Pass: no new third-party dependency; both locks committed. |
+| III. Shared adapter code has one source | Pass, with D3 as a recorded exception of three lines. |
+| IV. Credentials and settings are declared | Pass: no new setting; the token comes from Sync's destination token. |
+| V. Tests with locked dependencies | Pass: no test reads a live system. |
+| VI. Each adapter is released on its own | Pass: 1.1.0 in `pyproject.toml` and in the declaration. |
+
+## Open points
+
+- **A NetBox decimal number cannot be modelled by Sync.** `position` of a device is a decimal in NetBox 4.7.1; the
+  reader gives it the kind `Float`, which `ATTRIBUTE_TYPE_DOMAIN` of Sync (`infrahub_sync/runtime_schema/models.py`)
+  does not hold, so Sync refuses a configuration that maps it. A change of Sync or of the reader is needed before a
+  NetBox destination maps it.
+- **The NetBox example is written for NetBox as a source.** Some of its fields are computed by transforms
+  (`namespace_name`) and are no property of NetBox. A NetBox destination needs its own example.
+- **NetBox serves its document without a token.** A missing token is not found by the schema read; a wrong token is
+  (403).
+- **Nautobot is checked against a document written by hand.** A recorded document of a Nautobot instance is still
+  needed.
+- **Sync does not call the method** until NetBox and Nautobot declare the role `destination`, which waits for the
+  write.
