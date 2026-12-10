@@ -102,7 +102,8 @@ matches paths that end in `/dcim/sites/`. Each adapter writes the mapping as its
 - **Sync does not call the method yet.** A later specification declares the role `destination` with the write
   operations of NetBox and Nautobot (D2).
 - **NetBox and Nautobot 1.1.0 need a Sync version that accepts `directory` sources, even as sources.** No Sync release
-  accepts them yet, and Sync does not call the new method while the declarations state the role `source` only.
+  accepts them yet; an earlier Sync version keeps 1.0.x. Accepted by the product owner on 2026-12-10 (spec,
+  "Assumptions"; the changelog fragments `+depends-on-djangorestapi.changed.md`).
 - **A decimal number cannot be modelled by Sync.** The `djangorestapi` reader gives a decimal property the kind
   `Float`, which `ATTRIBUTE_TYPE_DOMAIN` of Sync (`infrahub_sync/runtime_schema/models.py`) does not hold, so Sync
   refuses a configuration that maps one. This applies to every adapter built on the reader, Peering Manager included.

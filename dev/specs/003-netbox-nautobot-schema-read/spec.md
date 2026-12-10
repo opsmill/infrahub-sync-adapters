@@ -99,6 +99,11 @@ The same as User Story 1, for Nautobot: one GET of `<url>/api/swagger.json`, and
 
 ## Assumptions
 
+- NetBox and Nautobot 1.1.0 can be installed only by a Sync version that accepts a `directory` source in a lock
+  (spec 001, FR-008), because their locks record `djangorestapi` and `genericrestapi`. No Sync release accepts it yet;
+  an earlier Sync version refuses the install with `adapter-source-local-path` and keeps 1.0.x, whose source read is the
+  same. The product owner accepted this on 2026-12-10, although Sync does not call the new method yet.
+
 - Nautobot answers `/api/swagger.json` with the JSON document and requires a token for it, as the code of Nautobot
   3.3.0 states (`nautobot/core/api/urls.py`; `SERVE_PERMISSIONS` in `nautobot/core/settings.py`). No Nautobot instance
   was read to check it.
