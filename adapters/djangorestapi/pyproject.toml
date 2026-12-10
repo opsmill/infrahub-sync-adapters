@@ -1,6 +1,6 @@
 [project]
 name = "infrahub-sync-djangorestapi"
-version = "1.0.0"
+version = "1.0.1"
 description = "Django REST Framework adapter base of Infrahub Sync: writes through a REST API and reads the destination schema from OpenAPI."
 requires-python = ">=3.11,<3.14"
 # The adapter subclasses the `genericrestapi` adapter of this repository, which it names by its directory in
@@ -45,6 +45,14 @@ include = ["infrahub_sync_djangorestapi", "tests"]
 python-version = "3.11"
 # The tests are no package: a test imports a helper of its directory by its plain name.
 extra-paths = ["tests"]
+
+# The module imports the names of a sync configuration from before and after their rename in Sync 3.0, and each Sync
+# version has only one of the two. The type check therefore resolves only one of its imports.
+[[tool.ty.overrides]]
+include = ["infrahub_sync_djangorestapi/sync_configuration.py"]
+
+[tool.ty.overrides.rules]
+unresolved-import = "ignore"
 
 # The rules of the repository root, and the exceptions that the root grants to
 # `infrahub_sync/adapters/**.py` and `tests/**.py`, whose patterns do not match the paths of this project.

@@ -303,7 +303,7 @@ wheels = [
 
 [[package]]
 name = "infrahub-sync-djangorestapi"
-version = "1.0.0"
+version = "1.0.1"
 source = { directory = "../djangorestapi" }
 dependencies = [
     { name = "infrahub-sync" },
@@ -343,7 +343,7 @@ dev = [
 
 [[package]]
 name = "infrahub-sync-peeringmanager"
-version = "1.2.0"
+version = "1.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "infrahub-sync" },

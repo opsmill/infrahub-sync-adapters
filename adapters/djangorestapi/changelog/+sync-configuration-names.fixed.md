@@ -1,0 +1,1 @@
+The adapter works with Sync versions from before and after Sync renamed `ConfigurationPackage` to `SyncConfiguration` and `parse_configuration_package` to `parse_sync_configuration`. The module `infrahub_sync_djangorestapi.sync_configuration` imports the new names and falls back to the old ones, and the destination schema read and the tests take the names from it.

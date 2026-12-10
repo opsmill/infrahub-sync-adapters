@@ -16,7 +16,6 @@ from openapi_documents import DOCUMENT, REF, configuration
 import infrahub_sync_djangorestapi
 from infrahub_sync import SyncConfig
 from infrahub_sync.configuration.capabilities import DestinationSchemaReadError, destination_token
-from infrahub_sync.configuration.models import parse_configuration_package
 from infrahub_sync.runtime_schema.domain import normalize_destination_schema
 from infrahub_sync.runtime_schema.errors import UnsupportedSchemaSemanticsError
 from infrahub_sync.runtime_schema.models import build_runtime_models
@@ -29,6 +28,7 @@ from infrahub_sync_djangorestapi.openapi import (
     empty_value,
     snapshot_from_openapi,
 )
+from infrahub_sync_djangorestapi.sync_configuration import parse_sync_configuration
 
 TOKEN = "placeholder-token"  # noqa: S105 - a test value
 
@@ -202,7 +202,7 @@ def session(monkeypatch: pytest.MonkeyPatch) -> _Session:
 
 
 def _package(**destination: Any) -> Any:  # noqa: ANN401 - a configuration package
-    return parse_configuration_package({"format_version": 1, "configuration": configuration(**destination)})
+    return parse_sync_configuration({"format_version": 1, "configuration": configuration(**destination)})
 
 
 def test_the_schema_is_read_from_the_document_address_with_the_token_of_the_settings(session: _Session) -> None:

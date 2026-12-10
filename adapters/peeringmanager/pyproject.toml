@@ -1,6 +1,6 @@
 [project]
 name = "infrahub-sync-peeringmanager"
-version = "1.2.0"
+version = "1.2.1"
 description = "Peering Manager source and destination adapter of infrahub-sync."
 requires-python = ">=3.11,<3.14"
 # The adapter subclasses the `djangorestapi` adapter of this repository, which subclasses the `genericrestapi`
