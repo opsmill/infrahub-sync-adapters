@@ -22,7 +22,8 @@ classes, with the OpenAPI reader of the `djangorestapi` adapter, which Peering M
 The write to NetBox and Nautobot is not part of this work, and neither adapter becomes a destination. Sync accepts
 `destination_schema_read` in a declaration only with the role `destination`
 (`infrahub_sync/adapter_files/declaration.py`, `AdapterFileDeclaration`), so both declarations keep the role `source`
-only, and Sync does not call the method yet.
+only, and Sync does not call the method yet. The lead has not chosen between this and the other options yet
+(`plan.md`, D2).
 
 Not decided here: when NetBox and Nautobot become destinations, and how Sync should model a NetBox decimal number
 (see "Open points" in `plan.md`).

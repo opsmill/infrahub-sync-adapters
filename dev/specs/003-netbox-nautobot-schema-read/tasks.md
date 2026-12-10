@@ -45,3 +45,4 @@ No task pushes the branch or opens a pull request.
 
 - [X] T017 The six suites, and `ruff check`, `ruff format --check` and `ty check` in `netbox` and `nautobot`
 - [X] T018 Run `read_destination_schema` against a local NetBox, record `quickstart-results.md`, then `invoke netbox.destroy`
+- [X] T019 Run `adapter-release lock`, `test` and `plan` against the Sync checkout: the `netbox` and `nautobot` locks do not change, and their tests pass on Python 3.11, 3.12 and 3.13. The `djangorestapi` lock of `main` changes (plan, "Open points"); it was restored, not committed

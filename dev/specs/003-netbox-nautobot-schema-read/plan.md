@@ -61,7 +61,10 @@ states it (`registered_destination_schema_read`, `infrahub_sync/runtime_schema/w
 `destination` with no write operation is accepted by the declaration, but every configuration with that destination
 then gets the finding "does not support requested destination write operations", because Sync always requests
 `update` (`requested_destination_write_operations`, `infrahub_sync/__init__.py:278`). The lead was asked to choose
-between these options on 2026-12-10; the source role only is the one implemented.
+between these options on 2026-12-10, and no answer had arrived when this work was committed. The committed state keeps
+the declarations unchanged; it is not a decision. Declaring the role `destination` instead would change both
+declarations, the two declaration tests, the changelog fragments `+schema-read.added.md` and the README paragraph on
+NetBox and Nautobot.
 
 ### D3. A mapping is written as the path of its endpoint in each adapter
 
@@ -90,15 +93,23 @@ matches paths that end in `/dcim/sites/`. Each adapter writes the mapping as its
 
 ## Open points
 
-- **A NetBox decimal number cannot be modelled by Sync.** `position` of a device is a decimal in NetBox 4.7.1; the
-  reader gives it the kind `Float`, which `ATTRIBUTE_TYPE_DOMAIN` of Sync (`infrahub_sync/runtime_schema/models.py`)
-  does not hold, so Sync refuses a configuration that maps it. A change of Sync or of the reader is needed before a
-  NetBox destination maps it.
+- **Nautobot is checked against a document written by hand, not a recorded one.** The request asked for a recorded
+  document. The address `swagger.json` and its token requirement rest on reading the code of Nautobot 3.3.0 only. A
+  document could be generated from the Nautobot 3.3.0 package with a disposable Postgres database
+  (`nautobot-server spectacular`); this was not done, because the lead asked for no local Nautobot.
+- **The declaration question waits for the lead** (D2).
+- **NetBox and Nautobot 1.1.0 need a Sync version that accepts `directory` sources, even as sources.** No Sync release
+  accepts them yet, and Sync does not call the new method while the declarations state the role `source` only.
+- **A decimal number cannot be modelled by Sync.** The `djangorestapi` reader gives a decimal property the kind
+  `Float`, which `ATTRIBUTE_TYPE_DOMAIN` of Sync (`infrahub_sync/runtime_schema/models.py`) does not hold, so Sync
+  refuses a configuration that maps one. This applies to every adapter built on the reader, Peering Manager included.
+  In NetBox 4.7.1, `position` of a device is such a property.
 - **The NetBox example is written for NetBox as a source.** Some of its fields are computed by transforms
   (`namespace_name`) and are no property of NetBox. A NetBox destination needs its own example.
-- **NetBox serves its document without a token.** A missing token is not found by the schema read; a wrong token is
-  (403).
-- **Nautobot is checked against a document written by hand.** A recorded document of a Nautobot instance is still
-  needed.
-- **Sync does not call the method** until NetBox and Nautobot declare the role `destination`, which waits for the
-  write.
+- **How NetBox treats a wrong token on its document is not settled.** NetBox serves the document without a token. The
+  later checks answered 403 to a wrong token, and the first one answered 200 (`quickstart-results.md`). The cause is
+  not known; one possible cause is a cached answer for the same address, which was not tested before the NetBox was
+  removed. This does not change D1: `openapi()` of pynetbox sends no token in either case.
+- **The lock of `djangorestapi` on `main` is not the one that the release workflow writes.** Locked against the
+  libraries of the Sync checkout, it changes (for example `anyio` 4.16.0 to 4.15.1), so the release report blocks every
+  adapter that records it. This work did not change that lock.
