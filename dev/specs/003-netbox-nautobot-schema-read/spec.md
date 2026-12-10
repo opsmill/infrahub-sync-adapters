@@ -19,11 +19,21 @@ schema. Sync gets that schema from the class method `read_destination_schema(pac
 adapter (spec 036 of `opsmill/infrahub-sync`). This specification gives that method to the NetBox and Nautobot adapter
 classes, with the OpenAPI reader of the `djangorestapi` adapter, which Peering Manager already uses (spec 002).
 
-The write to NetBox and Nautobot is not part of this work, and neither adapter becomes a destination. Sync accepts
-`destination_schema_read` in a declaration only with the role `destination`
-(`infrahub_sync/adapter_files/declaration.py`, `AdapterFileDeclaration`), so both declarations keep the role `source`
-only, and Sync does not call the method yet. The lead has not chosen between this and the other options yet
-(`plan.md`, D2).
+The write to NetBox and Nautobot is not part of this work, and neither adapter becomes a destination. The product
+owner decided on 2026-12-10 that this work adds the code only: both declarations stay as they are, with the role
+`source` only, no `destination_schema_read` and no write operations. Sync does not call the method until a later
+specification declares the role `destination` with its write operations, for two reasons (Sync `feature/v3-develop`
+at `a7a72d03e`):
+
+- Sync accepts `destination_schema_read: true` only with the role `destination`
+  (`infrahub_sync/adapter_files/declaration.py:410-422`), and calls the method only through a declaration that states
+  it (`registered_destination_schema_read`, `infrahub_sync/runtime_schema/worker.py:286`).
+- The role `destination` without write operations would make every configuration with that destination fail
+  validation: Sync always requests `update`, and `create` unless `SKIP_UNMATCHED_SRC` is set, and reports the
+  operations that the adapter does not declare (`infrahub_sync/configuration/schema_validation.py:443-455`).
+
+Until then, the method is tested directly, and it was run against a local NetBox by calling the class method
+(`quickstart-results.md`).
 
 Not decided here: when NetBox and Nautobot become destinations, and how Sync should model a NetBox decimal number
 (see "Open points" in `plan.md`).

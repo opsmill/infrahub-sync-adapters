@@ -60,11 +60,13 @@ destination", `infrahub_sync/adapter_files/declaration.py:419`), and calls the m
 states it (`registered_destination_schema_read`, `infrahub_sync/runtime_schema/worker.py:286`). Declaring the role
 `destination` with no write operation is accepted by the declaration, but every configuration with that destination
 then gets the finding "does not support requested destination write operations", because Sync always requests
-`update` (`requested_destination_write_operations`, `infrahub_sync/__init__.py:278`). The lead was asked to choose
-between these options on 2026-12-10, and no answer had arrived when this work was committed. The committed state keeps
-the declarations unchanged; it is not a decision. Declaring the role `destination` instead would change both
-declarations, the two declaration tests, the changelog fragments `+schema-read.added.md` and the README paragraph on
-NetBox and Nautobot.
+`update` (`requested_destination_write_operations`, `infrahub_sync/__init__.py:278`;
+`infrahub_sync/configuration/schema_validation.py:443-455`).
+
+Decided by the product owner on 2026-12-10: code only. The declarations keep the role `source` only, with no
+`destination_schema_read` and no write operations, and Sync does not call `read_destination_schema` until a later
+specification declares the role `destination` with its write operations. The method is tested directly and was run
+against a local NetBox by calling the class method.
 
 ### D3. A mapping is written as the path of its endpoint in each adapter
 
@@ -97,7 +99,8 @@ matches paths that end in `/dcim/sites/`. Each adapter writes the mapping as its
   document. The address `swagger.json` and its token requirement rest on reading the code of Nautobot 3.3.0 only. A
   document could be generated from the Nautobot 3.3.0 package with a disposable Postgres database
   (`nautobot-server spectacular`); this was not done, because the lead asked for no local Nautobot.
-- **The declaration question waits for the lead** (D2).
+- **Sync does not call the method yet.** A later specification declares the role `destination` with the write
+  operations of NetBox and Nautobot (D2).
 - **NetBox and Nautobot 1.1.0 need a Sync version that accepts `directory` sources, even as sources.** No Sync release
   accepts them yet, and Sync does not call the new method while the declarations state the role `source` only.
 - **A decimal number cannot be modelled by Sync.** The `djangorestapi` reader gives a decimal property the kind
