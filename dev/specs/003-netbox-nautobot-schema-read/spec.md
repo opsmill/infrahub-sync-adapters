@@ -94,8 +94,8 @@ The same as User Story 1, for Nautobot: one GET of `<url>/api/swagger.json`, and
 
 - **SC-001**: The tests of `djangorestapi`, `genericrestapi`, `peeringmanager`, `webex`, `netbox` and `nautobot` pass,
   and `ruff` and `ty` pass in `netbox` and `nautobot`.
-- **SC-002**: Against a local NetBox, the method reads one kind for each endpoint of the NetBox example
-  (`quickstart-results.md`).
+- **SC-002**: Against a local NetBox and a local Nautobot, the method reads one kind for each endpoint of the NetBox
+  example and of the Nautobot example of Sync that the instance has (`quickstart-results.md`).
 
 ## Assumptions
 
@@ -104,9 +104,8 @@ The same as User Story 1, for Nautobot: one GET of `<url>/api/swagger.json`, and
   an earlier Sync version refuses the install with `adapter-source-local-path` and keeps 1.0.x, whose source read is the
   same. The product owner accepted this on 2026-12-10, although Sync does not call the new method yet.
 
-- Nautobot answers `/api/swagger.json` with the JSON document and requires a token for it, as the code of Nautobot
-  3.3.0 states (`nautobot/core/api/urls.py`; `SERVE_PERMISSIONS` in `nautobot/core/settings.py`). No Nautobot instance
-  was read to check it.
+- Nautobot answers `/api/swagger.json` with the JSON document and requires a token for it. A local Nautobot 3.3.0
+  confirmed both (`quickstart-results.md`).
 
 ## Out of scope
 

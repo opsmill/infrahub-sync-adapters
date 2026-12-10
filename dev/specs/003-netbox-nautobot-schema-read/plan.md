@@ -79,8 +79,10 @@ matches paths that end in `/dcim/sites/`. Each adapter writes the mapping as its
 
 - NetBox: the document of the local NetBox 4.7.1, cut by `development/trim_openapi.py` to the 18 endpoints of
   `examples/netbox_to_infrahub/config.yml`.
-- Nautobot: the document written by hand for spec 002 in the shape of Nautobot 3.3, copied from `djangorestapi`.
-  Nautobot publishes no document, no instance was read, and `nautobot-server spectacular` needs a database.
+- Nautobot: the document of a local Nautobot 3.3.0 (`/api/swagger.json`), cut to the 26 endpoints of the
+  `nautobot-v2_to_infrahub` example of Sync. It replaced the document written by hand for spec 002, after the product
+  owner allowed a local Nautobot on 2026-12-10. Nautobot writes its paths without `/api`; the reader matches the end of
+  a path, so this needs no change.
 
 ## Constitution Check
 
@@ -95,10 +97,6 @@ matches paths that end in `/dcim/sites/`. Each adapter writes the mapping as its
 
 ## Open points
 
-- **Nautobot is checked against a document written by hand, not a recorded one.** The request asked for a recorded
-  document. The address `swagger.json` and its token requirement rest on reading the code of Nautobot 3.3.0 only. A
-  document could be generated from the Nautobot 3.3.0 package with a disposable Postgres database
-  (`nautobot-server spectacular`); this was not done, because the lead asked for no local Nautobot.
 - **Sync does not call the method yet.** A later specification declares the role `destination` with the write
   operations of NetBox and Nautobot (D2).
 - **NetBox and Nautobot 1.1.0 need a Sync version that accepts `directory` sources, even as sources.** No Sync release
@@ -108,12 +106,13 @@ matches paths that end in `/dcim/sites/`. Each adapter writes the mapping as its
   `Float`, which `ATTRIBUTE_TYPE_DOMAIN` of Sync (`infrahub_sync/runtime_schema/models.py`) does not hold, so Sync
   refuses a configuration that maps one. This applies to every adapter built on the reader, Peering Manager included.
   In NetBox 4.7.1, `position` of a device is such a property.
-- **The NetBox example is written for NetBox as a source.** Some of its fields are computed by transforms
-  (`namespace_name`) and are no property of NetBox. A NetBox destination needs its own example.
-- **How NetBox treats a wrong token on its document is not settled.** NetBox serves the document without a token. The
-  later checks answered 403 to a wrong token, and the first one answered 200 (`quickstart-results.md`). The cause is
-  not known; one possible cause is a cached answer for the same address, which was not tested before the NetBox was
-  removed. This does not change D1: `openapi()` of pynetbox sends no token in either case.
-- **The lock of `djangorestapi` on `main` is not the one that the release workflow writes.** Locked against the
-  libraries of the Sync checkout, it changes (for example `anyio` 4.16.0 to 4.15.1), so the release report blocks every
-  adapter that records it. This work did not change that lock.
+- **For the later destination specification: the NetBox example is written for NetBox as a source.** Some of its
+  fields are computed by transforms (`namespace_name`) and are no property of NetBox. A NetBox destination needs its
+  own example.
+- **How NetBox treats a wrong token on its document is unexplained.** NetBox serves the document without a token. The
+  later checks answered 403 to a wrong token, and the first one answered 200 (`quickstart-results.md`). The cause was
+  not found before the NetBox was removed; Nautobot did not show the same pattern. This does not change D1:
+  `openapi()` of pynetbox sends no token in either case.
+- **Fixed in this branch: the lock of `djangorestapi` on `main` was not the one that the release workflow writes.**
+  Locked against the libraries of the Sync checkout, it changed (for example `anyio` 4.16.0 to 4.15.1), so the release
+  report blocked every adapter that records it. Commit `7bffa77` holds the lock that the release tool writes.

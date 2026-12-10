@@ -1,8 +1,9 @@
 """The class method `read_destination_schema` reads the Nautobot schema from its OpenAPI document.
 
-No Nautobot instance was used, and no public one was read. The document is the one that spec 002 wrote by hand in the
-shape that drf-spectacular generates for Nautobot 3.3 (`/api/swagger.json`); its `info.x-recorded` says so. No test
-reads a live system.
+The document is the one that a local Nautobot 3.3.0 (`networktocode/nautobot:3.3.0-py3.12`) served at
+`/api/swagger.json` on 2026-12-10, cut down to the endpoints of the `nautobot-v2_to_infrahub` example of Sync
+(`development/trim_openapi.py`). Nautobot writes its paths without `/api` (`servers: [{"url": "/api"}]`). No test reads
+a live system.
 """
 
 from __future__ import annotations
@@ -22,7 +23,17 @@ from infrahub_sync.runtime_schema.domain import normalize_destination_schema
 from infrahub_sync.runtime_schema.models import build_runtime_models
 from infrahub_sync_nautobot.adapter import NautobotAdapter, NautobotModel
 
-DOCUMENT = Path(__file__).parent / "fixtures" / "nautobot-handwritten-openapi.json"
+DOCUMENT = Path(__file__).parent / "fixtures" / "nautobot-3.3.0-openapi.json"
+EXAMPLE_ENDPOINTS = [
+    # The endpoints of `examples/nautobot-v2_to_infrahub/config.yml` of Sync, as its mapping entries name them.
+    "extras.tags", "extras.roles", "extras.statuses", "tenancy.tenant-groups", "tenancy.tenants",
+    "dcim.location-types", "dcim.locations", "dcim.racks", "dcim.manufacturers", "dcim.platforms",
+    "dcim.device-types", "dcim.devices", "circuits.providers", "circuits.provider-networks", "circuits.circuit-types",
+    "circuits.circuits", "ipam.namespaces", "ipam.route-targets", "ipam.vrfs", "ipam.vlan-groups", "ipam.vlans",
+    "ipam.prefixes", "ipam.ip-addresses", "dcim.interfaces", "dcim.front-ports", "dcim.rear-ports",
+]  # fmt: skip
+PLUGIN_ENDPOINT = "plugins.bgp.autonomous-systems"
+"""The example's endpoint of the BGP app, which the recorded Nautobot does not have installed."""
 URL = "https://nautobot.example.invalid"
 TOKEN = "placeholder-token"  # noqa: S105 - a test value
 
@@ -43,6 +54,8 @@ def _data() -> dict[str, Any]:
                     {"name": "asn", "mapping": "asn"},
                     {"name": "status", "mapping": "status", "reference": "BuiltinStatus"},
                     {"name": "parent", "mapping": "parent", "reference": "LocationGeneric"},
+                    {"name": "location_type", "mapping": "location_type", "reference": "ChoiceLocationType"},
+                    {"name": "tags", "mapping": "tags", "reference": "BuiltinTag"},
                 ],
             },
             {
@@ -50,6 +63,33 @@ def _data() -> dict[str, Any]:
                 "mapping": "extras.statuses",
                 "identifiers": ["name"],
                 "fields": [{"name": "name", "mapping": "name"}],
+            },
+            {
+                "name": "ChoiceLocationType",
+                "mapping": "dcim.location-types",
+                "identifiers": ["name"],
+                "fields": [{"name": "name", "mapping": "name"}, {"name": "nestable", "mapping": "nestable"}],
+            },
+            {
+                "name": "BuiltinTag",
+                "mapping": "extras.tags",
+                "identifiers": ["name"],
+                "fields": [{"name": "name", "mapping": "name"}, {"name": "color", "mapping": "color"}],
+            },
+            {
+                "name": "OrganizationManufacturer",
+                "mapping": "dcim.manufacturers",
+                "identifiers": ["name"],
+                "fields": [{"name": "name", "mapping": "name"}],
+            },
+            {
+                "name": "ChoiceDeviceType",
+                "mapping": "dcim.device_types",
+                "identifiers": ["model", "manufacturer"],
+                "fields": [
+                    {"name": "model", "mapping": "model"},
+                    {"name": "manufacturer", "mapping": "manufacturer", "reference": "OrganizationManufacturer"},
+                ],
             },
         ],
     }
@@ -114,15 +154,27 @@ def test_sync_normalizes_the_snapshot_and_builds_a_model_for_each_kind(monkeypat
         snapshot=normalize_destination_schema(snapshot), configuration=SyncConfig(**_data()), model_base=NautobotModel
     )
 
-    assert sorted(snapshot) == ["BuiltinStatus", "LocationGeneric"]
-    assert sorted(models) == ["BuiltinStatus", "LocationGeneric"]
-    assert snapshot["LocationGeneric"]["relationships"]["status"]["optional"] is False
-    assert snapshot["LocationGeneric"]["attributes"]["asn"]["kind"] == "Number"
+    names = sorted(entry["name"] for entry in _data()["schema_mapping"])
+    assert sorted(snapshot) == names
+    assert sorted(models) == names
+    location = snapshot["LocationGeneric"]
+    assert location["human_friendly_id"] == ["name__value"]
+    assert location["relationships"]["status"]["optional"] is False
+    assert location["relationships"]["location_type"]["optional"] is False
+    assert location["relationships"]["tags"]["cardinality"] == "many"
+    assert location["attributes"]["asn"]["kind"] == "Number"
+    assert snapshot["ChoiceLocationType"]["attributes"]["nestable"]["kind"] == "Boolean"
 
 
 @pytest.mark.parametrize(
     ("mapping", "kept"),
-    [("dcim.locations", True), ("dcim/locations", True), ("dcim.unknown", False)],
+    [
+        *[(endpoint, True) for endpoint in EXAMPLE_ENDPOINTS],
+        (PLUGIN_ENDPOINT, False),
+        ("dcim.location_types", True),  # pynautobot turns `_` into `-`, as the source reads it
+        ("dcim/locations", True),
+        ("dcim.unknown", False),
+    ],
 )
 def test_a_mapping_names_the_endpoint_as_pynautobot_does(
     monkeypatch: pytest.MonkeyPatch, mapping: str, *, kept: bool

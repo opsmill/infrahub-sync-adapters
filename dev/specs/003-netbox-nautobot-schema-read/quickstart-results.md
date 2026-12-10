@@ -1,4 +1,6 @@
-# Quickstart results: the NetBox schema read against a local NetBox
+# Quickstart results: the NetBox and Nautobot schema read against local instances
+
+# NetBox
 
 Run on 2026-12-10 between 12:10 and 12:30 (+01:00). Every request was a GET. Nothing was written to NetBox.
 
@@ -50,11 +52,52 @@ Python 3.12 and later, has the same code.
 `GET /api/schema/?format=json` answers 200 without an `Authorization` header: the document is public. With a wrong
 token, the later checks answered 403, whatever the token scheme (`Token` or `Bearer`).
 
-The first check, a few minutes after NetBox started, answered 200 to every wrong token. It was not repeated with the
-same result, and its cause is not known.
+The first check, a few minutes after NetBox started, answered 200 to every wrong token. The later checks did not repeat
+it. This is unexplained: the cause was not found before the NetBox was removed. The Nautobot run below did not show the
+same pattern.
 
-## Nautobot
+# Nautobot
 
-No Nautobot instance was started, and no public Nautobot instance was read. The Nautobot tests read a document written
-by hand in the shape of Nautobot 3.3 (spec 002). An attempt to generate the document of Nautobot 3.3.0 from its Python
-package (`nautobot-server spectacular`) stopped because the command needs a database.
+Run on 2026-12-10 between 12:40 and 12:50 (+01:00), after the product owner allowed a local Nautobot. Every request was
+a GET. Nothing was written to Nautobot, and no public Nautobot was read.
+
+## The Nautobot that was read
+
+- A disposable Compose project `nautobot-003-read`, outside both repositories: `networktocode/nautobot:3.3.0-py3.12`,
+  `postgres:16-alpine` and `redis:7-alpine`, with the port bound to `127.0.0.1:8094`. The image created the superuser
+  and its token from environment variables with placeholder values. No dataset was loaded.
+- `/api/status/` answered `nautobot-version: 3.3.0` and `API-Version: 3.3`; the document states
+  `info.version: 3.3.0 (3.3)`.
+- Removed at the end with `docker compose down --volumes` (containers, volume and network), together with the Compose
+  file, the downloaded document and the pulled Nautobot image.
+
+## The document
+
+- `GET /api/swagger.json` answered 18 305 885 bytes, 485 paths. It is the fixture
+  `adapters/nautobot/tests/fixtures/nautobot-3.3.0-openapi.json`, cut to the 26 endpoints of the
+  `nautobot-v2_to_infrahub` example of Sync (26 paths, 156 components). It replaces the document written by hand.
+- Nautobot writes its paths without `/api`, and states `servers: [{"url": "/api"}]`. The document written by hand had
+  `/api` in its paths. The reader matches the end of each path, so it finds both.
+- Nautobot 3.3 states `latitude` of a location as a string with `format: decimal`, which the reader reads as `Text`.
+
+## The token requirement and the redirect
+
+| Request | Answer (two rounds, same result) |
+|---|---|
+| `GET /api/swagger.json` without a token | 403 |
+| with the right token | 200 |
+| with a wrong token | 403 |
+| `GET /api/docs/?format=openapi`, redirect not followed | 301, `Location: /api/swagger.json` |
+
+`pynautobot.Api.openapi()` (pynautobot 2.7.2) sent `GET /api/docs/?format=openapi` (301) and then
+`GET /api/swagger.json` (200), both with the token. With a wrong token it raised `pynautobot.core.query.RequestError`
+(403).
+
+## Result of `NautobotAdapter.read_destination_schema(package, None)`
+
+| Configuration | Result |
+|---|---|
+| The destination configuration of `tests/test_nautobot_destination_schema.py` | 6 kinds: BuiltinStatus, BuiltinTag, ChoiceDeviceType, ChoiceLocationType, LocationGeneric, OrganizationManufacturer. Sync built the same 6 runtime models. |
+| One mapping entry for each endpoint of the example (26, and the BGP app's `plugins.bgp.autonomous-systems`) | 26 kinds. `plugins.bgp.autonomous-systems` gave none: the BGP app is not installed in the image. |
+| A wrong token, twice | `DestinationSchemaReadError`, reason `forbidden`, both times |
+| Nothing listens at the address (port 8099) | `DestinationSchemaReadError`, reason `unreachable` |

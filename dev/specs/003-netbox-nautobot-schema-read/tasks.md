@@ -21,7 +21,7 @@ No task pushes the branch or opens a pull request.
 - [X] T004 [P] Add `infrahub-sync-djangorestapi` and the two `directory` sources to `adapters/netbox/pyproject.toml` and lock
 - [X] T005 [P] The same in `adapters/nautobot/pyproject.toml`
 - [X] T006 Record `adapters/netbox/tests/fixtures/netbox-4.7.1-openapi.json` from the local NetBox, cut to the 18 endpoints of the NetBox example
-- [X] T007 Copy `nautobot-handwritten-openapi.json` from `adapters/djangorestapi/tests/fixtures/` to `adapters/nautobot/tests/fixtures/`
+- [X] T007 Record `adapters/nautobot/tests/fixtures/nautobot-3.3.0-openapi.json` from a local Nautobot 3.3.0, cut to the 26 endpoints of the Nautobot example of Sync (it replaced the copy of the document written by hand for spec 002)
 
 ## Phase 3: User Stories 1 and 3 - NetBox (tests first)
 
@@ -45,4 +45,5 @@ No task pushes the branch or opens a pull request.
 
 - [X] T017 The six suites, and `ruff check`, `ruff format --check` and `ty check` in `netbox` and `nautobot`
 - [X] T018 Run `read_destination_schema` against a local NetBox, record `quickstart-results.md`, then `invoke netbox.destroy`
-- [X] T019 Run `adapter-release lock`, `test` and `plan` against the Sync checkout: the `netbox` and `nautobot` locks do not change, and their tests pass on Python 3.11, 3.12 and 3.13. The `djangorestapi` lock of `main` changes (plan, "Open points"); it was restored, not committed
+- [X] T019 Run `adapter-release lock`, `test` and `plan` against the Sync checkout: the `netbox` and `nautobot` locks do not change, and their tests pass on Python 3.11, 3.12 and 3.13. The `djangorestapi` lock of `main` changed; commit `7bffa77` holds the lock that the release tool writes
+- [X] T020 Run `read_destination_schema` against a local Nautobot 3.3.0, check the token requirement and the redirect of `docs/?format=openapi`, record `quickstart-results.md`, then remove the Compose project, its volume, its files and the image
