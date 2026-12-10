@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 import pynetbox
 import structlog
 from diffsync import Adapter, DiffSyncModel
+from infrahub_sync_djangorestapi.openapi import OpenApiSchemaReadMixin
 from requests import Session
 
 from infrahub_sync import (
@@ -26,9 +27,50 @@ logger = structlog.get_logger(__name__)
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from infrahub_sync.configuration.models import ConfigurationPackage
 
-class NetboxAdapter(DiffSyncMixin, Adapter):
+
+def endpoint_path(mapping: str) -> str:
+    """Return the path below `/api/` of the endpoint that `mapping` names, as pynetbox builds it.
+
+    The source reads `dcim.device_types` as `client.dcim.device_types`, which pynetbox sends to
+    `/api/dcim/device-types/`: each segment after a dot is a part of the path, with `_` written `-`
+    (`pynetbox.core.endpoint.Endpoint`). A mapping written as a path, such as `dcim/device-types`, gives the same path.
+    """
+    return "/".join(segment.replace("_", "-") for segment in mapping.replace("/", ".").split("."))
+
+
+def with_endpoint_paths(package: ConfigurationPackage) -> ConfigurationPackage:
+    """Return `package` with the `mapping` of each schema mapping entry written as the path of its endpoint."""
+    configuration = package.configuration
+    entries = [
+        entry.model_copy(update={"mapping": endpoint_path(entry.mapping)}) if entry.mapping else entry
+        for entry in configuration.schema_mapping
+    ]
+    return package.model_copy(update={"configuration": configuration.model_copy(update={"schema_mapping": entries})})
+
+
+class NetboxAdapter(OpenApiSchemaReadMixin, DiffSyncMixin, Adapter):
+    """The NetBox adapter: a source, and the class method `read_destination_schema` that reads the NetBox schema.
+
+    The schema read is that of the `djangorestapi` adapter: one GET of `<url>/api/schema/?format=json` with the token in
+    `Authorization: Token <token>`, with its timeout and its error reasons. It does not use `pynetbox.Api.openapi()`,
+    which sends no token and one more request to read the API version
+    (`dev/specs/003-netbox-nautobot-schema-read/plan.md`).
+    """
+
     type = "Netbox"
+
+    @classmethod
+    def read_destination_schema(cls, package: ConfigurationPackage, branch: str | None) -> dict[str, Any]:
+        """Read the destination schema snapshot of `package` from the OpenAPI document of NetBox.
+
+        The mapping entries name their endpoints as the source does (`dcim.sites`); the reader finds them by path.
+
+        Raises:
+            DestinationSchemaReadError: for any failure, with the short reason of the `djangorestapi` reader.
+        """
+        return super().read_destination_schema(with_endpoint_paths(package), branch)
 
     def __init__(self, target: str, adapter: SyncAdapter, config: SyncConfig, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)

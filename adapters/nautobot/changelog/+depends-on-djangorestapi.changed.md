@@ -1,0 +1,1 @@
+The Nautobot adapter now depends on the `djangorestapi` adapter of this repository, which depends on `genericrestapi`. Its lock records both as `directory` sources, so installing this version needs a Sync version that accepts a dependency on another adapter of this repository.
