@@ -1,0 +1,34 @@
+adapters/webex/changelog/+no-environment-credentials.removed.md
+  s_fdbba3ff69a093::t_979ca37383b621 1
+adapters/webex/tests/test_webex_registered_credentials.py
+  s_fdbba3ff69a093::t_cd25a4707fd083 1,5,11,58,60-65,73-85,156,170-171,182,201,256-259,262-265,267-290,293-297,299-306,309
+  s_fdbba3ff69a093::t_ef967e6383cd23 12,56-57,59,66-68,70-71
+adapters/webex/infrahub_sync_webex/client.py
+  s_fdbba3ff69a093::t_b9c4a0017db07c 18,36,40,45,50-52,57,67-68,70-74,80-82,87,91,93-95,98,101-102,105,117,120,133,135,148,211,216-217,219,231
+  s_fdbba3ff69a093::t_fd2d699e01b545 88
+adapters/webex/README.md
+  s_fdbba3ff69a093::t_916158a0104475 111
+  s_fdbba3ff69a093::t_2d92b9d0188b61 28-29,37,40-58,60-61,72-75,78,84-93,102,107-109,113-114,116-118,124-125
+adapters/webex/tests/test_webex.py
+  s_fdbba3ff69a093::t_54050421a2689a 34-35,39
+adapters/webex/tests/test_webex_client.py
+  s_fdbba3ff69a093::t_68f8d8368ea078 19-25,38-39,59,67-68,81,94,107,117,129,136,145,153,161,176,183,192,196-197,199-203,213,218,242,256,259,265-276,279-282,286,288-289,303,321,328,340,348,358,370,380,391-392,407,416,418,421,441,460,468,480,500,507,517,524
+adapters/webex/infrahub_sync_webex/adapter.py
+  s_fdbba3ff69a093::t_58a45ea10c2305 74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5f729a4806415c861bb1ddfc8f45bb505469d446",
+  "prompts": {},
+  "sessions": {
+    "s_fdbba3ff69a093": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d6787aa-796a-41d4-add1-3eec1cdb1a3d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
