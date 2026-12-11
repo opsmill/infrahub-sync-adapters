@@ -1,4 +1,4 @@
-"""Ambient `CISCO_APIC_VERIFY` precedence against a declared `verify` setting.
+"""The declared `verify` setting decides the TLS verification; `CISCO_APIC_VERIFY` of the environment is ignored.
 
 The ACI declaration left the Sync package with its module (spec 031, T068): a registered run reads it
 from the installed adapter. The registered case here reads the declaration of this project.
@@ -67,18 +67,15 @@ def _create_client(monkeypatch: pytest.MonkeyPatch, *, env_value: str | None, de
 @pytest.mark.parametrize(
     ("env_value", "declared_verify", "expected"),
     [
-        # Unset: the declared setting is authoritative.
+        # The declared setting decides, whatever the environment holds.
         (None, False, False),
         (None, True, True),
-        # Empty: falls through to the declared setting rather than enabling verification.
         ("", False, False),
         ("", True, True),
-        # A real falsy value in the environment overrides a declared True.
-        ("false", True, False),
-        ("0", True, False),
-        ("no", True, False),
-        # A real truthy value in the environment overrides a declared False.
-        ("true", False, True),
+        ("false", True, True),
+        ("0", True, True),
+        ("no", True, True),
+        ("true", False, False),
         # A non-string declared setting (not just str/bool) still normalizes via bool().
         (None, 0, False),
         (None, 1, True),
@@ -94,7 +91,7 @@ def test_verify_precedence(
     declared_verify: object,
     expected: bool,  # noqa: FBT001 - one parametrized dimension of the resolved flag.
 ) -> None:
-    """Resolve the `verify` flag for each ambient env / declared setting combination."""
+    """Resolve the `verify` flag for each environment value and declared setting."""
     assert _create_client(monkeypatch, env_value=env_value, declared_verify=declared_verify) is expected
 
 
@@ -172,13 +169,9 @@ def test_registered_verify_reaches_http_request(
         client.session.close()
 
 
-@pytest.mark.parametrize(("env_value", "expected"), [(None, True), ("", True), ("false", False), ("true", True)])
-def test_direct_omitted_verify(
-    monkeypatch: pytest.MonkeyPatch,
-    env_value: str | None,
-    expected: bool,  # noqa: FBT001 - expected verification flag.
-) -> None:
-    """Direct use keeps the secure default and non-empty environment override."""
+@pytest.mark.parametrize("env_value", [None, "", "false", "true"])
+def test_direct_omitted_verify(monkeypatch: pytest.MonkeyPatch, env_value: str | None) -> None:
+    """Direct use without a declared `verify` keeps the secure default, whatever the environment holds."""
     if env_value is None:
         monkeypatch.delenv("CISCO_APIC_VERIFY", raising=False)
     else:
@@ -186,6 +179,6 @@ def test_direct_omitted_verify(
     with warnings.catch_warnings():
         client = object.__new__(AciAdapter)._create_aci_client(SyncAdapter(name="aci", settings=dict(BASE_SETTINGS)))
     try:
-        assert client.verify is expected
+        assert client.verify is True
     finally:
         client.session.close()

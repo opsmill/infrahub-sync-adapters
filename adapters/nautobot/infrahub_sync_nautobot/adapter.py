@@ -95,8 +95,8 @@ class NautobotAdapter(DiffSyncMixin, Adapter):
 
     def _create_nautobot_client(self, adapter: SyncAdapter) -> pynautobot.api:
         settings = adapter.settings or {}
-        url = select_runtime_credential(settings, "url", ("NAUTOBOT_ADDRESS", "NAUTOBOT_URL"))
-        token = select_runtime_credential(settings, "token", ("NAUTOBOT_TOKEN",))
+        url = select_runtime_credential(settings, "url", ())  # the settings only, never the environment
+        token = select_runtime_credential(settings, "token", ())
         verify_ssl = settings.get("verify_ssl", True)
 
         if not url or not token:

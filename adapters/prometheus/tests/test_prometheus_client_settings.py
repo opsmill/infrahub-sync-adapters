@@ -1,9 +1,8 @@
 """The client that the adapter builds carries the address and the credentials of its settings.
 
 Moved from `tests/configuration/test_registered_adapter_authority.py` of the Sync repository, where it
-built the Prometheus module of the Sync package. In a registered run, the settings are the whole
-authority: the adapter reads no variable of the worker for an address or a credential. Without the
-mark of a registered run, the variables of the environment come first, as in Sync 2.
+built the Prometheus module of the Sync package. The settings are the whole authority, in a registered
+run and in direct use: the adapter reads no variable of the environment for an address or a credential.
 """
 
 from __future__ import annotations
@@ -82,13 +81,13 @@ def test_a_registered_run_without_a_url_in_its_settings_is_refused(mode: str) ->
 
 
 @pytest.mark.parametrize("mode", sorted(MODES))
-def test_without_the_mark_of_a_registered_run_the_environment_comes_first(mode: str) -> None:
+def test_direct_use_builds_the_client_from_its_settings_only(mode: str) -> None:
     adapter = _adapter("source", {**SETTINGS, "mode": mode})
 
     assert _client_values(adapter) == {
-        "url": "https://ambient-prometheus.invalid",
-        "username": "ambient-user",
-        "password": "ambient-pass",
-        "token": "ambient-token",
-        "authorization": "Bearer ambient-token",
+        "url": "https://registered-prometheus.invalid",
+        "username": "registered-user",
+        "password": "registered-pass",
+        "token": "registered-token",
+        "authorization": "Bearer registered-token",
     }

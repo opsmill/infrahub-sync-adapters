@@ -378,15 +378,15 @@ class PrometheusAdapter(DiffSyncMixin, Adapter):
 
         # Auth (both modes)
         self.auth_method = settings.get("auth_method", "none")
-        self.username = select_runtime_credential(settings, "username", ("PROM_USERNAME",))
-        self.password = select_runtime_credential(settings, "password", ("PROM_PASSWORD",))
-        self.api_token = select_runtime_credential(settings, "token", ("PROM_TOKEN",))
+        self.username = select_runtime_credential(settings, "username", ())  # the settings only, never the environment
+        self.password = select_runtime_credential(settings, "password", ())
+        self.api_token = select_runtime_credential(settings, "token", ())
         self.headers = settings.get("headers", {})
 
         # URL/endpoint
-        self.url = select_runtime_credential(settings, "url", ("PROM_URL", "PROM_ADDRESS"))
+        self.url = select_runtime_credential(settings, "url", ())
         if not self.url:
-            msg = "Prometheus 'url' must be specified in settings.url (or PROM_URL)."
+            msg = "Prometheus 'url' must be specified in settings.url."
             raise ValueError(msg)
 
         if self.mode == "scrape":

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any, ClassVar
 
@@ -25,7 +24,7 @@ from infrahub_sync import (
 )
 from infrahub_sync.adapters.references import peer_unique_id, peer_unique_ids, reference_is_required
 from infrahub_sync.adapters.utils import get_value
-from infrahub_sync.configuration.credentials import is_registered_context, select_runtime_credential
+from infrahub_sync.configuration.credentials import select_runtime_credential
 
 if TYPE_CHECKING:
     from requests.cookies import RequestsCookieJar
@@ -208,21 +207,16 @@ class AciAdapter(DiffSyncMixin, Adapter):
         AciModel.set_device_mapping(self.device_mapping)
 
     def _create_aci_client(self, adapter: SyncAdapter) -> AciApiClient:
-        """Build the ACI client with environment-first settings and safe TLS defaults."""
+        """Build the ACI client from the settings only, never the environment, with safe TLS defaults."""
         settings = adapter.settings or {}
-        url = select_runtime_credential(settings, "url", ("CISCO_APIC_URL",))
-        username = select_runtime_credential(settings, "username", ("CISCO_APIC_USERNAME",))
-        password = select_runtime_credential(settings, "password", ("CISCO_APIC_PASSWORD",))
-        # Direct use prefers an explicit env var for verify; allow boolean or string values.
-        # An empty env value falls through to the declared setting. This is env-first,
-        # matching select_runtime_credential and this function's own url/username/password
-        # reads. A registered package's declared setting is never overridden.
-        verify_raw = None if is_registered_context(settings) else os.environ.get("CISCO_APIC_VERIFY")
-        if not verify_raw:
-            verify_raw = settings.get("verify", True)
-            if verify_raw is None:
-                # A declared `verify: null` is "unset", not "disabled"; keep the secure default.
-                verify_raw = True
+        url = select_runtime_credential(settings, "url", ())
+        username = select_runtime_credential(settings, "username", ())
+        password = select_runtime_credential(settings, "password", ())
+        # `verify` may be a boolean or a string such as "false".
+        verify_raw = settings.get("verify", True)
+        if verify_raw is None:
+            # A declared `verify: null` is "unset", not "disabled"; keep the secure default.
+            verify_raw = True
         verify = verify_raw.lower() not in ("0", "false", "no") if isinstance(verify_raw, str) else bool(verify_raw)
         api_endpoint = settings.get("api_endpoint", "api")  # Default endpoint, change if necessary
 

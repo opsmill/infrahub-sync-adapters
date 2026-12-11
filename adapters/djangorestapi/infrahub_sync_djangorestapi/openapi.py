@@ -460,15 +460,14 @@ REGISTERED_CONTEXT = "_infrahub_sync_registered_context"
 
 
 def _runtime_value(settings: Mapping[str, Any], name: str) -> str | None:
-    """Resolve a setting as the runtime client does: `select_runtime_credential` with the adapter's variable names.
+    """Resolve a setting as the runtime client does: from the settings only, never from the environment.
 
     The schema read always reads a registered configuration package, so `read_destination_schema` marks its settings
     as registered: the settings are then the whole authority, and no worker environment variable is read, as in a run
     (`infrahub_sync/configuration/runtime.py` sets the same mark). Otherwise the stored credential's token could be
     sent to an address taken from the worker's environment.
     """
-    names = settings.get(f"{name}_env_vars") or ()
-    value = select_runtime_credential(settings, name, tuple(str(item) for item in names))
+    value = select_runtime_credential(settings, name, ())
     return value or None
 
 
@@ -517,8 +516,7 @@ class OpenApiSchemaReadMixin:
     """The address of the document, below the API path."""
     schema_document_params: ClassVar[dict[str, str]] = {"format": "json"}
     schema_default_settings: ClassVar[dict[str, Any]] = {"api_endpoint": "/api", "auth_method": "token"}
-    """The settings that the read uses when the destination block does not set them, including the
-    `url_env_vars`, `token_env_vars`, `username_env_vars` and `password_env_vars` of the runtime client."""
+    """The settings that the read uses when the destination block does not set them."""
 
     @classmethod
     def read_destination_schema(cls, package: SyncConfiguration, branch: str | None) -> dict[str, Any]:

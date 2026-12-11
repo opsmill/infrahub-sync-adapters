@@ -39,8 +39,8 @@ class NetboxAdapter(DiffSyncMixin, Adapter):
 
     def _create_netbox_client(self, adapter: SyncAdapter) -> pynetbox.api:
         settings = adapter.settings or {}
-        url = select_runtime_credential(settings, "url", ("NETBOX_ADDRESS", "NETBOX_URL"))
-        token = select_runtime_credential(settings, "token", ("NETBOX_TOKEN",))
+        url = select_runtime_credential(settings, "url", ())  # the settings only, never the environment
+        token = select_runtime_credential(settings, "token", ())
         verify_ssl = settings.get("verify_ssl", True)
 
         if not url or not token:

@@ -5,10 +5,9 @@ built the Peering Manager module of the Sync package (spec 031, T066). The adapt
 defaults to the settings and hands them to the `djangorestapi` adapter, which builds
 the client that writes and reads every page (`infrahub_sync_djangorestapi.http_client.HttpApiClient`).
 
-In a registered run, the settings are the whole authority: the adapter reads no variable of the worker
-for an address or a credential. Without the mark of a registered run, the variables of the
-environment come first, as in Sync 2: the `PEERING_MANAGER_*` names, then the settings. The bare
-names `URL`, `ADDRESS`, `TOKEN`, `USERNAME` and `PASSWORD` are never read.
+The settings are the whole authority, in a registered run and in direct use: the adapter reads no variable
+of the environment for an address or a credential, neither the `PEERING_MANAGER_*` names nor the bare
+names `URL`, `ADDRESS`, `TOKEN`, `USERNAME` and `PASSWORD`.
 """
 
 from __future__ import annotations
@@ -72,7 +71,7 @@ def test_a_registered_run_builds_the_client_from_its_settings_only(
     ]
 
 
-def test_without_the_mark_of_a_registered_run_the_environment_comes_first(
+def test_direct_use_builds_the_client_from_its_settings_only(
     clients: list[dict[str, Any]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     for name, value in AMBIENT.items():
@@ -81,7 +80,7 @@ def test_without_the_mark_of_a_registered_run_the_environment_comes_first(
     _adapter(dict(SETTINGS))
 
     assert [_observed(call) for call in clients] == [
-        {"url": "https://ambient-peering.invalid", "token": "ambient-token"}
+        {"url": "https://registered-peering.invalid", "token": "registered-token"}
     ]
 
 
@@ -127,10 +126,10 @@ def test_registered_basic_authentication_wins_over_the_bare_names(
 
 @pytest.mark.parametrize("auth_method", ["token", "basic"])
 @pytest.mark.parametrize("environment", ["declared", "namespaced", "alias", "bare"])
-def test_the_adapter_reads_only_its_own_names_of_the_environment(
+def test_the_adapter_reads_no_name_of_the_environment(
     clients: list[dict[str, Any]], monkeypatch: pytest.MonkeyPatch, auth_method: str, environment: str
 ) -> None:
-    """Declared values survive the bare names; the `PEERING_MANAGER_*` names take precedence."""
+    """Declared values survive the bare names and the `PEERING_MANAGER_*` names."""
     settings = {
         "url": "https://declared-rest.invalid",
         "auth_method": auth_method,
@@ -151,7 +150,7 @@ def test_the_adapter_reads_only_its_own_names_of_the_environment(
 
     adapter, block = _adapter(dict(settings))
 
-    prefix = "namespaced" if environment in {"namespaced", "alias"} else "declared"
+    prefix = "declared"
     assert len(clients) == 1
     assert clients[0]["base_url"] == f"https://{prefix}-rest.invalid/api"
     if auth_method == "token":
@@ -160,5 +159,4 @@ def test_the_adapter_reads_only_its_own_names_of_the_environment(
         assert clients[0]["username"] == f"{prefix}-user"
         assert clients[0]["password"] == f"{prefix}-password"
     assert block.settings == settings
-    assert adapter.settings["username_env_vars"] == ["PEERING_MANAGER_USERNAME"]
-    assert adapter.settings["password_env_vars"] == ["PEERING_MANAGER_PASSWORD"]
+    assert not any(name.endswith("_env_vars") for name in adapter.settings)

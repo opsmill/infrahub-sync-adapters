@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 from typing import Any, ClassVar, cast
 
 import structlog
@@ -15,7 +14,7 @@ from infrahub_sync import (
     SyncConfig,
 )
 from infrahub_sync.adapters.utils import build_mapping
-from infrahub_sync.configuration.credentials import declared_settings, is_registered_context
+from infrahub_sync.configuration.credentials import declared_settings
 
 logger = structlog.get_logger(__name__)
 
@@ -44,35 +43,22 @@ class IpfabricsyncAdapter(DiffSyncMixin, Adapter):
         self.config = config
 
     def _create_ipfabric_client(self, adapter: SyncAdapter) -> IPFClient:
-        registered = is_registered_context(adapter.settings or {})
         # `Any`: the settings reach the fields of `IPFClient`, which validates them.
         settings = cast("dict[str, Any]", declared_settings(adapter.settings or {}))
 
-        if registered:
-            if not settings.get("base_url") or not settings.get("auth"):
-                msg = "Both base_url and auth must be declared in the settings of the sync configuration."
-                raise ValueError(msg)
-        else:
-            if not settings.get("base_url"):
-                settings["base_url"] = os.environ.get("IPF_URL", None)
-            if not settings.get("auth"):
-                settings["auth"] = os.environ.get("IPF_TOKEN", None)
-            if not settings["base_url"] or not settings["auth"]:
-                msg = "Both url and auth must be specified! Please specify in the config or using `IPF_URL` and `IPF_TOKEN` environment variables."
-                raise ValueError(msg)
+        # The settings are the only source of the address and the token, never the environment.
+        if not settings.get("base_url") or not settings.get("auth"):
+            msg = "Both base_url and auth must be declared in the settings of the sync configuration."
+            raise ValueError(msg)
 
-        # Registered settings reach the optional client here. `IPFClient` takes `verify`,
-        # not the `verify_ssl` name used by this adapter's registered settings, so rename it;
-        # `IPFClient`'s own default for `verify` is `None`, so passing it unset is harmless.
+        # `IPFClient` takes `verify`, not the `verify_ssl` name of this adapter's settings, so rename it.
+        # `IPFClient` reads `IPF_*` variables and a `.env` file for every field left unset, so the adapter sets
+        # the ones that decide trust and data: TLS is verified unless declared otherwise, and the snapshot is
+        # the SDK default.
         verify_ssl = settings.pop("verify_ssl", None)
-        sdk_defaults: dict[str, Any] = {}
-        if registered:
-            # `IPFClient` reads `IPF_*` variables and a `.env` file for every field left
-            # unset, so a registered run sets the ones that decide trust and data: TLS is
-            # verified unless declared otherwise, and the snapshot is the SDK default.
-            verify_ssl = True if verify_ssl is None else verify_ssl
-            sdk_defaults = {"snapshot_id": "$last"}
-        return IPFClient(verify=verify_ssl, **sdk_defaults, **settings)
+        verify_ssl = True if verify_ssl is None else verify_ssl
+        settings.setdefault("snapshot_id", "$last")
+        return IPFClient(verify=verify_ssl, **settings)
 
     def list_records(self, model_name: str, element: SchemaMappingModel) -> list[dict[str, Any]]:  # noqa: ARG002
         """Fetch the rows of the mapping entry's IP Fabric table.

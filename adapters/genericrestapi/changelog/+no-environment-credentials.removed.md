@@ -1,0 +1,1 @@
+The adapter no longer reads `GENERICRESTAPI_*` variables from the environment when it runs outside a registered sync, and refuses the settings `url_env_vars`, `token_env_vars`, `username_env_vars` and `password_env_vars`. Declare `url`, `token`, `username` and `password` in the settings.

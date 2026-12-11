@@ -1,9 +1,9 @@
 """The client that the adapter builds carries the address and the credentials of its settings.
 
 Moved from `tests/configuration/test_registered_adapter_authority.py` of the Sync repository, where it
-built the ACI module of the Sync package. In a registered run, the settings are the whole authority:
-the adapter reads no variable of the worker for an address, a credential or the TLS verification.
-Without the mark of a registered run, the variables of the environment come first, as in Sync 2.
+built the ACI module of the Sync package. The settings are the whole authority, in a registered run and
+in direct use: the adapter reads no variable of the environment for an address, a credential or the TLS
+verification.
 """
 
 from __future__ import annotations
@@ -91,11 +91,11 @@ def test_a_registered_run_builds_the_client_from_its_settings_only(
     ]
 
 
-def test_without_the_mark_of_a_registered_run_the_environment_comes_first(observed: list[dict[str, object]]) -> None:
+def test_direct_use_builds_the_client_from_its_settings_only(observed: list[dict[str, object]]) -> None:
     _build("source", dict(SETTINGS))
 
     assert [_values(call) for call in observed] == [
-        {"url": "https://ambient-aci.invalid", "username": "ambient-user", "password": "ambient-pass"}
+        {"url": "https://registered-aci.invalid", "username": "registered-user", "password": "registered-pass"}
     ]
 
 
@@ -111,12 +111,13 @@ def test_a_registered_run_ignores_the_tls_verification_of_the_worker_environment
     assert [call["verify"] for call in observed] == [True, True]
 
 
-def test_direct_use_keeps_the_environment_first_tls_verification(
+def test_direct_use_ignores_the_tls_verification_of_the_environment(
     observed: list[dict[str, object]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Direct adapter use keeps its documented `CISCO_APIC_VERIFY` precedence."""
+    """`CISCO_APIC_VERIFY` cannot turn off the TLS verification of direct use either."""
     monkeypatch.setenv("CISCO_APIC_VERIFY", "false")
 
     _build("source", {**SETTINGS, "verify": True})
+    _build("source", dict(SETTINGS))
 
-    assert [call["verify"] for call in observed] == [False]
+    assert [call["verify"] for call in observed] == [True, True]
