@@ -1,0 +1,23 @@
+adapters/nautobot/tests/test_nautobot_client_settings.py
+  s_fdbba3ff69a093::t_05ab7983ad8007 4-5,78-79,81,83-85,95-96,98,100-102
+adapters/netbox/tests/test_netbox_client_settings.py
+  s_fdbba3ff69a093::t_05ab7983ad8007 4-5,40-44,53-57
+README.md
+  s_fdbba3ff69a093::t_21b6ab1e63bf30 88-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4c6b15787f0d276df27fad946bf5852ccab9e73a",
+  "prompts": {},
+  "sessions": {
+    "s_fdbba3ff69a093": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4d6787aa-796a-41d4-add1-3eec1cdb1a3d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
