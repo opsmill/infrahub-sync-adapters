@@ -71,7 +71,7 @@ class WebexAdapter(GenericrestapiAdapter):
             value = raw_value
             if isinstance(value, dict):
                 if set(value) != {"parent"} or not isinstance(value["parent"], str):
-                    msg = "Webex: query references must use env or parent with a field name"
+                    msg = "Webex: query references must use parent with a field name"
                     raise ValueError(msg)
                 value = self._field(parent, value["parent"])
             if value is None:
