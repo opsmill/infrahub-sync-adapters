@@ -1,8 +1,8 @@
 """The real `pynetbox` client that the adapter builds carries the url and the token of its settings.
 
 Moved from `tests/compose/test_source_credentials.py` of the Sync repository, where it built the
-NetBox module of the Sync package. In a registered run, the settings are the whole authority: the
-adapter reads no variable of the worker for an address or a credential. `pynetbox.api()` sends no
+NetBox module of the Sync package. The settings are the whole authority, in a registered run and in
+direct use: the adapter reads no variable of the environment for an address or a credential. `pynetbox.api()` sends no
 request, so the construction runs offline.
 """
 
@@ -37,8 +37,11 @@ def _ambient(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("NETBOX_TOKEN", AMBIENT_TOKEN)
 
 
-def test_a_registered_run_builds_the_client_from_its_settings_only() -> None:
-    settings: dict[str, object] = {"url": DECLARED_URL, "token": DECLARED_TOKEN, REGISTERED_CONTEXT: True}
+@pytest.mark.parametrize("registered", [True, False], ids=["registered", "direct"])
+def test_a_run_builds_the_client_from_its_settings_only(registered: bool) -> None:  # noqa: FBT001
+    settings: dict[str, object] = {"url": DECLARED_URL, "token": DECLARED_TOKEN}
+    if registered:
+        settings[REGISTERED_CONTEXT] = True
     config = _config(settings)
 
     adapter = NetboxAdapter(target="source", adapter=config.source, config=config)
@@ -47,8 +50,11 @@ def test_a_registered_run_builds_the_client_from_its_settings_only() -> None:
     assert adapter.client.token == DECLARED_TOKEN
 
 
-def test_a_registered_run_without_a_token_in_its_settings_is_refused() -> None:
-    settings: dict[str, object] = {"url": DECLARED_URL, REGISTERED_CONTEXT: True}
+@pytest.mark.parametrize("registered", [True, False], ids=["registered", "direct"])
+def test_a_run_without_a_token_in_its_settings_is_refused(registered: bool) -> None:  # noqa: FBT001
+    settings: dict[str, object] = {"url": DECLARED_URL}
+    if registered:
+        settings[REGISTERED_CONTEXT] = True
     config = _config(settings)
 
     with pytest.raises(ValueError, match="Both url and token must be specified"):

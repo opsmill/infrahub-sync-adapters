@@ -85,7 +85,8 @@ as Peering Manager gives.
 
 A Peering Manager destination needs `url` in its settings, and either a stored credential (`credential:` in the
 destination block) or `token` in its settings. Sync reads the destination schema from the sync configuration
-only: no adapter of this repository reads an address or a credential from the environment, so that a stored
+only: no adapter of this repository reads an address or a credential from the environment in its own code (the
+Microsoft Graph README describes what its Azure library still reads), so that a stored
 credential's token is never sent to an address taken from the worker's environment. Basic
 authentication works with `username` and `password` in the settings, not with a stored credential. NetBox and Nautobot are source adapters only; their schema read comes once Sync accepts a
 `directory` source.

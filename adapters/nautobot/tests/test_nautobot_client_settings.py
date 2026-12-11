@@ -1,8 +1,8 @@
 """The real `pynautobot` client that the adapter builds carries the url and the token of its settings.
 
 Moved from `tests/compose/test_source_credentials.py` of the Sync repository, where it built the
-Nautobot module of the Sync package. In a registered run, the settings are the whole authority: the
-adapter reads no variable of the worker for an address or a credential.
+Nautobot module of the Sync package. The settings are the whole authority, in a registered run and in
+direct use: the adapter reads no variable of the environment for an address or a credential.
 
 `pynautobot.api()` asks for the API version while it builds the client and returns no client
 without it. That one request is answered with a fixed document; any other request fails the test.
@@ -75,10 +75,14 @@ def version_requests(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str | N
     return seen
 
 
-def test_a_registered_run_builds_the_client_from_its_settings_only(
+@pytest.mark.parametrize("registered", [True, False], ids=["registered", "direct"])
+def test_a_run_builds_the_client_from_its_settings_only(
     version_requests: list[tuple[str, str | None]],
+    registered: bool,  # noqa: FBT001
 ) -> None:
-    settings: dict[str, object] = {"url": DECLARED_URL, "token": DECLARED_TOKEN, REGISTERED_CONTEXT: True}
+    settings: dict[str, object] = {"url": DECLARED_URL, "token": DECLARED_TOKEN}
+    if registered:
+        settings[REGISTERED_CONTEXT] = True
     config = _config(settings)
 
     adapter = NautobotAdapter(target="source", adapter=config.source, config=config)
@@ -88,10 +92,14 @@ def test_a_registered_run_builds_the_client_from_its_settings_only(
     assert version_requests == [(VERSION_URL, f"Token {DECLARED_TOKEN}")]
 
 
-def test_a_registered_run_without_a_token_in_its_settings_is_refused(
+@pytest.mark.parametrize("registered", [True, False], ids=["registered", "direct"])
+def test_a_run_without_a_token_in_its_settings_is_refused(
     version_requests: list[tuple[str, str | None]],
+    registered: bool,  # noqa: FBT001
 ) -> None:
-    settings: dict[str, object] = {"url": DECLARED_URL, REGISTERED_CONTEXT: True}
+    settings: dict[str, object] = {"url": DECLARED_URL}
+    if registered:
+        settings[REGISTERED_CONTEXT] = True
     config = _config(settings)
 
     with pytest.raises(ValueError, match="Both url and token must be specified"):
