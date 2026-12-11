@@ -166,7 +166,7 @@ def test_registered_ipfabric_never_falls_back_to_ambient_url_or_token(
     """A registered package that declares no IP Fabric URL or token is refused, not completed."""
     _set_ambient(monkeypatch)
 
-    with pytest.raises(ValueError, match="registered package"):
+    with pytest.raises(ValueError, match="settings of the sync configuration"):
         get_potenda_from_instance(_instance({"verify_ssl": True, REGISTERED_CONTEXT: True}), run_id="ambient")
     assert observed == []
 

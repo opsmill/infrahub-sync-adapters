@@ -50,7 +50,7 @@ class IpfabricsyncAdapter(DiffSyncMixin, Adapter):
 
         if registered:
             if not settings.get("base_url") or not settings.get("auth"):
-                msg = "Both base_url and auth must be declared in the registered package settings."
+                msg = "Both base_url and auth must be declared in the settings of the sync configuration."
                 raise ValueError(msg)
         else:
             if not settings.get("base_url"):

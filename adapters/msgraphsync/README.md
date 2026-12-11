@@ -2,8 +2,8 @@
 
 This project is the source of the `msgraphsync` source adapter, which reads users, groups and
 group membership from Microsoft Entra ID through Microsoft Graph. The recipe for an adapter project is
-[`adapters/README.md`](../README.md). The page for a user of the adapter is
-[`docs/docs/adapters/msgraphsync.mdx`](../../docs/docs/adapters/msgraphsync.mdx).
+[Build an adapter](https://github.com/opsmill/infrahub-sync/blob/feature/v3-develop/docs/docs/automate/build-an-adapter.mdx). The page for a user of the adapter is
+[`integrations/msgraph.mdx`](https://github.com/opsmill/infrahub-sync/blob/feature/v3-develop/docs/docs/integrations/msgraph.mdx).
 
 ```bash
 infrahub-sync adapters install adapters/msgraphsync --reason "Install the msgraphsync source adapter"   # from the repository root

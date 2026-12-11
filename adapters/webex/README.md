@@ -2,8 +2,8 @@
 
 This project is the source of the `webex` source adapter, which reads locations, workspaces,
 devices and other JSON resources from the Webex API with GET requests. The recipe for an adapter project
-is [`adapters/README.md`](../README.md). The page for a user of the adapter is
-[`docs/docs/adapters/webex.mdx`](../../docs/docs/adapters/webex.mdx).
+is [Build an adapter](https://github.com/opsmill/infrahub-sync/blob/feature/v3-develop/docs/docs/automate/build-an-adapter.mdx). The page for a user of the adapter is
+[`integrations/webex.mdx`](https://github.com/opsmill/infrahub-sync/blob/feature/v3-develop/docs/docs/integrations/webex.mdx).
 
 ```bash
 infrahub-sync adapters install adapters/webex --reason "Install the Webex source adapter"   # from the repository root
@@ -85,7 +85,7 @@ Facts that are a choice, and the other option:
 - **A registered run accepts `auth_method: token` only. The service app is not available.** The service
   app needs three values: the client ID, the client secret and the refresh token. A stored credential
   holds `token`, or `username` and `password`, or `username` and `token`; every other set is refused,
-  all three fields together included (`docs/docs/guides/credentials.mdx`, and the allowed sets in
+  all three fields together included ([`integrations/credentials.mdx`](https://github.com/opsmill/infrahub-sync/blob/feature/v3-develop/docs/docs/integrations/credentials.mdx), and the allowed sets in
   `infrahub_sync/product_store/models.py`). So no stored credential can fill the three settings. This is
   an open decision, because the specification of the adapter names the service app as the credential
   type for scheduled runs (`dev/specs/001-webex-adapter/spec.md`, User Story 3 and FR-004), and a
