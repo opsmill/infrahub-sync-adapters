@@ -16,7 +16,7 @@ pytest.importorskip("msgraph")
 from azure.core.exceptions import AzureError, ServiceRequestError, ServiceResponseError
 from msgraphsync_fakes import (
     CLIENT_SECRET,
-    MSGRAPH_ENV,
+    MSGRAPH_CREDENTIALS,
     TOKEN,
     FakeCredential,
     GraphRouter,
@@ -63,7 +63,7 @@ def maximum_jitter(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def make_settings(**raw: object) -> MsgraphSettings:
-    return MsgraphSettings.from_settings(raw, environ=MSGRAPH_ENV)
+    return MsgraphSettings.from_settings({**MSGRAPH_CREDENTIALS, **raw})
 
 
 def list_collection(
@@ -383,13 +383,10 @@ def test_retry_jitter_has_one_second_floor(monkeypatch: pytest.MonkeyPatch) -> N
     assert msgraphsync._retry_wait(None, 1) == pytest.approx(1.0)
 
 
-AUTH_GUIDANCE = {
-    "client_secret": ["MSGRAPH_TENANT_ID", "MSGRAPH_CLIENT_ID", "MSGRAPH_CLIENT_SECRET"],
-    "default": ["Azure CLI login (az login)", "DefaultAzureCredential"],
-}
+AUTH_GUIDANCE = {"client_secret": ["Check the settings tenant_id, client_id and client_secret."]}
 
 
-@pytest.mark.parametrize("auth", ["client_secret", "default"])
+@pytest.mark.parametrize("auth", ["client_secret"])
 def test_credential_failure_raises_authentication_error_naming_the_auth_mode(auth: str) -> None:
     router = GraphRouter()
 
@@ -406,7 +403,7 @@ def test_credential_failure_raises_authentication_error_naming_the_auth_mode(aut
 
 
 @pytest.mark.parametrize("error_cls", [ServiceRequestError, ServiceResponseError])
-@pytest.mark.parametrize("auth", ["client_secret", "default"])
+@pytest.mark.parametrize("auth", ["client_secret"])
 def test_unreachable_token_endpoint_raises_authentication_error(auth: str, error_cls: type[AzureError]) -> None:
     router = GraphRouter()
     credential = FakeCredential(error=error_cls("fake: connection refused by the token endpoint"))

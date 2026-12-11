@@ -2,7 +2,7 @@
 
 In a registered run, Sync writes the released client secret into the setting `client_secret` and
 marks the settings as registered (`infrahub_sync.configuration.runtime.resolve_runtime_instance`).
-The adapter then reads no environment variable and never builds `DefaultAzureCredential`.
+The adapter reads no environment variable, in a registered run or in direct use, and refuses `auth: default`.
 
 Every value is a fake. The tests that read Microsoft Graph use the mocked transport of
 `msgraphsync_fakes`.
@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -38,7 +37,7 @@ from infrahub_sync_msgraphsync import adapter as msgraphsync
 from infrahub_sync_msgraphsync.adapter import MsgraphConfigError, MsgraphSettings, build_credential
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Mapping
 
     from infrahub_sync.adapter_files.declaration import AdapterDeclaration
 
@@ -71,31 +70,13 @@ def without(settings: Mapping[str, Any], name: str) -> dict[str, Any]:
     return {key: value for key, value in settings.items() if key != name}
 
 
-class RefusedEnvironment:
-    """Stands for `os.environ`: any read fails the test."""
-
-    def __getattr__(self, name: str) -> object:
-        pytest.fail(f"the adapter read the environment in a registered run (os.environ.{name})")
-
-    def __getitem__(self, name: str) -> str:
-        pytest.fail(f"the adapter read the environment variable {name} in a registered run")
-
-    def __contains__(self, name: object) -> bool:
-        pytest.fail(f"the adapter looked for the environment variable {name} in a registered run")
-
-    def __iter__(self) -> Iterator[str]:
-        pytest.fail("the adapter listed the environment in a registered run")
-
-
 @pytest.fixture
 def no_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Replace the `os` module that the adapter module names with one whose `environ` refuses every read.
+    """Set the three `MSGRAPH_*` variables to the fake values of `MSGRAPH_ENV`, which differ from the settings.
 
-    The three `MSGRAPH_*` variables are also set to the fake values of `MSGRAPH_ENV`, so a read through
-    any other path would give values that differ from the settings.
+    The adapter module no longer imports `os`; a read through any path would give values that the tests refuse.
     """
     set_msgraphsync_env(monkeypatch)
-    monkeypatch.setattr(msgraphsync, "os", SimpleNamespace(environ=RefusedEnvironment()))
 
 
 class Recorder:
@@ -111,10 +92,9 @@ class Recorder:
 
 @pytest.fixture
 def azure(monkeypatch: pytest.MonkeyPatch) -> dict[str, Recorder]:
-    """Replace both Azure credential classes of the adapter module with recorders, by `auth` mode."""
-    recorders = {"client_secret": Recorder(), "default": Recorder()}
+    """Replace the Azure credential class of the adapter module with a recorder."""
+    recorders = {"client_secret": Recorder()}
     monkeypatch.setattr(msgraphsync, "ClientSecretCredential", recorders["client_secret"])
-    monkeypatch.setattr(msgraphsync, "DefaultAzureCredential", recorders["default"])
     return recorders
 
 
@@ -167,8 +147,8 @@ def test_a_registered_run_takes_the_three_values_from_the_settings() -> None:
 
 
 @pytest.mark.usefixtures("no_environment")
-def test_a_registered_run_does_not_read_the_environment_mapping_that_a_caller_passes() -> None:
-    settings = MsgraphSettings.from_settings(registered(), environ=MSGRAPH_ENV)
+def test_a_registered_run_does_not_read_the_environment() -> None:
+    settings = MsgraphSettings.from_settings(registered())
 
     assert (settings.tenant_id, settings.client_id) == (SETTING_TENANT, SETTING_CLIENT)
     assert settings.client_secret == RELEASED_SECRET
@@ -183,7 +163,7 @@ def test_a_registered_run_does_not_fill_a_missing_value_from_the_environment(mis
         MsgraphSettings.from_settings(without(registered(), missing))
 
     message = str(excinfo.value)
-    assert f"must give the setting(s): {missing}." in message
+    assert f"Declare the setting(s): {missing}." in message
     assert "MSGRAPH_" not in message
     assert RELEASED_SECRET not in message
 
@@ -195,7 +175,7 @@ def test_a_released_secret_that_is_not_text_is_missing_and_is_not_shown(value: o
         MsgraphSettings.from_settings(registered(client_secret=value))
 
     message = str(excinfo.value)
-    assert "must give the setting(s): client_secret." in message
+    assert "Declare the setting(s): client_secret." in message
     assert "12345" not in message
     assert RELEASED_SECRET not in message
 
@@ -207,7 +187,9 @@ def test_a_registered_run_refuses_an_unknown_setting_and_accepts_the_marker() ->
 
     message = str(excinfo.value)
     assert message.startswith("Unknown msgraphsync setting(s): page-size.")
-    assert message.endswith("collections, client_secret.")
+    assert message.endswith(
+        "client_secret, graph_url, page_size, timeout, max_retries, membership, select, collections."
+    )
     assert MARKER not in message
     assert RELEASED_SECRET not in message
 
@@ -233,9 +215,7 @@ def test_a_registered_run_refuses_auth_default_and_builds_no_credential(azure: d
         MsgraphSettings.from_settings(registered(auth="default"))
 
     message = str(excinfo.value)
-    assert message.startswith("auth 'default' is not available in a registered configuration package")
-    assert message.endswith("Remove the setting 'auth' from the source block and name a stored credential there.")
-    assert azure["default"].calls == []
+    assert message.startswith("auth 'default' is not available: it reads the Azure credentials of the environment.")
     assert azure["client_secret"].calls == []
 
 
@@ -246,7 +226,7 @@ def test_the_adapter_of_a_registered_run_with_auth_default_is_not_built(azure: d
     with pytest.raises(MsgraphConfigError, match="auth 'default' is not available"):
         make_adapter(config, GraphRouter())
 
-    assert azure["default"].calls == []
+    assert azure["client_secret"].calls == []
 
 
 @pytest.mark.usefixtures("no_environment")
@@ -255,7 +235,6 @@ def test_the_credential_of_a_registered_run_is_built_from_the_settings(azure: di
 
     assert isinstance(credential, FakeCredential)
     assert azure["client_secret"].calls == [(SETTING_TENANT, SETTING_CLIENT, RELEASED_SECRET)]
-    assert azure["default"].calls == []
 
 
 # --- From the package to the Graph request -------------------------------------------------------
@@ -294,7 +273,6 @@ def test_sync_releases_the_secret_into_the_setting_that_the_adapter_reads(
         "grace@example.com",
     ]
     assert azure["client_secret"].calls == [(SETTING_TENANT, SETTING_CLIENT, RELEASED_SECRET)]
-    assert azure["default"].calls == []
     assert [request.url.params["$top"] for request in router.requests_for("/users")] == ["2"]
 
 
@@ -310,29 +288,26 @@ def _employee_model() -> type[msgraphsync.MsgraphsyncModel]:
     return IdentityEmployee
 
 
-# --- Outside a registered run nothing changes ----------------------------------------------------
+# --- Direct use takes the same path -------------------------------------------------------------
 
 
-@pytest.mark.parametrize("marker", [False, "true", 1, None])
-def test_only_the_exact_marker_makes_a_run_registered(marker: object) -> None:
-    """Without the marker set to `True`, a `client_secret` setting is refused as before."""
-    with pytest.raises(MsgraphConfigError, match="Setting 'client_secret' is not accepted in the configuration file"):
-        MsgraphSettings.from_settings({**registered(), MARKER: marker}, environ=MSGRAPH_ENV)
+@pytest.mark.usefixtures("no_environment")
+@pytest.mark.parametrize("marker", [True, False, "true", 1, None])
+def test_direct_use_takes_the_values_from_the_settings_whatever_the_marker(marker: object) -> None:
+    """With or without the marker, the settings give the three values and the environment is not read."""
+    settings = MsgraphSettings.from_settings({**registered(), MARKER: marker})
 
-
-def test_outside_a_registered_run_the_environment_still_wins_over_the_settings() -> None:
-    settings = MsgraphSettings.from_settings(
-        {"tenant_id": SETTING_TENANT, "client_id": SETTING_CLIENT}, environ=MSGRAPH_ENV
+    assert (settings.tenant_id, settings.client_id, settings.client_secret) == (
+        SETTING_TENANT,
+        SETTING_CLIENT,
+        RELEASED_SECRET,
     )
-
-    assert settings.tenant_id == MSGRAPH_ENV[msgraphsync.ENV_TENANT_ID]
-    assert settings.client_id == MSGRAPH_ENV[msgraphsync.ENV_CLIENT_ID]
-    assert settings.client_secret == MSGRAPH_ENV[msgraphsync.ENV_CLIENT_SECRET]
+    assert set(MSGRAPH_ENV.values()).isdisjoint({settings.tenant_id, settings.client_id, settings.client_secret})
 
 
-def test_outside_a_registered_run_auth_default_still_builds_the_default_credential(azure: dict[str, Recorder]) -> None:
-    credential = build_credential(MsgraphSettings.from_settings({"auth": "default"}, environ={}))
+@pytest.mark.usefixtures("no_environment")
+def test_direct_use_refuses_auth_default(azure: dict[str, Recorder]) -> None:
+    with pytest.raises(MsgraphConfigError, match="auth 'default' is not available"):
+        MsgraphSettings.from_settings({"auth": "default"})
 
-    assert isinstance(credential, FakeCredential)
-    assert azure["default"].calls == [()]
     assert azure["client_secret"].calls == []

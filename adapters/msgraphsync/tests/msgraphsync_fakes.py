@@ -20,7 +20,6 @@ pytest.importorskip("msgraph")
 from azure.core.credentials import AccessToken
 from azure.core.exceptions import ClientAuthenticationError
 
-from infrahub_sync_msgraphsync import adapter as msgraphsync
 from infrahub_sync_msgraphsync.adapter import MsgraphsyncAdapter, MsgraphsyncModel
 
 if TYPE_CHECKING:
@@ -29,11 +28,19 @@ if TYPE_CHECKING:
 GRAPH_URL = "https://graph.microsoft.com/v1.0"
 TOKEN = "fake-token"  # noqa: S105 - fake value, tests check that it never appears in messages
 CLIENT_SECRET = "fake-client-secret"  # noqa: S105 - fake value
-MSGRAPH_ENV = {
-    msgraphsync.ENV_TENANT_ID: "00000000-0000-0000-0000-000000000000",
-    msgraphsync.ENV_CLIENT_ID: "11111111-1111-1111-1111-111111111111",
-    msgraphsync.ENV_CLIENT_SECRET: CLIENT_SECRET,
+MSGRAPH_CREDENTIALS = {
+    "tenant_id": "00000000-0000-0000-0000-000000000000",
+    "client_id": "11111111-1111-1111-1111-111111111111",
+    "client_secret": CLIENT_SECRET,
 }
+"""The credential settings of the fake application, which every test configuration declares."""
+AMBIENT_SECRET = "fake-ambient-secret"  # noqa: S105 - fake value, tests check that it is never read
+MSGRAPH_ENV = {
+    "MSGRAPH_TENANT_ID": "44444444-4444-4444-4444-444444444444",
+    "MSGRAPH_CLIENT_ID": "55555555-5555-5555-5555-555555555555",
+    "MSGRAPH_CLIENT_SECRET": AMBIENT_SECRET,
+}
+"""The variables that earlier versions of the adapter read, with values that differ from the settings."""
 ONE_YEAR_SECONDS = 365 * 24 * 3600
 USER_ODATA_TYPE = "#microsoft.graph.user"
 USER_CAST = "/microsoft.graph.user"
@@ -66,7 +73,7 @@ def member_record(member_id: str, odata_type: str = USER_ODATA_TYPE) -> dict[str
 
 
 def set_msgraphsync_env(monkeypatch: pytest.MonkeyPatch, **overrides: str | None) -> None:
-    """Set the three `MSGRAPH_*` variables to fake values; an override of None removes the variable."""
+    """Set the three `MSGRAPH_*` variables to fake values that the adapter must ignore; None removes one."""
     values: dict[str, str | None] = {**MSGRAPH_ENV, **overrides}
     for name, value in values.items():
         if value is None:
@@ -303,10 +310,13 @@ def make_config(
     settings: Mapping[str, Any] | None = None,
     order: Sequence[str] | None = None,
 ) -> SyncConfig:
-    """A sync configuration from an `msgraphsync` source to an `infrahub` destination."""
+    """A sync configuration from an `msgraphsync` source to an `infrahub` destination.
+
+    The source settings declare the fake credentials of `MSGRAPH_CREDENTIALS`, unless `settings` gives its own.
+    """
     return SyncConfig(
         name="from-msgraphsync-test",
-        source=SyncAdapter(name="msgraphsync", settings=dict(settings or {})),
+        source=SyncAdapter(name="msgraphsync", settings={**MSGRAPH_CREDENTIALS, **(settings or {})}),
         destination=SyncAdapter(name="infrahub", settings={"url": "http://localhost:8000"}),
         order=list(order or []),
         schema_mapping=[SchemaMappingModel(**entry) for entry in schema_mapping],

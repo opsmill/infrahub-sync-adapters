@@ -62,6 +62,7 @@ ModelT = TypeVar("ModelT", bound=MsgraphsyncModel)
 
 @pytest.fixture(autouse=True)
 def msgraphsync_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The environment holds `MSGRAPH_*` values that differ from the settings; the adapter must not read them."""
     set_msgraphsync_env(monkeypatch)
 
 
