@@ -15,8 +15,9 @@ The other projects are aci, djangorestapi, genericrestapi, ipfabricsync, msgraph
 Installing the IP Fabric adapter needs access to the urllib3-future isolation index
 (https://jawah.github.io/urllib3.future/isolation/simple/), which its lock names.
 
-The locks of `djangorestapi`, `peeringmanager` and `webex` record `genericrestapi` as a `directory` source, and the
-lock of `peeringmanager` also records `djangorestapi`, as described in "Dependencies between adapters" below. To
+The locks of `djangorestapi`, `nautobot`, `netbox`, `peeringmanager` and `webex` record `genericrestapi` as a
+`directory` source, and the locks of `nautobot`, `netbox` and `peeringmanager` also record `djangorestapi`, as
+described in "Dependencies between adapters" below. To
 install one of these adapters from a commit where its lock records such a source, you need a Sync version that accepts
 a `directory` source inside the fetched repository. No Sync
 release accepts it yet. An earlier Sync version refuses the install with the error `adapter-source-local-path`, because
@@ -87,8 +88,14 @@ A Peering Manager destination needs `url` in its settings, and either a stored c
 destination block) or `token` in its settings. Sync reads the destination schema from the configuration package,
 as a registered run reads its settings: the `PEERING_MANAGER_*` environment variables of the worker are not read for
 it, so that a stored credential's token is never sent to an address taken from the worker's environment. Basic
-authentication works with `username` and `password` in the settings, not with a stored credential. NetBox and Nautobot are source adapters only; their schema read comes once Sync accepts a
-`directory` source.
+authentication works with `username` and `password` in the settings, not with a stored credential.
+
+NetBox and Nautobot are source adapters only. From version 1.1.0, their adapter classes also have the class method
+`read_destination_schema` of `djangorestapi`, which reads the NetBox or Nautobot schema from its OpenAPI document:
+`<url>/api/schema/?format=json` for NetBox and `<url>/api/swagger.json` for Nautobot, with the token of the
+destination's stored credential. Their declarations do not state the role `destination` or `destination_schema_read`,
+so Sync does not call this method yet: Sync accepts `destination_schema_read` only with the role `destination`, and
+the write to NetBox and Nautobot is not written yet (`dev/specs/003-netbox-nautobot-schema-read/`).
 
 ## Reusing an adapter from another repository
 

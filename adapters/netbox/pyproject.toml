@@ -1,13 +1,15 @@
 [project]
 name = "infrahub-sync-netbox"
-version = "1.0.1"
-description = "NetBox source adapter of infrahub-sync."
+version = "1.1.0"
+description = "NetBox source adapter of infrahub-sync, which also reads the NetBox schema from OpenAPI."
 requires-python = ">=3.11,<3.14"
-# The dependencies list what Sync does not provide: `pynetbox`. Sync provides every other library that
+# The dependencies list what Sync does not provide: `pynetbox`, and the `djangorestapi` adapter of this repository,
+# whose OpenAPI reader gives the class method `read_destination_schema`. Sync provides every other library that
 # the adapter imports (`diffsync`, `structlog`, `requests`), so they are not dependencies of the adapter.
 # The range of `infrahub-sync` must agree with `sync_versions` in `infrahub-sync-adapter.json`.
 dependencies = [
     "infrahub-sync>=3.0.0a1,<4",
+    "infrahub-sync-djangorestapi",
     # pynetbox 7.6 is where the v2 (`nbt_`) tokens of NetBox are supported.
     "pynetbox>=7.6,<8",
 ]
@@ -18,6 +20,13 @@ dev = [
     "ruff==0.15.5",
     "ty==0.0.32",
 ]
+
+# `uv` takes `infrahub-sync-djangorestapi` and `infrahub-sync-genericrestapi` from their directories in this
+# repository, and the lock records them as `directory` sources. Not editable, and no uv workspace: both would make the
+# lock record an `editable` source, which Sync refuses.
+[tool.uv.sources]
+infrahub-sync-djangorestapi = { path = "../djangorestapi" }
+infrahub-sync-genericrestapi = { path = "../genericrestapi" }
 
 [build-system]
 requires = ["hatchling==1.33.0"]

@@ -302,11 +302,52 @@ wheels = [
 ]
 
 [[package]]
-name = "infrahub-sync-nautobot"
+name = "infrahub-sync-djangorestapi"
 version = "1.0.1"
+source = { directory = "../djangorestapi" }
+dependencies = [
+    { name = "infrahub-sync" },
+    { name = "infrahub-sync-genericrestapi" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "infrahub-sync", specifier = ">=3.0.0a1,<4" },
+    { name = "infrahub-sync-genericrestapi", directory = "../genericrestapi" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=9.0.2,<10" },
+    { name = "ruff", specifier = "==0.15.5" },
+    { name = "ty", specifier = "==0.0.32" },
+]
+
+[[package]]
+name = "infrahub-sync-genericrestapi"
+version = "1.1.0"
+source = { directory = "../genericrestapi" }
+dependencies = [
+    { name = "infrahub-sync" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "infrahub-sync", specifier = ">=3.0.0a1,<4" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=9.0.2,<10" },
+    { name = "ruff", specifier = "==0.15.5" },
+    { name = "ty", specifier = "==0.0.32" },
+]
+
+[[package]]
+name = "infrahub-sync-nautobot"
+version = "1.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "infrahub-sync" },
+    { name = "infrahub-sync-djangorestapi" },
     { name = "pynautobot" },
 ]
 
@@ -320,6 +361,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "infrahub-sync", specifier = ">=3.0.0a1,<4" },
+    { name = "infrahub-sync-djangorestapi", directory = "../djangorestapi" },
     { name = "pynautobot", specifier = ">=2.5,<3" },
 ]
 
