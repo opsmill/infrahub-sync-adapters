@@ -1,0 +1,32 @@
+---
+# Configures the labels of the repository from .github/labels.yml. Labels that the file does not name are deleted.
+name: Labels
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/labels.yml"
+      - ".github/workflows/labels.yml"
+
+permissions: {}
+
+jobs:
+  labels:
+    name: Configure the repository labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure the labels
+        uses: crazy-max/ghaction-github-labeler@092cfbf23c7572d3b5d55be3d667ede3df412e52  # v7.0.0
+        with:
+          github-token: ${{ github.token }}
+          yaml-file: .github/labels.yml

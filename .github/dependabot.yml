@@ -1,0 +1,25 @@
+---
+version: 2
+
+updates:
+  # Maintain the actions of the workflows. The workflows pin each action to a commit SHA with its version in a
+  # comment, which Dependabot updates together.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    target-branch: main
+    labels:
+      - "type/housekeeping"
+      # Action updates change no adapter, so they need no changelog fragment.
+      - "ci/skip-changelog"
+    groups:
+      all:
+        patterns:
+          - "*"
+
+  # The `uv.lock` of the adapters are not updated by Dependabot: the release workflow locks each adapter with the
+  # libraries that Sync provides held at the versions of a Sync release, so an update here would be undone, or would
+  # block the tags with "lock changed".

@@ -9,3 +9,4 @@ dist/
 .specify/workflows/runs/
 .specify/.workflow-install.lock
 .claude/settings.local.json
+.worktrees/

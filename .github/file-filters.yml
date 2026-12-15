@@ -1,0 +1,52 @@
+---
+# Read by the job `files-changed` of .github/workflows/ci.yml through opsmill/paths-filter.
+ci_config: &ci_config
+  - ".github/workflows/ci.yml"
+  - ".github/file-filters.yml"
+
+github_workflows: &github_workflows
+  - ".github/workflows/*.yml"
+
+python: &python
+  - "**/*.py"
+  - "**/pyproject.toml"
+  - "**/uv.lock"
+  - "ruff.toml"
+
+# Every file that an adapter test can read: the adapters, and the paths of SHARED_TEST_INPUTS in
+# development/adapter_release/adapter_release/changes.py.
+adapter_test_inputs: &adapter_test_inputs
+  - "adapters/**"
+  - "examples/**"
+  - "tests/**"
+  - "docs/**"
+  - "development/**"
+
+yaml: &yaml
+  - "**/*.yml"
+  - "**/*.yaml"
+  - ".yamllint.yml"
+
+markdown: &markdown
+  - "**/*.md"
+  - "**/*.mdx"
+  - ".rumdl.toml"
+
+python_all:
+  - *python
+  - *ci_config
+
+adapter_tests_all:
+  - *adapter_test_inputs
+  - *ci_config
+
+yaml_all:
+  - *yaml
+  - *ci_config
+
+markdown_all:
+  - *markdown
+  - *ci_config
+
+github_workflows_all:
+  - *github_workflows

@@ -1,0 +1,30 @@
+---
+# Sets the labels of .github/labeler.yml on each pull request, from the paths it changes. A pull request from a fork
+# gets a read-only token, so it is not labelled.
+name: Label pull requests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  label:
+    name: Label from the changed paths
+    if: github.event.pull_request.head.repo.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Set the labels
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13  # v7.0.0
+        with:
+          configuration-path: .github/labeler.yml
+          sync-labels: true

@@ -1,4 +1,4 @@
-"""Command line of the release script: `adapter-release lock|test|plan|tag`."""
+"""Command line of the release script: `adapter-release lock|test|plan|tag|changed|check-fragments|prepare|notes`."""
 
 from __future__ import annotations
 
@@ -7,6 +7,14 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from adapter_release.changes import (
+    FRAGMENT_TYPES,
+    changed_adapters,
+    dump,
+    format_releases,
+    prepare,
+    release_notes,
+)
 from adapter_release.release import (
     DEFAULT_BRANCH,
     REQUIRED_PYTHONS,
@@ -21,6 +29,8 @@ from adapter_release.release import (
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+LOCAL_COMMANDS = frozenset({"changed", "check-fragments", "prepare", "notes"})
 
 
 def parser() -> argparse.ArgumentParser:
@@ -91,7 +101,76 @@ def parser() -> argparse.ArgumentParser:
             sub.add_argument(
                 "--tags-file", type=Path, default=None, help="Write the names of the tags to push, one per line."
             )
+
+    # The commands below read the Git history and the files of `adapters/` only, so they take no `--sync`.
+    def local_command(name: str, help_text: str) -> argparse.ArgumentParser:
+        sub = commands.add_parser(name, help=help_text, description=help_text)
+        sub.add_argument(
+            "--repo",
+            type=Path,
+            default=None,
+            help="Root of this repository. By default, the Git repository of the current directory.",
+        )
+        return sub
+
+    for name, help_text in (
+        ("changed", "Print, as JSON, the adapters that the commits since the merge base of --base and HEAD change."),
+        (
+            "check-fragments",
+            "Fail when an adapter changed since the merge base of --base and HEAD has no new fragment.",
+        ),
+    ):
+        sub = local_command(name, help_text)
+        sub.add_argument(
+            "--base",
+            required=True,
+            help="A branch, tag or commit. When it is not a commit of this repository, every adapter counts as changed.",
+        )
+
+    prepare_command = local_command(
+        "prepare",
+        "Raise the version of each adapter that has changelog fragments, and of the adapters that depend on it.",
+    )
+    prepare_command.add_argument("--output", type=Path, default=None, help="Write the new versions to this JSON file.")
+
+    notes_command = local_command(
+        "notes", "Print the section of an adapter's CHANGELOG.md for a tag <name>/v<version>."
+    )
+    notes_command.add_argument("--tag", required=True, help="The tag <name>/v<version>.")
     return root
+
+
+def run_local_command(repo: Path, arguments: argparse.Namespace) -> int:
+    """Run one of the commands that need no Sync checkout."""
+    if arguments.command == "changed":
+        print(dump(changed_adapters(repo, arguments.base)), end="")
+        return 0
+    if arguments.command == "check-fragments":
+        result = changed_adapters(repo, arguments.base)
+        if result["all"]:
+            print(f"{arguments.base} is not a commit of this repository: no fragment is checked.")
+            return 0
+        for name in result["missing_fragments"]:
+            print(
+                f"adapters/{name} changed, but no changelog fragment was added under adapters/{name}/changelog/. "
+                f"Add a file <id>.<type>.md, where <type> is one of: {', '.join(FRAGMENT_TYPES)}."
+            )
+        if not result["missing_fragments"]:
+            changed = ", ".join(result["direct"]) or "none"
+            print(f"Each changed adapter has a new changelog fragment. Changed adapters: {changed}.")
+        return 1 if result["missing_fragments"] else 0
+    if arguments.command == "prepare":
+        releases = prepare(repo)
+        if arguments.output is not None:
+            arguments.output.write_text(dump([release.as_json() for release in releases]), encoding="utf-8")
+        print(format_releases(releases), end="")
+        return 0
+    notes = release_notes(repo, arguments.tag)
+    if notes is None:
+        print(f"adapter-release: the changelog has no section for {arguments.tag}.", file=sys.stderr)
+        return 1
+    print(notes, end="")
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -99,6 +178,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     arguments = parser().parse_args(argv)
     try:
         repo = arguments.repo.resolve() if arguments.repo else repository_root(Path.cwd())
+        if arguments.command in LOCAL_COMMANDS:
+            return run_local_command(repo, arguments)
         sync = arguments.sync.resolve()
         if arguments.command == "lock":
             return lock_adapters(repo, sync, arguments.output)

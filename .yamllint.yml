@@ -1,0 +1,28 @@
+---
+# Copied from opsmill/infrahub-sync, with the ignores of this repository.
+extends: default
+
+ignore: |
+  /.venv
+  **/.venv
+  # Local git worktrees of other branches; each is linted in its own checkout.
+  /.worktrees
+  # Example Sync configurations; opsmill/infrahub-sync leaves its examples out of yamllint too.
+  /examples
+  # Vendored/agentic tooling trees (spec-kit engine + agent source-of-truth +
+  # adapters). Managed by spec-kit / the agentic structure, not hand-authored
+  # here, so they follow their own formatting conventions.
+  /.specify
+  /.agents
+  /.claude
+  /.codex
+
+rules:
+  new-lines: disable
+  comments-indentation: disable
+  truthy:
+    check-keys: false
+  line-length:
+    max: 120
+    allow-non-breakable-words: true
+    allow-non-breakable-inline-mappings: false

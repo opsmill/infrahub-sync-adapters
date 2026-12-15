@@ -1,0 +1,47 @@
+---
+# Each adapter is released from its own changelog fragments, so a pull request that changes an adapter must add a
+# fragment `adapters/<name>/changelog/<id>.<type>.md` for it. A change to `genericrestapi` alone needs a fragment
+# for `genericrestapi` only: the release preparation writes the fragments of the adapters that depend on it.
+#
+# The label `ci/skip-changelog` skips the check, for a change that users do not see. The release pull request and
+# the Dependabot pull requests carry it.
+name: Changelog
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  fragments:
+    name: Changelog fragment for each changed adapter
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'ci/skip-changelog') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository with all history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Require a new fragment for each changed adapter
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          uv run --locked --project development/adapter_release adapter-release \
+            check-fragments --base "origin/${BASE_REF}"

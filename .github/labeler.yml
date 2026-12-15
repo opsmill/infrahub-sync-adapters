@@ -1,0 +1,53 @@
+---
+# Sets labels on each pull request from the paths it changes. .github/labels.yml defines the labels.
+"group/ci":
+  - changed-files:
+      - any-glob-to-any-file: [".github/**"]
+
+"type/documentation":
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "**/*.md"]
+
+"adapter/aci":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/aci/**"]
+
+"adapter/djangorestapi":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/djangorestapi/**"]
+
+"adapter/genericrestapi":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/genericrestapi/**"]
+
+"adapter/ipfabricsync":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/ipfabricsync/**"]
+
+"adapter/msgraphsync":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/msgraphsync/**"]
+
+"adapter/nautobot":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/nautobot/**"]
+
+"adapter/netbox":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/netbox/**"]
+
+"adapter/peeringmanager":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/peeringmanager/**"]
+
+"adapter/prometheus":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/prometheus/**"]
+
+"adapter/slurpitsync":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/slurpitsync/**"]
+
+"adapter/webex":
+  - changed-files:
+      - any-glob-to-any-file: ["adapters/webex/**"]

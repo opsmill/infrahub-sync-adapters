@@ -85,3 +85,49 @@ known-first-party = ["infrahub_sync", "infrahub_sync_msgraphsync"]
     "SLF001",   # Private member accessed
     "TC003",    # Path used only in annotations
 ]
+
+# `development/adapter_release` (`prepare`) raises the version from the fragment types and runs
+# `towncrier build --version <version>` in this directory; `notes` reads the section of a tag back for its release.
+[tool.towncrier]
+directory = "changelog"
+filename = "CHANGELOG.md"
+start_string = "<!-- towncrier release notes start -->\n"
+underlines = ["", "", ""]
+title_format = "## [msgraphsync - v{version}](https://github.com/opsmill/infrahub-sync-adapters/tree/msgraphsync/v{version}) - {project_date}"
+issue_format = "[#{issue}](https://github.com/opsmill/infrahub-sync-adapters/issues/{issue})"
+orphan_prefix = "+"
+
+[[tool.towncrier.type]]
+directory = "security"
+name = "Security"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "removed"
+name = "Removed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "deprecated"
+name = "Deprecated"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "added"
+name = "Added"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "changed"
+name = "Changed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "fixed"
+name = "Fixed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "housekeeping"
+name = "Housekeeping"
+showcontent = true

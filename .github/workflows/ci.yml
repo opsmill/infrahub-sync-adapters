@@ -1,0 +1,273 @@
+---
+# Checks each pull request and each push to `main`. The adapter tests run only for the adapters that the change
+# touches, and for the adapters that depend on them; see "Checks on pull requests" in README.md.
+#
+# Actions are pinned to full commit SHAs, as in release-adapters.yml. Each job gets only the permissions it needs.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RELEASE: uv run --locked --project development/adapter_release adapter-release
+  # The opsmill/infrahub-sync reference that the adapter tests import. The published wheel predates the interfaces
+  # that the tests use, so they run against a checkout. Set the repository variable SYNC_REF to change it.
+  SYNC_REF: ${{ vars.SYNC_REF || 'feature/v3-develop' }}
+  RUFF_VERSION: "0.15.5"
+  YAMLLINT_VERSION: "1.38.0"
+  RUMDL_VERSION: "0.4.2"
+  ACTIONLINT_PY_VERSION: "1.7.12.25"
+
+jobs:
+  files-changed:
+    name: Detect which files changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # opsmill/paths-filter lists the files of a pull request through the API, which a private repository allows
+      # only with this permission.
+      pull-requests: read
+    outputs:
+      ci_config: ${{ steps.changes.outputs.ci_config }}
+      python: ${{ steps.changes.outputs.python_all }}
+      adapter_tests: ${{ steps.changes.outputs.adapter_tests_all }}
+      yaml: ${{ steps.changes.outputs.yaml_all }}
+      markdown: ${{ steps.changes.outputs.markdown_all }}
+      github_workflows: ${{ steps.changes.outputs.github_workflows_all }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check for file changes
+        uses: opsmill/paths-filter@606e993d7637771dbac701ad0175afc0dca60db7  # v3.0.2
+        id: changes
+        with:
+          token: ${{ github.token }}
+          filters: .github/file-filters.yml
+
+  python-lint:
+    name: Ruff
+    if: needs.files-changed.outputs.python == 'true'
+    needs: ["files-changed"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      # The root ruff.toml holds the rules; each adapter's pyproject.toml extends it.
+      - name: Check code formatting
+        run: uvx "ruff@${RUFF_VERSION}" format --check --diff
+      - name: Run linters
+        run: uvx "ruff@${RUFF_VERSION}" check
+
+  yaml-lint:
+    name: yamllint
+    if: needs.files-changed.outputs.yaml == 'true'
+    needs: ["files-changed"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Run yamllint
+        run: uvx "yamllint@${YAMLLINT_VERSION}" -s .
+
+  markdown-lint:
+    name: rumdl
+    if: needs.files-changed.outputs.markdown == 'true'
+    needs: ["files-changed"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Run rumdl
+        run: uvx "rumdl@${RUMDL_VERSION}" check .
+
+  workflow-lint:
+    name: actionlint
+    if: needs.files-changed.outputs.github_workflows == 'true'
+    needs: ["files-changed"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      # actionlint also runs shellcheck, which the runner image provides, on each `run:` script.
+      - name: Run actionlint
+        run: uvx --from "actionlint-py@${ACTIONLINT_PY_VERSION}" actionlint
+
+  release-script:
+    name: Release script
+    if: needs.files-changed.outputs.python == 'true'
+    needs: ["files-changed"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: development/adapter_release
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Check that uv.lock is up to date
+        run: uv lock --check
+      - name: Run type checks
+        run: uv run --locked ty check
+      - name: Run the tests
+        run: uv run --locked pytest
+
+  adapters:
+    name: List the adapters to test
+    if: needs.files-changed.outputs.adapter_tests == 'true'
+    needs: ["files-changed"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      affected: ${{ steps.changed.outputs.affected }}
+    steps:
+      - name: Check out the repository with all history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      # A pull request compares with its base branch; a push compares with the commit before it. A change to the CI
+      # configuration tests every adapter: an empty base is no commit, so every adapter counts as changed.
+      - name: List the changed adapters and the adapters that depend on them
+        id: changed
+        env:
+          BASE: >-
+            ${{ needs.files-changed.outputs.ci_config != 'true'
+            && (github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before)
+            || '' }}
+        run: |
+          $RELEASE changed --base "$BASE" > changed.json
+          {
+            echo "Adapters to test:"
+            echo ""
+            echo '```json'
+            cat changed.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "affected=$(jq -c .affected changed.json)" >> "$GITHUB_OUTPUT"
+
+  adapter-tests:
+    name: ${{ matrix.adapter }} on Python ${{ matrix.python }}
+    if: needs.adapters.outputs.affected != '[]'
+    needs: ["adapters"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        adapter: ${{ fromJSON(needs.adapters.outputs.affected) }}
+        python: ["3.11", "3.12", "3.13"]
+    defaults:
+      run:
+        working-directory: adapters/${{ matrix.adapter }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out opsmill/infrahub-sync
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: opsmill/infrahub-sync
+          ref: ${{ env.SYNC_REF }}
+          path: .sync
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Check that uv.lock is up to date
+        run: uv lock --check
+      # The type check does not depend on the Python version that runs the tests, so it runs once. Like the tests,
+      # it reads Sync from the checkout, and `development/` from the repository root, which some tests import.
+      - name: Run type checks
+        if: matrix.python == '3.11'
+        run: |
+          uv run --locked ty check \
+            --extra-search-path "$GITHUB_WORKSPACE/.sync" --extra-search-path "$GITHUB_WORKSPACE"
+      - name: Run the tests against the Sync checkout
+        env:
+          PYTHON: ${{ matrix.python }}
+          PYTHONPATH: ${{ github.workspace }}/.sync
+        run: uv run --locked --python "$PYTHON" pytest
+
+  ci-gate:
+    name: CI gate
+    # Branch protection can require this one check: it fails when any job above failed or was cancelled, and passes
+    # when each job passed or was skipped because no file of its kind changed.
+    if: always()
+    needs:
+      - files-changed
+      - python-lint
+      - yaml-lint
+      - markdown-lint
+      - workflow-lint
+      - release-script
+      - adapters
+      - adapter-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check the result of each job
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          if [ "$FAILED" = "true" ]; then
+            echo "::error::At least one CI job failed or was cancelled."
+            exit 1
+          fi
+          echo "Each CI job passed or was skipped."

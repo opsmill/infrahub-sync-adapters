@@ -1,0 +1,32 @@
+# The `[tool.rumdl]` settings of opsmill/infrahub-sync, with the paths of this repository.
+[global]
+disable = [
+    "MD013",  # line length — handled by prose, not a hard limit
+    "MD014",  # dollar signs before shell commands
+    "MD024",  # duplicate headings — each release of a changelog has the same sections
+    "MD029",  # ordered-list numbering style
+    "MD033",  # inline HTML — needed for MDX/Docusaurus
+    "MD034",  # bare URLs
+    "MD045",  # image alt text
+    "MD047",  # single trailing newline
+]
+exclude = [
+    ".specify/**",
+    ".agents/**",
+    ".claude/**",
+    ".codex/**",
+    ".worktrees/**",
+    "**/.venv/**",
+    "**/.pytest_cache/**",
+    # Changelog fragments are single paragraphs that towncrier puts into a list; they have no heading.
+    "adapters/*/changelog/**",
+    # Archived spec artifacts are a historical record.
+    "dev/specs/**",
+]
+
+[MD007]
+indent = 4
+
+[per-file-ignores]
+# The page comes from the documentation of opsmill/infrahub-sync, whose relative links point to pages of that site.
+"docs/docs/reference/schema-mapping.mdx" = ["MD057"]

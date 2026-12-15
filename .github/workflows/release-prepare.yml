@@ -1,0 +1,120 @@
+---
+# Opens the release pull request of the adapters. A maintainer starts it from the Actions tab, on `main`.
+#
+# For each adapter that has changelog fragments, and each adapter that depends on one of those adapters, the
+# workflow raises the version in `pyproject.toml` and `infrahub-sync-adapter.json`, builds `CHANGELOG.md` with
+# towncrier, which deletes the fragments, and locks each adapter again for the new versions. It pushes the result to
+# the branch `release/adapters` and opens one pull request, or updates the one that is open. After the merge, the
+# workflow "Release adapters" tags the adapters and creates their GitHub releases. See "Releasing an adapter" in
+# README.md.
+#
+# The bot token pushes the branch and opens the pull request, because a pull request opened with the GITHUB_TOKEN
+# starts no checks. Only the last step receives it: the steps that run `uv`, towncrier and the release script have no
+# credentials.
+name: Prepare the adapter release
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-prepare
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RELEASE: uv run --locked --project development/adapter_release adapter-release
+  TOWNCRIER_VERSION: "26.9.0"
+  BRANCH: release/adapters
+
+jobs:
+  prepare:
+    name: Raise the versions and open the release pull request
+    # The versions start from the tags, which exist only for commits of the default branch.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out this repository with all history and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+
+      - name: Raise the version of each adapter to release
+        id: prepare
+        run: |
+          $RELEASE prepare --output "$RUNNER_TEMP/releases.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "count=$(jq length "$RUNNER_TEMP/releases.json")" >> "$GITHUB_OUTPUT"
+
+      # towncrier reads `[tool.towncrier]` of the adapter's pyproject.toml, writes CHANGELOG.md and deletes the
+      # fragments with `git rm`.
+      - name: Build the changelog of each adapter to release
+        if: steps.prepare.outputs.count != '0'
+        run: |
+          towncrier=(uvx --from "towncrier==${TOWNCRIER_VERSION}" towncrier)
+          jq -r '.[] | "\(.name) \(.version)"' "$RUNNER_TEMP/releases.json" | while read -r name version; do
+            (cd "adapters/$name" && "${towncrier[@]}" build --yes --version "$version")
+          done
+
+      # The lock of an adapter records its own version and the version of each adapter it depends on.
+      - name: Lock each adapter again for the new versions
+        if: steps.prepare.outputs.count != '0'
+        run: |
+          for adapter in adapters/*/; do
+            (cd "$adapter" && uv lock)
+          done
+
+      - name: Open or update the release pull request
+        if: steps.prepare.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GH_INFRAHUB_BOT_TOKEN }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The secret GH_INFRAHUB_BOT_TOKEN is not set: the release pull request cannot be opened."
+            exit 1
+          fi
+          {
+            echo "Prepared by the workflow \"Prepare the adapter release\". Merging this pull request, then running"
+            echo "the workflow \"Release adapters\" with \`push-tags\`, tags these adapters and creates their GitHub"
+            echo "releases. Review each \`CHANGELOG.md\`: its new section becomes the text of the release."
+            echo ""
+            jq -r '["| Adapter | Version | New version | Reason |", "|---|---|---|---|"]
+              + [.[] | "| \(.name) | \(.previous) | \(.version) | \(.reason) |"] | .[]' "$RUNNER_TEMP/releases.json"
+          } > "$RUNNER_TEMP/body.md"
+
+          git config user.name "opsmill-bot"
+          git config user.email "opsmill-bot@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          # Only the files of the adapters: the release changes nothing else.
+          git add adapters
+          git commit -m "chore(release): adapters $(date -u +%Y-%m-%d)"
+
+          # The token reaches `git` only, through the environment, as an HTTP header that the log masks. A run for
+          # the same branch replaces it: the branch belongs to this workflow.
+          credentials="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$credentials"
+          GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $credentials" \
+            git push --force origin "$BRANCH"
+
+          open_pr="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$open_pr" ]; then
+            gh pr edit "$open_pr" --body-file "$RUNNER_TEMP/body.md"
+            echo "Updated the release pull request #$open_pr." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            gh pr create --base "$BASE" --head "$BRANCH" --title "chore(release): adapters" \
+              --label "ci/skip-changelog" --body-file "$RUNNER_TEMP/body.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

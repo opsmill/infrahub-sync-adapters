@@ -92,7 +92,6 @@ credential's token is never sent to an address taken from the worker's environme
 authentication works with `username` and `password` in the settings, not with a stored credential. NetBox and Nautobot are source adapters only; their schema read comes once Sync accepts a
 `directory` source.
 
-
 ## Reusing an adapter from another repository
 
 A team that writes its own adapter in its own repository can use the code of an adapter of this repository without
@@ -149,19 +148,99 @@ The published 3.0.0a6 wheel predates those interfaces. From an adapter directory
 PYTHONPATH=/path/to/infrahub-sync uv run --locked pytest
 ```
 
+## Checks on pull requests
+
+The workflow "CI" (`.github/workflows/ci.yml`) runs on each pull request and each push to `main`. It runs a check
+only when a file of its kind changed:
+
+- Ruff 0.15.5 checks the formatting and the lint rules of the whole repository, with the root `ruff.toml` that each
+  adapter's `pyproject.toml` extends;
+- yamllint checks the YAML files with `.yamllint.yml`, rumdl checks the Markdown files with `.rumdl.toml`, and
+  actionlint checks the workflows;
+- the release script in `development/adapter_release` runs its own lock check, type check and tests;
+- for each changed adapter, and each adapter that depends on a changed adapter, the workflow runs
+  `uv lock --check`, the ty type check and the tests on Python 3.11, 3.12 and 3.13. The tests and the type check
+  read Sync from a checkout of `opsmill/infrahub-sync` at the repository variable `SYNC_REF`, or at
+  `feature/v3-develop` when the variable is not set. A change to the CI configuration itself tests every adapter.
+
+The job "CI gate" fails when any other job failed or was cancelled, so branch protection can require that one check.
+
+To list the adapters that your branch changes, as CI does:
+
+```bash
+uv run --project development/adapter_release adapter-release changed --base origin/main
+```
+
+## Changelog fragments
+
+Each adapter has its own changelog, `adapters/<name>/CHANGELOG.md`, which towncrier builds from the fragments in
+`adapters/<name>/changelog/`. A pull request that changes a file of an adapter, other than a fragment, must add a
+fragment for that adapter. The workflow "Changelog" (`.github/workflows/changelog-check.yml`) fails otherwise. The
+label `ci/skip-changelog` skips the check, for a change that users do not see.
+
+A fragment is a file `<id>.<type>.md`, with the issue number as `<id>`, or `+` followed by a short name when there
+is no issue: for example `adapters/netbox/changelog/+schema-read.added.md`. Its text is one entry of the changelog.
+The type decides the section of the changelog and the part of the version that the next release raises:
+
+| Type | Section | Version raised |
+|---|---|---|
+| `removed` | Removed | major |
+| `added`, `changed`, `deprecated` | Added, Changed, Deprecated | minor |
+| `fixed`, `security`, `housekeeping` | Fixed, Security, Housekeeping | patch |
+
+A change to an adapter that other adapters depend on, such as `genericrestapi`, needs a fragment for that adapter
+only. The release preparation writes a `housekeeping` fragment for each adapter that depends on it.
+
+To check your branch before you push:
+
+```bash
+uv run --project development/adapter_release adapter-release check-fragments --base origin/main
+```
+
 ## Releasing an adapter
 
 Each adapter is released on its own, with the tag `<name>/v<version>`, for example `netbox/v1.2.0`. The version is
 the `version` of the adapter's `pyproject.toml` and of its `infrahub-sync-adapter.json`, which must be equal. The
 adapters are not published to PyPI: Sync installs them from a commit or a tag of this repository.
 
-Before each Sync release, a maintainer runs the workflow "Release adapters"
-(`.github/workflows/release-adapters.yml`) from the Actions tab. It has two inputs:
+A release has two steps, each a workflow that a maintainer runs from the Actions tab, on `main`.
+
+### 1. Prepare the release pull request
+
+The workflow "Prepare the adapter release" (`.github/workflows/release-prepare.yml`) gives a new version to each
+adapter that has changelog fragments, and to each adapter that depends on one of those adapters:
+
+- the new version raises the version of the adapter's last tag by the part that its fragment types give (see
+  "Changelog fragments"). An adapter with no tag is released at its current version, and a version already raised by
+  hand above the computed one is kept;
+- an adapter that is released only because it depends on a released adapter gets its patch number raised and a
+  `housekeeping` fragment that names the new version of that adapter;
+- the workflow writes the version to `pyproject.toml` and `infrahub-sync-adapter.json`, builds `CHANGELOG.md` with
+  towncrier, which deletes the fragments, and locks each adapter again, because a lock records the versions of the
+  adapters it depends on.
+
+The workflow pushes the result to the branch `release/adapters` and opens a pull request with the label
+`ci/skip-changelog`, or updates the open one. Review each new section of `CHANGELOG.md`: it becomes the text of the
+GitHub release. The workflow pushes and opens the pull request with the secret `GH_INFRAHUB_BOT_TOKEN`, because a pull
+request opened with the token of the workflow starts no checks.
+
+To see the new versions without a pull request, run `prepare` locally; it changes the version files and writes the
+fragments, but does not run towncrier:
+
+```bash
+uv run --project development/adapter_release adapter-release prepare
+```
+
+### 2. Tag the adapters and create the GitHub releases
+
+After the release pull request is merged, and before each Sync release, a maintainer runs the workflow "Release
+adapters" (`.github/workflows/release-adapters.yml`). It has two inputs:
 
 - `sync-ref` (required): the tag, branch or commit of `opsmill/infrahub-sync` whose libraries the adapters are locked
   against, as listed in `infrahub_sync/provided_libraries.json` of that reference;
-- `push-tags` (default false): when false, the workflow only reports; when true, it also creates the tags and pushes
-  them.
+- `push-tags` (default false): when false, the workflow only reports; when true, it also creates the tags, pushes
+  them, and creates one GitHub release for each tag. The text of a release is the section of the adapter's
+  `CHANGELOG.md` for that version; without such a section, it says so and the job shows a warning.
 
 The workflow locks each adapter again with each library that Sync provides held at its version
 (`uv lock --upgrade-package <name>==<version>`), runs the tests of each adapter on Python 3.11, 3.12 and 3.13, and
@@ -196,8 +275,8 @@ A tag is blocked in these cases:
 
 The tags are lightweight tags: they name a commit and carry no message or signature. The script creates them even
 where the Git configuration signs every tag (`tag.gpgsign`). In the workflow, the checkouts keep no credentials, so
-the steps that run `uv` and the release script have none; the last step alone receives the write token, and it runs
-`git push --atomic` for the tags that the script created.
+the steps that run `uv` and the release script have none; only the last two steps receive the write token. They run
+`git push --atomic` for the tags that the script created, then `gh release create` for each of those tags.
 
 GitHub runs a manually triggered workflow only when its file is on the default branch, so the workflow can run only
 after it is merged there. To run the release locally, from the repository root:
@@ -208,6 +287,7 @@ $release lock --sync /path/to/infrahub-sync --output lock-results.json
 $release test --sync /path/to/infrahub-sync --output results.json
 $release plan --sync /path/to/infrahub-sync --test-results results.json --lock-results lock-results.json
 $release tag --sync /path/to/infrahub-sync --test-results results.json --lock-results lock-results.json
+$release notes --tag netbox/v1.2.0   # the text of the GitHub release of a tag
 ```
 
 `plan` and `tag` give the same action for each adapter. `tag` creates the tags locally, and pushes them to `origin`
