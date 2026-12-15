@@ -1,0 +1,1 @@
+The adapter no longer reads `PROM_URL`, `PROM_ADDRESS`, `PROM_USERNAME`, `PROM_PASSWORD` or `PROM_TOKEN` from the environment when it runs outside a registered sync. Declare `url` and the credentials in the settings.

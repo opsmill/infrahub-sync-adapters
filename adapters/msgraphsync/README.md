@@ -2,8 +2,8 @@
 
 This project is the source of the `msgraphsync` source adapter, which reads users, groups and
 group membership from Microsoft Entra ID through Microsoft Graph. The recipe for an adapter project is
-[`adapters/README.md`](../README.md). The page for a user of the adapter is
-[`docs/docs/adapters/msgraphsync.mdx`](../../docs/docs/adapters/msgraphsync.mdx).
+[Build an adapter](https://github.com/opsmill/infrahub-sync/blob/feature/v3-develop/docs/docs/automate/build-an-adapter.mdx). The page for a user of the adapter is
+[`integrations/msgraph.mdx`](https://github.com/opsmill/infrahub-sync/blob/feature/v3-develop/docs/docs/integrations/msgraph.mdx).
 
 ```bash
 infrahub-sync adapters install adapters/msgraphsync --reason "Install the msgraphsync source adapter"   # from the repository root
@@ -18,7 +18,7 @@ cd adapters/msgraphsync && uv run pytest                                        
 - **This project is the only source of the adapter.** The module `infrahub_sync/adapters/msgraphsync.py`
   left the Sync package (spec 031, T071). Until then, `infrahub_sync_msgraphsync/adapter.py` was that
   module with one addition: how a registered run selects its credentials. See
-  [Credentials of a registered run](#credentials-of-a-registered-run). The test
+  [Credentials](#credentials). The test
   `tests/adapters_parity/test_msgraphsync_project.py` asserts the plan fingerprint, the plan rows, the
   requests and the settings that the module gave.
 - **The vendor clients are in no extra of Sync.** `msgraph-sdk` and `azure-identity` are the two
@@ -37,41 +37,31 @@ cd adapters/msgraphsync && uv run pytest                                        
 - **The logger name changes.** The module names its logger after itself, so the name is
   `infrahub_sync_msgraphsync.adapter` and no longer starts with `infrahub_sync.`.
 
-## Credentials of a registered run
+## Credentials
 
-Before this project, the adapter read `MSGRAPH_TENANT_ID`, `MSGRAPH_CLIENT_ID` and
-`MSGRAPH_CLIENT_SECRET` from the environment, refused a `client_secret` setting, and with `auth: default`
-built `DefaultAzureCredential`, which reads the Azure credentials of the computer. It also refused the
-marker that Sync adds to the settings of a registered run as an unknown setting, so a registered run
-could not build the adapter.
+The adapter takes its credentials from the settings of the source block only, in a registered run and in
+direct use (`MsgraphSettings.from_settings`):
 
-In a registered run (`is_registered_context`, `adapter.py:234`), the adapter of this project:
+- `tenant_id` and `client_id` come from the settings of the source block.
+- The client secret comes from the setting `client_secret`. In a registered run, Sync fills it from the
+  stored credential that the source block names. In direct use, the configuration states it.
+- The adapter reads no environment variable in its own code. It no longer reads `MSGRAPH_TENANT_ID`,
+  `MSGRAPH_CLIENT_ID` or `MSGRAPH_CLIENT_SECRET`, which earlier versions read before the settings outside a
+  registered run. See the limit below for the vendor library.
+- `auth: default` is refused before any credential is built. It built `DefaultAzureCredential`, which reads
+  the Azure credentials of the computer (an Azure CLI login, a managed identity or `AZURE_*` variables), so
+  the credentials were not declared. The declaration does not allow the setting `auth`, so validation of a
+  registered package refuses it first; the check in the adapter also covers direct use.
+- When one of the three values is absent, the message names the missing settings, and never a value.
 
-- Takes `tenant_id` and `client_id` from the settings of the source block (`adapter.py:278-279`).
-- Takes the client secret from the setting `client_secret`, which Sync fills from the stored credential
-  that the source block names (`adapter.py:276-277`).
-- Reads no environment variable in its own code, and does not read the `environ` argument of
-  `from_settings`. See the limit below for the vendor library.
-- Refuses `auth: default` before any credential is built (`adapter.py:268-274`). The declaration does not
-  allow the setting `auth`, so validation refuses it first; this check is the second barrier.
-- Names the missing settings, and never a value, when one of the three values is absent
-  (`adapter.py:280-291`).
-
-Outside a registered run nothing changes: the environment wins over the settings, and a `client_secret`
-setting is refused. NetBox, Nautobot, ACI, generic REST and IP Fabric keep their environment lookup
-outside a registered run in the same way (`select_runtime_credential`, `is_registered_context`).
+The other adapters of this repository also read their address and credentials from their settings only.
 
 **Limit: `azure-identity` reads the environment.** `ClientSecretCredential` is built without an
-`authority` (`adapter.py:484`), so the library reads `AZURE_AUTHORITY_HOST`, the address of the sign-in
+`authority` (`build_credential`), so the library reads `AZURE_AUTHORITY_HOST`, the address of the sign-in
 service that receives the client secret, and `AZURE_REGIONAL_AUTHORITY_NAME` from the environment of the
 worker (`azure/identity/_internal/utils.py`, `msal_credentials.py`). The IP Fabric adapter pins such
-defaults of its client in a registered run. This project does not: pinning the authority would need the
-settings to record the context, and would remove the only way to select another Microsoft cloud. This is
-an open decision.
-
-Two messages still name the environment variables in a registered run, because the settings do not record
-the context: the message of `build_credential` (`adapter.py:482`) and the message of a refused token
-(`_authentication_error`).
+defaults of its client. This project does not: pinning the authority would need the settings to record the
+context, and would remove the only way to select another Microsoft cloud. This is an open decision.
 
 ## Declaration facts
 
@@ -80,7 +70,7 @@ The line numbers are those of `infrahub_sync_msgraphsync/adapter.py`.
 | Fact | Value | Justification |
 |---|---|---|
 | `roles` | `source` | The constructor refuses any other target (line 1012). The model refuses `create`, `update` and `delete` (lines 847-857). |
-| `allowed_settings` | `client_id`, `client_secret`, `collections`, `graph_url`, `max_retries`, `membership`, `page_size`, `select`, `tenant_id`, `timeout` | The names of `ALLOWED_SETTINGS` (lines 131-142) other than `auth`, each read in `from_settings` (lines 250-251, 278-279 and 326-332), and `client_secret`, which a registered run accepts (line 262). `auth` is left out on purpose: see below. |
+| `allowed_settings` | `client_id`, `client_secret`, `collections`, `graph_url`, `max_retries`, `membership`, `page_size`, `select`, `tenant_id`, `timeout` | The names of `ALLOWED_SETTINGS` (lines 131-142) other than `auth`, each read in `from_settings` (lines 250-251, 278-279 and 326-332), and `client_secret`. `auth` is left out on purpose: see below. |
 | `credential_setting_paths` | `client_secret` | The only setting that holds a secret. The settings keep it out of their text form (`repr=False`, line 205). `tenant_id` and `client_id` are identifiers that the configuration file may state today (lines 250-251), so they are not credential settings. |
 | `credential_fields` | `fixed`: `client_secret` filled by the stored field `token` | A stored credential has the fields `username`, `password` and `token` (`CredentialField` in `infrahub_sync/adapter_files/declaration.py`). The adapter needs one secret, as `slurpitsync` (`api_key`) and `ipfabricsync` (`auth`) do, and both declare `token`. `by_setting` is not used: see below. |
 | `incremental_extraction` | `false` | The module defines neither `cursor_tier_for` nor `list_changed_since`. Every run reads the full collections. The rule that ties the flag to these two functions is `tests/configuration/test_adapter_setting_conformance.py`; the parity test of this project applies the same rule to the project. |
@@ -98,18 +88,15 @@ Facts that are a choice, and the other option:
 - **`fixed`, not `by_setting` on `auth`.** A `by_setting` map needs its selecting setting to be an
   allowed setting, and the messages of Sync for an unknown value name the setting `auth_method`, which
   this adapter does not have.
-- **`auth` is not an allowed setting, although the code reads it (line 267).** Two reasons. A block
+- **`auth` is not an allowed setting, although the code reads it (`from_settings`).** Two reasons. A block
   that names a stored credential cannot state a setting called `auth`: the package format refuses it
   for every adapter (`CREDENTIAL_SETTING_NAMES` in `infrahub_sync/configuration/models.py`). A block that
   names no credential has no client secret, and its only other use of `auth` is the value `default`,
-  which a registered run refuses. So a registered package always runs with the default,
+  which the adapter refuses. So a registered package always runs with the default,
   `client_secret`, and validation refuses a package that states `auth`. The declarations of
   `genericrestapi` and `prometheus` leave out settings in the same way
   (`tests/configuration/test_adapter_setting_conformance.py`). The other option is to allow `auth`: the
-  refusal of `default` would then come from the adapter when the run starts (line 268), not from
-  validation.
-- **The hints name variables that a registered run does not read.** The declarations of the other adapter
-  projects do the same: the hint is for the direct use of an adapter.
+  refusal of `default` would then come from the adapter when the run starts, not from validation.
 
 ## Tests
 

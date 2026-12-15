@@ -31,11 +31,12 @@ class Record(WebexModel):
 
 @pytest.fixture(name="adapter")
 def _adapter_fixture(monkeypatch: pytest.MonkeyPatch) -> WebexAdapter:
-    monkeypatch.setenv("WEBEX_TOKEN", "invented-access-value")
+    # The environment holds another token: the adapter takes the token of the settings only.
+    monkeypatch.setenv("WEBEX_TOKEN", "ambient-access-value")
     config = SyncConfig.model_validate(
         {
             "name": "configurable-resource",
-            "source": {"name": "webex"},
+            "source": {"name": "webex", "settings": {"token": "invented-access-value"}},
             "destination": {"name": "infrahub"},
             "schema_mapping": [
                 {

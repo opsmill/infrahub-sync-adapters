@@ -1,0 +1,1 @@
+The destination schema read no longer takes environment variable names from the `*_env_vars` settings. It reads the address and the credentials from the settings only, as before for a registered sync.

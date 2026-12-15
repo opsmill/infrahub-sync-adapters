@@ -13,7 +13,6 @@ import asyncio
 import inspect
 import json
 import logging
-import os
 import random
 import ssl
 from collections import Counter
@@ -31,7 +30,6 @@ from azure.core.exceptions import (
 )
 from azure.identity.aio import (
     ClientSecretCredential,
-    DefaultAzureCredential,
 )
 from diffsync import Adapter, DiffSyncModel
 from jinja2 import TemplateSyntaxError
@@ -65,7 +63,7 @@ from msgraph_core import (
 
 from infrahub_sync import DiffSyncMixin, DiffSyncModelMixin
 from infrahub_sync.adapters.utils import get_value
-from infrahub_sync.configuration.credentials import declared_settings, is_registered_context
+from infrahub_sync.configuration.credentials import declared_settings
 
 if TYPE_CHECKING:
     from collections.abc import Coroutine, Sequence
@@ -117,20 +115,18 @@ PERMISSION_STATUSES = frozenset({401, 403})
 NO_RECORDS_NOTE = "The read stops so that the sync does not treat the missing records as deleted."
 
 AUTH_CLIENT_SECRET = "client_secret"
+# `default` (`DefaultAzureCredential`) read the Azure credentials of the environment; it is refused.
 AUTH_DEFAULT = "default"
-AUTH_MODES = (AUTH_CLIENT_SECRET, AUTH_DEFAULT)
+AUTH_MODES = (AUTH_CLIENT_SECRET,)
 MEMBERSHIP_DIRECT = "direct"
 MEMBERSHIP_TRANSITIVE = "transitive"
 MEMBERSHIP_MODES = (MEMBERSHIP_DIRECT, MEMBERSHIP_TRANSITIVE)
-
-ENV_TENANT_ID = "MSGRAPH_TENANT_ID"
-ENV_CLIENT_ID = "MSGRAPH_CLIENT_ID"
-ENV_CLIENT_SECRET = "MSGRAPH_CLIENT_SECRET"
 
 ALLOWED_SETTINGS = (
     "auth",
     "tenant_id",
     "client_id",
+    AUTH_CLIENT_SECRET,
     "graph_url",
     "page_size",
     "timeout",
@@ -211,66 +207,31 @@ class MsgraphSettings:
     collections: dict[str, Collection] = field(default_factory=dict)
 
     @classmethod
-    def from_settings(
-        cls,
-        raw: Mapping[str, Any] | None,
-        environ: Mapping[str, str] | None = None,
-    ) -> MsgraphSettings:
-        """Validate the `source.settings` block and read the credentials from the environment.
+    def from_settings(cls, raw: Mapping[str, Any] | None) -> MsgraphSettings:
+        """Validate the `source.settings` block and select the credentials from it.
 
-        `MSGRAPH_TENANT_ID` and `MSGRAPH_CLIENT_ID` win over the `tenant_id` and `client_id`
-        settings. The client secret comes only from `MSGRAPH_CLIENT_SECRET`.
-
-        In a registered run, the settings are the only source: Sync releases the client secret into
-        the setting `client_secret`, the tenant ID and the client ID come from the settings `tenant_id`
-        and `client_id`, and neither `environ` nor the environment of the worker is read.
+        The settings are the only source, in a registered run and in direct use: the tenant ID and the client ID
+        come from the settings `tenant_id` and `client_id`, and the client secret from the setting `client_secret`,
+        which Sync fills from the stored credential in a registered run. The environment is not read.
         """
         if raw is None:
             raw = {}
         if not isinstance(raw, Mapping):
             msg = f"The msgraphsync settings must be a mapping, got {type(raw).__name__}."
             raise MsgraphConfigError(msg)
-        if is_registered_context(raw):
-            return cls._from_registered_settings(declared_settings(raw))
-        env: Mapping[str, str] = os.environ if environ is None else environ
-
-        if AUTH_CLIENT_SECRET in raw:
-            msg = (
-                "Setting 'client_secret' is not accepted in the configuration file. "
-                f"Set the environment variable {ENV_CLIENT_SECRET} instead."
-            )
-            raise MsgraphConfigError(msg)
+        raw = declared_settings(raw)
         unknown = sorted(str(key) for key in raw if key not in ALLOWED_SETTINGS)
         if unknown:
             msg = f"Unknown msgraphsync setting(s): {', '.join(unknown)}. Allowed settings: {', '.join(ALLOWED_SETTINGS)}."
             raise MsgraphConfigError(msg)
-
-        auth = _choice(raw, "auth", AUTH_MODES, AUTH_CLIENT_SECRET)
-        tenant_id = env.get(ENV_TENANT_ID) or _optional_str(raw, "tenant_id")
-        client_id = env.get(ENV_CLIENT_ID) or _optional_str(raw, "client_id")
-        client_secret = env.get(ENV_CLIENT_SECRET) or None
-        return cls._checked(raw, auth, tenant_id, client_id, client_secret)
-
-    @classmethod
-    def _from_registered_settings(cls, raw: Mapping[str, Any]) -> MsgraphSettings:
-        """Select the credentials of a registered run from the settings that Sync released.
-
-        The environment is not read. `auth: default` is refused: `DefaultAzureCredential` reads the Azure
-        credentials of the worker, which a registered package does not state.
-        """
-        allowed = (*ALLOWED_SETTINGS, AUTH_CLIENT_SECRET)
-        unknown = sorted(str(key) for key in raw if key not in allowed)
-        if unknown:
-            msg = f"Unknown msgraphsync setting(s): {', '.join(unknown)}. Allowed settings: {', '.join(allowed)}."
-            raise MsgraphConfigError(msg)
-        auth = _choice(raw, "auth", AUTH_MODES, AUTH_CLIENT_SECRET)
-        if auth != AUTH_CLIENT_SECRET:
+        if raw.get("auth") == AUTH_DEFAULT:
             msg = (
-                f"auth '{auth}' is not available in a registered configuration package: it reads the Azure "
-                "credentials of the worker. Remove the setting 'auth' from the source block and name a stored "
-                "credential there."
+                f"auth '{AUTH_DEFAULT}' is not available: it reads the Azure credentials of the environment. Remove "
+                "the setting 'auth', and declare 'tenant_id', 'client_id' and 'client_secret' (in a registered sync, "
+                "name a stored credential in the source block for the client secret)."
             )
             raise MsgraphConfigError(msg)
+        auth = _choice(raw, "auth", AUTH_MODES, AUTH_CLIENT_SECRET)
         # The message of a wrong type would hold the value, so the secret is not read with `_optional_str`.
         released = raw.get(AUTH_CLIENT_SECRET)
         client_secret = released if isinstance(released, str) and released else None
@@ -283,9 +244,9 @@ class MsgraphSettings:
         ]
         if absent:
             msg = (
-                f"auth 'client_secret' is missing values. The registered package must give the setting(s): "
-                f"{', '.join(absent)}. The settings 'tenant_id' and 'client_id' are stated in the source block, and "
-                "'client_secret' is filled from the stored credential that the source block names."
+                f"auth 'client_secret' is missing values. Declare the setting(s): {', '.join(absent)}. The settings "
+                "'tenant_id' and 'client_id' are stated in the source block. In a registered sync, 'client_secret' is "
+                "filled from the stored credential that the source block names."
             )
             raise MsgraphConfigError(msg)
         return cls._checked(raw, auth, tenant_id, client_id, client_secret)
@@ -300,23 +261,6 @@ class MsgraphSettings:
         client_secret: str | None,
     ) -> MsgraphSettings:
         """Validate the other settings and return the settings with the selected credentials."""
-        if auth == AUTH_CLIENT_SECRET:
-            missing = [
-                name
-                for name, value in (
-                    (ENV_TENANT_ID, tenant_id),
-                    (ENV_CLIENT_ID, client_id),
-                    (ENV_CLIENT_SECRET, client_secret),
-                )
-                if not value
-            ]
-            if missing:
-                msg = (
-                    f"auth 'client_secret' is missing values. Set the environment variable(s): {', '.join(missing)}. "
-                    "The tenant and client IDs can also come from the 'tenant_id' and 'client_id' settings."
-                )
-                raise MsgraphConfigError(msg)
-
         return cls(
             auth=auth,
             tenant_id=tenant_id,
@@ -475,13 +419,11 @@ def _collection(name: Any, body: Any) -> Collection:
 
 
 def build_credential(settings: MsgraphSettings) -> Any:
-    """Return the async Azure credential for the `auth` mode. Constructing it does not contact Azure."""
-    if settings.auth == AUTH_CLIENT_SECRET:
-        if not (settings.tenant_id and settings.client_id and settings.client_secret):
-            msg = f"auth 'client_secret' needs {ENV_TENANT_ID}, {ENV_CLIENT_ID} and {ENV_CLIENT_SECRET}."
-            raise MsgraphConfigError(msg)
-        return ClientSecretCredential(settings.tenant_id, settings.client_id, settings.client_secret)
-    return DefaultAzureCredential()
+    """Return the async Azure credential of the settings. Constructing it does not contact Azure."""
+    if not (settings.tenant_id and settings.client_id and settings.client_secret):
+        msg = "auth 'client_secret' needs the settings tenant_id, client_id and client_secret."
+        raise MsgraphConfigError(msg)
+    return ClientSecretCredential(settings.tenant_id, settings.client_id, settings.client_secret)
 
 
 class MsgraphClient:
@@ -713,31 +655,17 @@ class MsgraphClient:
         return MsgraphRequestError(msg, status=status, code=code, path=path)
 
     def _permission_guidance(self) -> str:
-        """What HTTP 401 and 403 mean, and which permissions the identity of the `auth` mode needs."""
+        """What HTTP 401 and 403 mean, and which permissions the application needs."""
         user_read, group_read, group_member_read = REQUIRED_PERMISSIONS
         permissions = f"{user_read} and {group_read} (or {group_member_read} instead of {group_read})"
-        if self.settings.auth == AUTH_CLIENT_SECRET:
-            needs = (
-                f"The application needs the Microsoft Graph application permissions {permissions}, with admin consent."
-            )
-        else:
-            needs = (
-                "The signed-in identity (user, managed identity or workload identity) needs read access to users "
-                f"and groups, for example {permissions}."
-            )
+        needs = f"The application needs the Microsoft Graph application permissions {permissions}, with admin consent."
         return (
             "HTTP 401 means Graph rejected the access token: check the tenant, the credential, and that "
             f"'graph_url' matches the token audience. HTTP 403 means a permission is missing. {needs}"
         )
 
     def _authentication_error(self, exc: AzureError, path: str) -> MsgraphAuthenticationError:
-        if self.settings.auth == AUTH_CLIENT_SECRET:
-            check = f"Check the environment variables {ENV_TENANT_ID}, {ENV_CLIENT_ID} and {ENV_CLIENT_SECRET}."
-        else:
-            check = (
-                "Check that an Azure CLI login (az login), a managed identity or a workload identity "
-                "is available to DefaultAzureCredential."
-            )
+        check = "Check the settings tenant_id, client_id and client_secret."
         if not isinstance(exc, ClientAuthenticationError):
             check = (
                 f"The token endpoint could not be reached or refused the request ({type(exc).__name__}): check "

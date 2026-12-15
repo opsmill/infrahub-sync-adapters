@@ -20,10 +20,6 @@ if TYPE_CHECKING:
 DEFAULT_SETTINGS: dict[str, Any] = {
     "auth_method": "token",
     "api_endpoint": "/api",
-    "url_env_vars": ["PEERING_MANAGER_ADDRESS", "PEERING_MANAGER_URL"],
-    "token_env_vars": ["PEERING_MANAGER_TOKEN"],
-    "username_env_vars": ["PEERING_MANAGER_USERNAME"],
-    "password_env_vars": ["PEERING_MANAGER_PASSWORD"],
     "response_key_pattern": "results",
 }
 """The settings that the adapter uses when the configuration does not set them."""

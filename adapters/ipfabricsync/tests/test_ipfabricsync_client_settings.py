@@ -1,11 +1,10 @@
-"""Registered settings win over the environment when the adapter builds its IP Fabric client (AR5).
+"""The settings, never the environment, give the IP Fabric client its address and token (AR5).
 
 Moved from `tests/configuration/test_registered_adapter_authority.py` of the Sync repository, where it
 built the IP Fabric module of the Sync package against a stub of `ipfabric`. Here the installed
 `IPFClient` is replaced by a recorder of its arguments, so no request leaves the process.
 
-Without the mark of a registered run, the adapter reads `IPF_URL` and `IPF_TOKEN` only for a setting
-that the file leaves empty. With the mark, the settings are the whole authority: the adapter refuses
+The settings are the whole authority, in a registered run and in direct use: the adapter refuses
 settings without `base_url` or `auth`, and it sets the fields that `IPFClient` would otherwise read
 from `IPF_*` variables or a `.env` file.
 """
@@ -86,10 +85,10 @@ def test_registered_values_win_over_ambient_through_get_potenda(
 
 
 @pytest.mark.usefixtures("engine")
-def test_legacy_values_keep_committed_precedence(
+def test_direct_use_reads_the_values_of_the_file_only(
     monkeypatch: pytest.MonkeyPatch, observed: list[dict[str, Any]]
 ) -> None:
-    """No mark: the values of the file come before `IPF_URL` and `IPF_TOKEN`."""
+    """No mark: the values of the file are used, and `IPF_URL` and `IPF_TOKEN` are not read."""
     _set_ambient(monkeypatch)
 
     get_potenda_from_instance(_instance(SETTINGS), run_id="ar5-legacy")
@@ -132,14 +131,11 @@ def test_registered_writebacks_never_copy_ambient_credentials(monkeypatch: pytes
         assert not any(value in AMBIENT.values() for value in adapter.settings.values())
 
 
-@pytest.mark.parametrize("environment", ["declared", "namespaced"])
 def test_ipfabric_resolves_into_local_settings_without_mutating_caller(
-    monkeypatch: pytest.MonkeyPatch, observed: list[dict[str, Any]], environment: str
+    monkeypatch: pytest.MonkeyPatch, observed: list[dict[str, Any]]
 ) -> None:
-    """Environment fallback reaches IP Fabric without writing into SyncAdapter settings."""
-    settings: dict[str, Any] = {"verify_ssl": False}
-    if environment == "declared":
-        settings.update({"base_url": "https://declared-ipfabric", "auth": "declared-token"})
+    """The settings reach IP Fabric without being changed, and the environment is not read."""
+    settings: dict[str, Any] = {"verify_ssl": False, "base_url": "https://declared-ipfabric", "auth": "declared-token"}
     declared = SyncAdapter(name="ipfabricsync", settings=settings)
     caller_settings = declared.settings
     config = SyncConfig(name="ipfabric-environment", source=declared, destination=SyncAdapter(name="infrahub"))
@@ -151,8 +147,9 @@ def test_ipfabric_resolves_into_local_settings_without_mutating_caller(
     assert observed == [
         {
             "verify": False,
-            "base_url": "https://declared-ipfabric" if environment == "declared" else "https://namespaced-ipfabric",
-            "auth": "declared-token" if environment == "declared" else "namespaced-token",
+            "base_url": "https://declared-ipfabric",
+            "auth": "declared-token",
+            "snapshot_id": "$last",
         }
     ]
     assert declared.settings is caller_settings
@@ -166,20 +163,37 @@ def test_registered_ipfabric_never_falls_back_to_ambient_url_or_token(
     """A registered package that declares no IP Fabric URL or token is refused, not completed."""
     _set_ambient(monkeypatch)
 
-    with pytest.raises(ValueError, match="registered package"):
+    with pytest.raises(ValueError, match="settings of the sync configuration"):
         get_potenda_from_instance(_instance({"verify_ssl": True, REGISTERED_CONTEXT: True}), run_id="ambient")
     assert observed == []
 
 
-@pytest.mark.usefixtures("engine")
-def test_registered_ipfabric_pins_the_sdk_settings_it_would_read_from_the_environment(
+def test_direct_use_never_falls_back_to_the_url_or_token_of_the_environment(
     monkeypatch: pytest.MonkeyPatch, observed: list[dict[str, Any]]
 ) -> None:
-    """``IPFClient`` reads ``IPF_*`` variables for unset fields, so a registered run sets them."""
+    """Settings without an IP Fabric URL or token are refused in direct use too, whatever `IPF_*` holds."""
+    _set_ambient(monkeypatch)
+    block = SyncAdapter(name="ipfabricsync", settings={"verify_ssl": True})
+    config = SyncConfig(name="ipfabric-environment", source=block, destination=SyncAdapter(name="infrahub"))
+
+    with pytest.raises(ValueError, match="settings of the sync configuration"):
+        IpfabricsyncAdapter(target="source", adapter=block, config=config)
+    assert observed == []
+
+
+@pytest.mark.parametrize("registered", [True, False])
+@pytest.mark.usefixtures("engine")
+def test_registered_ipfabric_pins_the_sdk_settings_it_would_read_from_the_environment(
+    monkeypatch: pytest.MonkeyPatch,
+    observed: list[dict[str, Any]],
+    registered: bool,  # noqa: FBT001
+) -> None:
+    """``IPFClient`` reads ``IPF_*`` variables for unset fields, so the adapter sets them, in every run."""
     monkeypatch.setenv("IPF_VERIFY", "false")
     monkeypatch.setenv("IPF_SNAPSHOT", "ambient-snapshot")
+    settings = {**SETTINGS, REGISTERED_CONTEXT: True} if registered else dict(SETTINGS)
 
-    get_potenda_from_instance(_instance({**SETTINGS, REGISTERED_CONTEXT: True}), run_id="ambient")
+    get_potenda_from_instance(_instance(settings), run_id="ambient")
 
     expected = {**SETTINGS, "verify": True, "snapshot_id": "$last"}
     assert observed == [expected, expected]

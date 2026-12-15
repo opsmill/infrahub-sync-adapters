@@ -9,14 +9,11 @@ import pytest
 
 pytest.importorskip("msgraph")
 
-from azure.identity.aio import ClientSecretCredential, DefaultAzureCredential
-from msgraphsync_fakes import FakeCredential, GraphRouter
+from azure.identity.aio import ClientSecretCredential
+from msgraphsync_fakes import MSGRAPH_ENV, FakeCredential, GraphRouter, set_msgraphsync_env
 
 from infrahub_sync_msgraphsync import adapter as msgraphsync
 from infrahub_sync_msgraphsync.adapter import (
-    ENV_CLIENT_ID,
-    ENV_CLIENT_SECRET,
-    ENV_TENANT_ID,
     MsgraphClient,
     MsgraphConfigError,
     MsgraphSettings,
@@ -26,13 +23,10 @@ from infrahub_sync_msgraphsync.adapter import (
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-ENV_TENANT = "00000000-0000-0000-0000-000000000001"
-ENV_CLIENT = "00000000-0000-0000-0000-000000000002"
 SETTINGS_TENANT = "00000000-0000-0000-0000-000000000003"
 SETTINGS_CLIENT = "00000000-0000-0000-0000-000000000004"
 SECRET = "not-a-real-secret"  # noqa: S105 - fake value, tests check that it never appears in repr or messages
-FULL_ENV = {ENV_TENANT_ID: ENV_TENANT, ENV_CLIENT_ID: ENV_CLIENT, ENV_CLIENT_SECRET: SECRET}
-SETTINGS_IDS = {"tenant_id": SETTINGS_TENANT, "client_id": SETTINGS_CLIENT}
+CREDENTIALS = {"tenant_id": SETTINGS_TENANT, "client_id": SETTINGS_CLIENT, "client_secret": SECRET}
 
 
 class RecordedCredential(FakeCredential):
@@ -57,166 +51,111 @@ class CredentialRecorder:
 
 
 @pytest.fixture
-def recorders(monkeypatch: pytest.MonkeyPatch) -> dict[str, CredentialRecorder]:
-    """Replace both Azure credential classes in `msgraphsync` with recorders, keyed by `auth` mode."""
-    recorded = {msgraphsync.AUTH_CLIENT_SECRET: CredentialRecorder(), msgraphsync.AUTH_DEFAULT: CredentialRecorder()}
-    monkeypatch.setattr(msgraphsync, "ClientSecretCredential", recorded[msgraphsync.AUTH_CLIENT_SECRET])
-    monkeypatch.setattr(msgraphsync, "DefaultAzureCredential", recorded[msgraphsync.AUTH_DEFAULT])
+def recorder(monkeypatch: pytest.MonkeyPatch) -> CredentialRecorder:
+    """Replace the Azure credential class in `msgraphsync` with a recorder."""
+    recorded = CredentialRecorder()
+    monkeypatch.setattr(msgraphsync, "ClientSecretCredential", recorded)
     return recorded
 
 
-def make_settings(raw: Mapping[str, Any] | None, environ: Mapping[str, str]) -> MsgraphSettings:
-    return MsgraphSettings.from_settings(raw, environ=environ)
+@pytest.fixture(autouse=True)
+def ambient(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The environment holds `MSGRAPH_*` values that differ from the settings; the adapter must not read them."""
+    set_msgraphsync_env(monkeypatch)
 
 
-def test_client_secret_auth_builds_client_secret_credential_from_variables(
-    recorders: dict[str, CredentialRecorder],
-) -> None:
-    credential = build_credential(make_settings({"auth": "client_secret"}, FULL_ENV))
+def make_settings(raw: Mapping[str, Any] | None) -> MsgraphSettings:
+    return MsgraphSettings.from_settings(raw)
 
-    assert recorders["client_secret"].built == [credential]
-    assert credential.args == (ENV_TENANT, ENV_CLIENT, SECRET)
+
+def configured(raw: Mapping[str, Any]) -> MsgraphSettings:
+    """The settings `raw`, with the credentials declared."""
+    return MsgraphSettings.from_settings({**CREDENTIALS, **raw})
+
+
+def test_client_secret_auth_builds_client_secret_credential_from_settings(recorder: CredentialRecorder) -> None:
+    credential = build_credential(make_settings({"auth": "client_secret", **CREDENTIALS}))
+
+    assert recorder.built == [credential]
+    assert credential.args == (SETTINGS_TENANT, SETTINGS_CLIENT, SECRET)
     assert credential.kwargs == {}
-    assert recorders["default"].built == []
 
 
-def test_client_secret_is_the_default_auth(recorders: dict[str, CredentialRecorder]) -> None:
-    credential = build_credential(make_settings(None, FULL_ENV))
+def test_client_secret_is_the_default_auth(recorder: CredentialRecorder) -> None:
+    credential = build_credential(make_settings(dict(CREDENTIALS)))
 
-    assert recorders["client_secret"].built == [credential]
-    assert recorders["default"].built == []
+    assert recorder.built == [credential]
 
 
-@pytest.mark.parametrize(
-    ("environ", "raw", "expected_tenant", "expected_client"),
-    [
-        pytest.param({ENV_CLIENT_SECRET: SECRET}, SETTINGS_IDS, SETTINGS_TENANT, SETTINGS_CLIENT, id="settings-only"),
-        pytest.param(FULL_ENV, SETTINGS_IDS, ENV_TENANT, ENV_CLIENT, id="variables-win"),
-        pytest.param(FULL_ENV, {}, ENV_TENANT, ENV_CLIENT, id="variables-only"),
-        pytest.param(
-            {ENV_TENANT_ID: ENV_TENANT, ENV_CLIENT_SECRET: SECRET},
-            SETTINGS_IDS,
-            ENV_TENANT,
-            SETTINGS_CLIENT,
-            id="tenant-variable-client-setting",
-        ),
-        pytest.param(
-            {ENV_TENANT_ID: "", ENV_CLIENT_ID: "", ENV_CLIENT_SECRET: SECRET},
-            SETTINGS_IDS,
-            SETTINGS_TENANT,
-            SETTINGS_CLIENT,
-            id="empty-variables-fall-back",
-        ),
-    ],
-)
-def test_tenant_and_client_ids_come_from_variables_then_settings(
-    recorders: dict[str, CredentialRecorder],
-    environ: Mapping[str, str],
-    raw: Mapping[str, Any],
-    expected_tenant: str,
-    expected_client: str,
-) -> None:
-    settings = make_settings(raw, environ)
+@pytest.mark.usefixtures("recorder")
+def test_the_environment_is_never_read() -> None:
+    settings = make_settings(dict(CREDENTIALS))
     credential = build_credential(settings)
 
-    assert (settings.tenant_id, settings.client_id) == (expected_tenant, expected_client)
-    assert credential.args == (expected_tenant, expected_client, SECRET)
-    assert recorders["client_secret"].built == [credential]
+    assert (settings.tenant_id, settings.client_id, settings.client_secret) == (
+        SETTINGS_TENANT,
+        SETTINGS_CLIENT,
+        SECRET,
+    )
+    assert credential.args == (SETTINGS_TENANT, SETTINGS_CLIENT, SECRET)
+    assert set(MSGRAPH_ENV.values()).isdisjoint(credential.args)
 
 
-@pytest.mark.parametrize("auth", ["client_secret", "default"])
-def test_client_secret_setting_is_refused_naming_the_variable(auth: str) -> None:
-    with pytest.raises(MsgraphConfigError, match=ENV_CLIENT_SECRET) as excinfo:
-        make_settings({"auth": auth, "client_secret": SECRET}, FULL_ENV)
+@pytest.mark.parametrize("missing", ["tenant_id", "client_id", "client_secret"])
+def test_a_missing_value_is_not_filled_from_the_environment(missing: str) -> None:
+    raw = {key: value for key, value in CREDENTIALS.items() if key != missing}
 
-    assert SECRET not in str(excinfo.value)
-
-
-@pytest.mark.parametrize(
-    ("environ", "raw"),
-    [
-        pytest.param({ENV_TENANT_ID: ENV_TENANT, ENV_CLIENT_ID: ENV_CLIENT}, {}, id="ids-from-variables"),
-        pytest.param({}, SETTINGS_IDS, id="ids-from-settings"),
-        pytest.param({**FULL_ENV, ENV_CLIENT_SECRET: ""}, {}, id="empty-secret-variable"),
-    ],
-)
-def test_missing_secret_raises_naming_only_the_secret_variable(
-    environ: Mapping[str, str], raw: Mapping[str, Any]
-) -> None:
-    with pytest.raises(MsgraphConfigError, match=ENV_CLIENT_SECRET) as excinfo:
-        make_settings(raw, environ)
-
-    message = str(excinfo.value)
-    assert ENV_TENANT_ID not in message
-    assert ENV_CLIENT_ID not in message
-
-
-def test_missing_everything_raises_naming_the_three_variables() -> None:
     with pytest.raises(MsgraphConfigError) as excinfo:
-        make_settings({}, {})
+        make_settings(raw)
 
     message = str(excinfo.value)
-    for name in (ENV_TENANT_ID, ENV_CLIENT_ID, ENV_CLIENT_SECRET):
-        assert name in message
+    assert f"Declare the setting(s): {missing}." in message
+    assert "MSGRAPH_" not in message
+    assert SECRET not in message
 
 
-def test_default_auth_without_variables_needs_no_tenant_client_or_secret(
-    recorders: dict[str, CredentialRecorder],
-) -> None:
-    settings = make_settings({"auth": "default"}, {})
-    credential = build_credential(settings)
-
-    assert (settings.tenant_id, settings.client_id, settings.client_secret) == (None, None, None)
-    assert recorders["default"].built == [credential]
-    assert credential.args == ()
-    assert credential.kwargs == {}
-    assert recorders["client_secret"].built == []
+def test_missing_everything_names_the_three_settings() -> None:
+    with pytest.raises(MsgraphConfigError, match=r"Declare the setting\(s\): tenant_id, client_id, client_secret\."):
+        make_settings({})
 
 
-def test_default_auth_ignores_client_secret_variables(recorders: dict[str, CredentialRecorder]) -> None:
-    credential = build_credential(make_settings({"auth": "default"}, FULL_ENV))
+@pytest.mark.parametrize("raw", [{"auth": "default"}, {"auth": "default", **CREDENTIALS}])
+def test_auth_default_is_refused_and_builds_no_credential(recorder: CredentialRecorder, raw: Mapping[str, Any]) -> None:
+    with pytest.raises(MsgraphConfigError) as excinfo:
+        make_settings(raw)
 
-    assert recorders["default"].built == [credential]
-    assert credential.args == ()
-    assert credential.kwargs == {}
-    assert recorders["client_secret"].built == []
+    message = str(excinfo.value)
+    assert message.startswith("auth 'default' is not available: it reads the Azure credentials of the environment.")
+    assert SECRET not in message
+    assert recorder.built == []
 
 
-@pytest.mark.parametrize(
-    ("auth", "expected_type"),
-    [("client_secret", ClientSecretCredential), ("default", DefaultAzureCredential)],
-)
-def test_build_credential_returns_the_real_azure_credential_without_contacting_azure(
-    auth: str, expected_type: type
-) -> None:
-    credential = build_credential(make_settings({"auth": auth}, FULL_ENV))
+def test_build_credential_returns_the_real_azure_credential_without_contacting_azure() -> None:
+    credential = build_credential(make_settings(dict(CREDENTIALS)))
     try:
-        assert isinstance(credential, expected_type)
+        assert isinstance(credential, ClientSecretCredential)
     finally:
         asyncio.run(credential.close())
 
 
 def test_repr_of_settings_does_not_contain_the_secret() -> None:
-    settings = make_settings({}, FULL_ENV)
+    settings = make_settings(dict(CREDENTIALS))
 
     assert settings.client_secret == SECRET
     assert SECRET not in repr(settings)
     assert SECRET not in str(settings)
-    assert ENV_TENANT in repr(settings)
+    assert SETTINGS_TENANT in repr(settings)
 
 
-@pytest.mark.parametrize("auth", ["client_secret", "default"])
-def test_built_credential_is_closed_when_graph_client_exits(
-    recorders: dict[str, CredentialRecorder], auth: str
-) -> None:
+def test_built_credential_is_closed_when_graph_client_exits(recorder: CredentialRecorder) -> None:
     async def open_and_exit() -> None:
-        async with MsgraphClient(make_settings({"auth": auth}, FULL_ENV), transport=GraphRouter().transport):
+        async with MsgraphClient(make_settings(dict(CREDENTIALS)), transport=GraphRouter().transport):
             pass
 
     asyncio.run(open_and_exit())
 
-    assert len(recorders[auth].built) == 1
-    assert recorders[auth].built[0].closed is True
+    assert len(recorder.built) == 1
+    assert recorder.built[0].closed is True
 
 
 @pytest.mark.parametrize(
@@ -256,7 +195,7 @@ def test_built_credential_is_closed_when_graph_client_exits(
 )
 def test_invalid_setting_raises_config_error_naming_the_setting(raw: Mapping[str, Any], setting: str) -> None:
     with pytest.raises(MsgraphConfigError) as excinfo:
-        make_settings(raw, FULL_ENV)
+        configured(raw)
 
     assert setting in str(excinfo.value)
 
@@ -265,7 +204,7 @@ def test_given_credential_is_closed_when_graph_client_exits_on_error() -> None:
     credential = FakeCredential()
 
     async def open_and_fail() -> None:
-        async with MsgraphClient(make_settings({}, FULL_ENV), transport=GraphRouter().transport, credential=credential):
+        async with MsgraphClient(configured({}), transport=GraphRouter().transport, credential=credential):
             msg = "fake failure inside the client block"
             raise RuntimeError(msg)
 
@@ -285,7 +224,7 @@ def test_credential_is_closed_when_graph_client_setup_fails(monkeypatch: pytest.
     monkeypatch.setattr(msgraphsync, "GraphRequestAdapter", failing_adapter)
 
     async def open_client() -> None:
-        async with MsgraphClient(make_settings({}, FULL_ENV), transport=GraphRouter().transport, credential=credential):
+        async with MsgraphClient(configured({}), transport=GraphRouter().transport, credential=credential):
             pass
 
     with pytest.raises(RuntimeError, match="fake failure while building"):
@@ -295,9 +234,7 @@ def test_credential_is_closed_when_graph_client_setup_fails(monkeypatch: pytest.
 
 
 def test_member_of_users_collection_is_accepted() -> None:
-    settings = make_settings(
-        {"collections": {"room_accounts": {"resource": "users", "member_of": SETTINGS_TENANT}}}, FULL_ENV
-    )
+    settings = configured({"collections": {"room_accounts": {"resource": "users", "member_of": SETTINGS_TENANT}}})
 
     assert settings.collections["room_accounts"].member_of == SETTINGS_TENANT
 
@@ -305,16 +242,14 @@ def test_member_of_users_collection_is_accepted() -> None:
 @pytest.mark.parametrize("member_of", ["", "   ", None, 42, False, []])
 def test_member_of_requires_a_non_empty_string(member_of: object) -> None:
     with pytest.raises(MsgraphConfigError, match=r"collections\.room_accounts\.member_of.*non-empty string"):
-        make_settings({"collections": {"room_accounts": {"resource": "users", "member_of": member_of}}}, FULL_ENV)
+        configured({"collections": {"room_accounts": {"resource": "users", "member_of": member_of}}})
 
 
 def test_member_of_groups_collection_is_refused() -> None:
     with pytest.raises(MsgraphConfigError, match=r"member_of.*only with resource 'users'"):
-        make_settings(
-            {"collections": {"room_accounts": {"resource": "groups", "member_of": SETTINGS_TENANT}}}, FULL_ENV
-        )
+        configured({"collections": {"room_accounts": {"resource": "groups", "member_of": SETTINGS_TENANT}}})
 
 
 def test_unknown_collection_key_lists_member_of() -> None:
     with pytest.raises(MsgraphConfigError, match="Allowed keys: resource, filter, advanced_query, member_of"):
-        make_settings({"collections": {"room_accounts": {"resource": "users", "unknown": True}}}, FULL_ENV)
+        configured({"collections": {"room_accounts": {"resource": "users", "unknown": True}}})

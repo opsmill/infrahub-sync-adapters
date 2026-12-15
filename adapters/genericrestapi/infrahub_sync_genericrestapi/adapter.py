@@ -19,6 +19,9 @@ from infrahub_sync.configuration.credentials import select_runtime_credential
 
 logger = structlog.get_logger(__name__)
 
+ENVIRONMENT_NAME_SETTINGS = ("url_env_vars", "token_env_vars", "username_env_vars", "password_env_vars")
+"""The settings that named environment variables to read the address and the credentials from, now refused."""
+
 
 class GenericrestapiAdapter(DiffSyncMixin, Adapter):
     """
@@ -56,26 +59,31 @@ class GenericrestapiAdapter(DiffSyncMixin, Adapter):
         """
         Resolve the address, credentials and options of the REST API client.
 
+        The address and the credentials come from the settings only, never from the environment. The settings
+        `url_env_vars`, `token_env_vars`, `username_env_vars` and `password_env_vars`, which named environment
+        variables, are refused.
+
         This method supports various configuration patterns through settings:
-        - Custom environment variable names
         - Flexible auth methods and endpoints
         - Configurable timeouts and SSL verification
 
         Returns the arguments of the client, plus `address`: the address of the tool without the API path.
         """
-        # Get URL from multiple possible sources
-        url_env_vars = settings.get("url_env_vars", ["GENERICRESTAPI_URL", "GENERICRESTAPI_ADDRESS"])
-        url = select_runtime_credential(settings, "url", tuple(url_env_vars))
+        named = [name for name in ENVIRONMENT_NAME_SETTINGS if name in settings]
+        if named:
+            msg = (
+                f"The settings {', '.join(named)} are no longer accepted: the adapter reads no environment variable. "
+                "Declare url, token, username and password in the settings."
+            )
+            raise ValueError(msg)
+        url = select_runtime_credential(settings, "url", ())
 
         # Get settings with defaults
         api_endpoint = settings.get("api_endpoint", "/api/v0")
         auth_method = settings.get("auth_method", "token")
-        token_env_vars = settings.get("token_env_vars", ["GENERICRESTAPI_TOKEN"])
-        api_token = select_runtime_credential(settings, "token", tuple(token_env_vars))
-        username_env_vars = settings.get("username_env_vars", ["GENERICRESTAPI_USERNAME"])
-        username = select_runtime_credential(settings, "username", tuple(username_env_vars))
-        password_env_vars = settings.get("password_env_vars", ["GENERICRESTAPI_PASSWORD"])
-        password = select_runtime_credential(settings, "password", tuple(password_env_vars))
+        api_token = select_runtime_credential(settings, "token", ())
+        username = select_runtime_credential(settings, "username", ())
+        password = select_runtime_credential(settings, "password", ())
 
         # Other configuration
         timeout = settings.get("timeout", 30)

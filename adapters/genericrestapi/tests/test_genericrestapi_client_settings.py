@@ -3,10 +3,10 @@
 Moved from `tests/configuration/test_registered_adapter_authority.py` of the Sync repository, where it
 built the generic REST module of the Sync package (spec 031, T065).
 
-In a registered run, the settings are the whole authority: the adapter reads no variable of the worker
-for an address or a credential. Without the mark of a registered run, the variables of the
-environment come first, as in Sync 2: the `GENERICRESTAPI_*` names, then the settings. The bare names
-`URL`, `ADDRESS`, `TOKEN`, `USERNAME` and `PASSWORD` are never read.
+The settings are the whole authority, in a registered run and in direct use: the adapter reads no variable
+of the environment for an address or a credential, neither the `GENERICRESTAPI_*` names nor the bare names
+`URL`, `ADDRESS`, `TOKEN`, `USERNAME` and `PASSWORD`. The settings that named environment variables
+(`url_env_vars` and the others) are refused.
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ def test_a_registered_run_builds_the_client_from_its_settings_only(
     ]
 
 
-def test_without_the_mark_of_a_registered_run_the_environment_comes_first(
+def test_direct_use_builds_the_client_from_its_settings_only(
     clients: list[dict[str, Any]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     for name, value in AMBIENT.items():
@@ -79,8 +79,16 @@ def test_without_the_mark_of_a_registered_run_the_environment_comes_first(
     _adapter(dict(SETTINGS))
 
     assert [_observed(call) for call in clients] == [
-        {"url": "https://ambient-generic.invalid", "token": "ambient-token"}
+        {"url": "https://registered-generic.invalid", "token": "registered-token"}
     ]
+
+
+@pytest.mark.parametrize("name", ["url_env_vars", "token_env_vars", "username_env_vars", "password_env_vars"])
+def test_a_setting_that_names_environment_variables_is_refused(clients: list[dict[str, Any]], name: str) -> None:
+    with pytest.raises(ValueError, match=f"{name} are no longer accepted"):
+        _adapter({**SETTINGS, name: ["GENERICRESTAPI_URL"]})
+
+    assert clients == []
 
 
 def test_registered_basic_authentication_wins_over_the_bare_names(
@@ -106,10 +114,10 @@ def test_registered_basic_authentication_wins_over_the_bare_names(
 
 @pytest.mark.parametrize("auth_method", ["token", "basic"])
 @pytest.mark.parametrize("environment", ["declared", "namespaced", "alias", "bare"])
-def test_the_adapter_reads_only_its_own_names_of_the_environment(
+def test_the_adapter_reads_no_name_of_the_environment(
     clients: list[dict[str, Any]], monkeypatch: pytest.MonkeyPatch, auth_method: str, environment: str
 ) -> None:
-    """Declared values survive the bare names; the `GENERICRESTAPI_*` names take precedence."""
+    """Declared values survive the bare names and the `GENERICRESTAPI_*` names."""
     settings = {
         "url": "https://declared-rest.invalid",
         "auth_method": auth_method,
@@ -130,7 +138,7 @@ def test_the_adapter_reads_only_its_own_names_of_the_environment(
 
     adapter, block = _adapter(dict(settings))
 
-    prefix = "namespaced" if environment in {"namespaced", "alias"} else "declared"
+    prefix = "declared"
     assert len(clients) == 1
     assert clients[0]["base_url"] == f"https://{prefix}-rest.invalid/api/v0"
     if auth_method == "token":

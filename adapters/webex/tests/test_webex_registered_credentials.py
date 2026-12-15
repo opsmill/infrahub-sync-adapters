@@ -1,13 +1,15 @@
-"""The credential of a registered run: taken from the settings that Sync released, never from the environment.
+"""The credential is taken from the settings, never from the environment, in a registered run and in direct use.
 
 These tests are for the code that the project added to its copy of the Webex client. The module
 `infrahub_sync/adapters/webex_client.py` of the Sync package did not have it; it left the Sync package
-with T069.
+with T069. Direct use, without the marker of a registered run, now takes the same path.
 """
 
 from __future__ import annotations
 
 import json
+import os
+from collections.abc import Iterator, MutableMapping
 from typing import Any
 from unittest.mock import Mock
 
@@ -51,14 +53,36 @@ def _ambient_fixture(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv(name, value)
 
 
+class _GuardedEnvironment(MutableMapping[str, str]):
+    """The environment, with a failure when a `WEBEX_` variable is read. Pytest itself writes to it."""
+
+    def __init__(self, environment: MutableMapping[str, str]) -> None:
+        self._environment = environment
+
+    def __getitem__(self, name: str) -> str:
+        if name.startswith("WEBEX_"):
+            pytest.fail(f"the client read the environment variable {name}")
+        return self._environment[name]
+
+    def __setitem__(self, name: str, value: str) -> None:
+        self._environment[name] = value
+
+    def __delitem__(self, name: str) -> None:
+        del self._environment[name]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._environment)
+
+    def __len__(self) -> int:
+        return len(self._environment)
+
+
 @pytest.fixture(name="no_environment_read")
 def _no_environment_read_fixture(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Fail the test when the client reads an environment variable."""
-
-    def refuse(name: str) -> str:
-        pytest.fail(f"the client read the environment variable {name}")
-
-    monkeypatch.setattr(webex_client, "environment_value", refuse)
+    """Fail the test when the client reads a `WEBEX_` environment variable."""
+    assert not hasattr(webex_client, "os")
+    assert not hasattr(webex_client, "environment_value")
+    monkeypatch.setattr(os, "environ", _GuardedEnvironment(os.environ))
 
 
 @pytest.fixture(name="http")
@@ -129,6 +153,7 @@ def test_registered_run_names_the_setting_that_has_no_value_and_takes_none_from_
     "settings",
     [
         pytest.param({"auth_method": "service_app"}, id="no-value"),
+        pytest.param({"auth_method": "basic", "token": RELEASED_TOKEN}, id="unknown-method"),
         pytest.param({"auth_method": "service_app", "token": RELEASED_TOKEN}, id="with-a-released-token"),
         pytest.param(
             {
@@ -142,8 +167,8 @@ def test_registered_run_names_the_setting_that_has_no_value_and_takes_none_from_
     ],
 )
 def test_registered_run_refuses_the_service_app(settings: dict[str, Any], http: Mock) -> None:
-    """A stored credential cannot hold the three values, and the environment is not a source."""
-    with pytest.raises(ValueError, match="auth_method service_app is not available in a registered") as error:
+    """The client does not sign in as a service app, and the environment is not a source."""
+    with pytest.raises(ValueError, match="only auth_method token is available") as error:
         WebexClient(registered(**settings))
 
     assert not [value for value in (*AMBIENT.values(), RELEASED_TOKEN) if value in str(error.value)]
@@ -154,7 +179,7 @@ def test_registered_run_refuses_the_service_app(settings: dict[str, Any], http: 
 @pytest.mark.usefixtures("ambient", "no_environment_read")
 @pytest.mark.parametrize("name", ["token_env", "client_id_env", "client_secret_env", "refresh_token_env"])
 def test_registered_run_refuses_a_setting_that_names_an_environment_variable(name: str, http: Mock) -> None:
-    with pytest.raises(ValueError, match="not available in a registered configuration package") as error:
+    with pytest.raises(ValueError, match="are not available: they name environment variables") as error:
         WebexClient(registered(token=RELEASED_TOKEN, **{name: "WEBEX_ORG_ID"}))
 
     assert name in str(error.value)
@@ -173,7 +198,7 @@ def test_registered_run_refuses_a_setting_that_names_an_environment_variable(nam
     ],
 )
 def test_registered_run_refuses_an_environment_reference(settings: dict[str, Any], http: Mock) -> None:
-    with pytest.raises(ValueError, match="an env reference is not available in a registered") as error:
+    with pytest.raises(ValueError, match="an env reference is not available") as error:
         WebexClient(registered(token=RELEASED_TOKEN, **settings))
 
     assert AMBIENT["WEBEX_ORG_ID"] not in str(error.value)
@@ -201,7 +226,6 @@ def test_registered_run_keeps_the_other_settings_and_a_parent_reference() -> Non
     "settings",
     [
         pytest.param({"unknown": 1}, id="unknown-setting"),
-        pytest.param({"auth_method": "basic"}, id="unknown-method"),
         pytest.param({"client_id": "stated-client-value"}, id="service-app-setting"),
     ],
 )
@@ -229,32 +253,57 @@ def test_registered_run_builds_the_adapter_from_the_settings_that_sync_gives(htt
     assert http.call_args.kwargs["headers"]["Authorization"] == f"Bearer {RELEASED_TOKEN}"
 
 
-@pytest.mark.usefixtures("ambient")
-def test_direct_use_still_reads_the_environment_and_refuses_a_credential_setting(http: Mock) -> None:
-    """Outside a registered run nothing changes."""
-    client = WebexClient({"org_id": {"env": "WEBEX_ORG_ID"}})
+@pytest.mark.usefixtures("ambient", "no_environment_read")
+def test_direct_use_takes_the_token_of_the_settings_and_ignores_the_environment(http: Mock) -> None:
+    """Without the marker, the client takes the same path as a registered run."""
+    client = WebexClient({"token": RELEASED_TOKEN, "org_id": "invented-org-a"})
     client.get("/v1/devices")
 
-    assert http.call_args.kwargs["headers"]["Authorization"] == f"Bearer {AMBIENT['WEBEX_TOKEN']}"
-    assert client.options.org_id == AMBIENT["WEBEX_ORG_ID"]
-    for name in ("token", "client_id", "client_secret", "refresh_token"):
+    assert http.call_args.kwargs["headers"]["Authorization"] == f"Bearer {RELEASED_TOKEN}"
+    assert client.options.org_id == "invented-org-a"
+    assert not [value for value in AMBIENT.values() if value in str(http.call_args)]
+    for name in ("client_id", "client_secret", "refresh_token"):
         with pytest.raises(ValueError, match="invalid source settings"):
-            WebexClient({name: "stated-in-the-settings"})
-    # The marker must be the value `True`: any other value is an unknown setting.
-    with pytest.raises(ValueError, match="invalid source settings"):
-        WebexClient({REGISTERED_MARKER: "yes", "token": RELEASED_TOKEN})
+            WebexClient({"token": RELEASED_TOKEN, name: "stated-in-the-settings"})
 
 
-@pytest.mark.usefixtures("ambient")
-def test_direct_use_still_refreshes_a_service_app_from_the_environment(http: Mock) -> None:
-    http.side_effect = [
-        response({"access_token": "refreshed-access-value", "expires_in": 3600}),
-        response({"items": []}),
-    ]
-    client = WebexClient({"auth_method": "service_app"})
+@pytest.mark.usefixtures("ambient", "no_environment_read")
+@pytest.mark.parametrize(
+    ("settings", "message"),
+    [
+        pytest.param({}, "gives no value for the setting token", id="no-token"),
+        pytest.param(
+            {"token": RELEASED_TOKEN, "org_id": {"env": "WEBEX_ORG_ID"}}, "an env reference is not available", id="env"
+        ),
+        pytest.param(
+            {"token": RELEASED_TOKEN, "token_env": "WEBEX_TOKEN"},
+            "token_env are not available: they name environment variables",
+            id="token-env",
+        ),
+    ],
+)
+def test_direct_use_refuses_what_a_registered_run_refuses(settings: dict[str, Any], message: str, http: Mock) -> None:
+    with pytest.raises(ValueError, match=message) as error:
+        WebexClient(settings)
 
+    assert not [value for value in AMBIENT.values() if value in str(error.value)]
+    http.assert_not_called()
+
+
+@pytest.mark.usefixtures("ambient", "no_environment_read")
+def test_direct_use_refuses_the_service_app_with_its_variables_set(http: Mock) -> None:
+    """The service app sign-in was removed: the three variables of the environment are not read."""
+    with pytest.raises(ValueError, match="only auth_method token is available") as error:
+        WebexClient({"auth_method": "service_app"})
+
+    assert not [value for value in AMBIENT.values() if value in str(error.value)]
+    http.assert_not_called()
+
+
+@pytest.mark.usefixtures("ambient", "no_environment_read")
+def test_a_marker_of_another_value_is_removed_like_the_marker(http: Mock) -> None:
+    """`declared_settings` removes the marker key whatever its value, so the client builds."""
+    client = WebexClient({REGISTERED_MARKER: "yes", "token": RELEASED_TOKEN})
     client.get("/v1/devices")
 
-    refresh, read = http.call_args_list
-    assert refresh.kwargs["data"]["client_id"] == AMBIENT["WEBEX_CLIENT_ID"]
-    assert read.kwargs["headers"]["Authorization"] == "Bearer refreshed-access-value"
+    assert http.call_args.kwargs["headers"]["Authorization"] == f"Bearer {RELEASED_TOKEN}"
