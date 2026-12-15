@@ -15,8 +15,9 @@ The other projects are aci, djangorestapi, genericrestapi, ipfabricsync, msgraph
 Installing the IP Fabric adapter needs access to the urllib3-future isolation index
 (https://jawah.github.io/urllib3.future/isolation/simple/), which its lock names.
 
-The locks of `djangorestapi`, `peeringmanager` and `webex` record `genericrestapi` as a `directory` source, and the
-lock of `peeringmanager` also records `djangorestapi`, as described in "Dependencies between adapters" below. To
+The locks of `djangorestapi`, `nautobot`, `netbox`, `peeringmanager` and `webex` record `genericrestapi` as a
+`directory` source, and the locks of `nautobot`, `netbox` and `peeringmanager` also record `djangorestapi`, as
+described in "Dependencies between adapters" below. To
 install one of these adapters from a commit where its lock records such a source, you need a Sync version that accepts
 a `directory` source inside the fetched repository. No Sync
 release accepts it yet. An earlier Sync version refuses the install with the error `adapter-source-local-path`, because
@@ -90,6 +91,7 @@ Microsoft Graph README describes what its Azure library still reads), so that a 
 credential's token is never sent to an address taken from the worker's environment. Basic
 authentication works with `username` and `password` in the settings, not with a stored credential. NetBox and Nautobot are source adapters only; their schema read comes once Sync accepts a
 `directory` source.
+
 
 ## Reusing an adapter from another repository
 
