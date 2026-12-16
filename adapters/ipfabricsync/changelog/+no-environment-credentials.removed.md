@@ -1,1 +1,0 @@
-The adapter no longer reads `IPF_URL` or `IPF_TOKEN` from the environment when it runs outside a registered sync. Declare `base_url` and `auth` in the settings. The adapter also sets TLS verification and the snapshot in every run, so the `IPF_*` variables and the `.env` file that the IP Fabric library reads no longer change them.

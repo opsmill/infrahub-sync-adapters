@@ -1,1 +1,0 @@
-The adapter works with Sync versions from before and after Sync renamed `ConfigurationPackage` to `SyncConfiguration` and `parse_configuration_package` to `parse_sync_configuration`, because it depends on `djangorestapi` 1.0.1, which accepts both names.

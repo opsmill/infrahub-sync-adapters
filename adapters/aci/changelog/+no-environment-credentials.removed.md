@@ -1,1 +1,0 @@
-The adapter no longer reads `CISCO_APIC_URL`, `CISCO_APIC_USERNAME`, `CISCO_APIC_PASSWORD` or `CISCO_APIC_VERIFY` from the environment when it runs outside a registered sync. Declare `url`, `username`, `password` and `verify` in the settings.
