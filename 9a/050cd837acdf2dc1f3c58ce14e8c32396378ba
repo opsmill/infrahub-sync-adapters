@@ -1,0 +1,39 @@
+adapters/aci/uv.lock
+  s_2f90ccb8bcaafc::t_5f140776233468 2
+adapters/djangorestapi/uv.lock
+  s_2f90ccb8bcaafc::t_e6a80779579fef 2
+adapters/genericrestapi/uv.lock
+  s_2f90ccb8bcaafc::t_a3bb33dee242c7 2
+adapters/ipfabricsync/uv.lock
+  s_2f90ccb8bcaafc::t_0262bec2bd1aca 2,1221
+adapters/msgraphsync/uv.lock
+  s_2f90ccb8bcaafc::t_1f6f31fc06ff4e 2
+adapters/nautobot/uv.lock
+  s_2f90ccb8bcaafc::t_09b1a2d97b3af2 2
+adapters/netbox/uv.lock
+  s_2f90ccb8bcaafc::t_bba4fbb4021d5c 2
+adapters/peeringmanager/uv.lock
+  s_2f90ccb8bcaafc::t_5aebed40dcd4fd 2
+adapters/prometheus/uv.lock
+  s_2f90ccb8bcaafc::t_4c4fa9583db246 2
+adapters/slurpitsync/uv.lock
+  s_2f90ccb8bcaafc::t_736b324c14a503 2
+adapters/webex/uv.lock
+  s_2f90ccb8bcaafc::t_45541743f65d1e 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9a050cd837acdf2dc1f3c58ce14e8c32396378ba",
+  "prompts": {},
+  "sessions": {
+    "s_2f90ccb8bcaafc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57a359b4-7b32-42ff-affa-383556c68673",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Benoit Kohler <Kohler.benoit@bearchitek.com>"
+    }
+  }
+}
