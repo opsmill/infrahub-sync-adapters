@@ -1,1 +1,0 @@
-The Prometheus module left the Sync package, so this project is the only source of the Prometheus adapter. Sync still provides `prometheus-client`, because Prefect requires it. The Prometheus cases of the filter-role test and of the registered-credential test of the Sync repository are now tests of this project, in its first `tests/` directory.
