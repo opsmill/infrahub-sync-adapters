@@ -82,7 +82,6 @@ def _reads(adapter: _TestAdapter) -> Any:  # noqa: ANN401 - the count of a mock
 
 
 def test_two_kinds_of_one_endpoint_share_one_read(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Each kind keeps the records that its own filter keeps, from the same read."""
     adapter = _adapter(monkeypatch, _entry("Physical", "physical"), _entry("Virtual", "virtual"))
 
     adapter.load()
@@ -92,7 +91,6 @@ def test_two_kinds_of_one_endpoint_share_one_read(monkeypatch: pytest.MonkeyPatc
 
 
 def test_two_entries_of_one_kind_share_one_read(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A kind can name one endpoint in two entries with complementary filters."""
     adapter = _adapter(monkeypatch, _entry("Physical", "physical"), _entry("Physical", "virtual"))
 
     adapter.load()
@@ -102,7 +100,6 @@ def test_two_entries_of_one_kind_share_one_read(monkeypatch: pytest.MonkeyPatch)
 
 
 def test_a_transform_of_one_entry_does_not_reach_another_entry(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A transform writes into the record, so the second kind must receive the record as NetBox returned it."""
     adapter = _adapter(monkeypatch, _entry("Physical", transform="first-{{ name }}"), _entry("Virtual"))
 
     adapter.load()
@@ -112,7 +109,6 @@ def test_a_transform_of_one_entry_does_not_reach_another_entry(monkeypatch: pyte
 
 
 def test_no_record_stays_in_memory_after_the_last_entry(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The records are released with the last entry, not with the adapter."""
     adapter = _adapter(monkeypatch, _entry("Physical"), _entry("Virtual"))
 
     adapter.load()
@@ -131,7 +127,6 @@ def test_a_kind_that_is_not_read_does_not_keep_the_records(monkeypatch: pytest.M
 
 
 def test_an_entry_that_received_the_records_reads_the_endpoint_again(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A second read of a kind gives what NetBox holds now, also while another kind waits for the first read."""
     first = _entry("Physical")
     adapter = _adapter(monkeypatch, first, _entry("Virtual"))
     adapter.list_records("Physical", first)

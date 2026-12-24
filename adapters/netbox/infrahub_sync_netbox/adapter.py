@@ -152,9 +152,8 @@ class NetboxAdapter(OpenApiSchemaReadMixin, DiffSyncMixin, Adapter):
         `mapping` supports nested attribute paths (e.g. "plugins.foo.bar") for pynetbox plugin
         endpoints.
 
-        One read of an endpoint serves every mapping entry that names it: its records stay in
-        memory until the last of these entries has received them. Each entry receives its own
-        dicts, because a transform writes its result into the record.
+        One read of an endpoint serves every mapping entry that names it. Each entry receives its
+        own dicts, because a transform writes its result into the record.
         """
         mapping = element.mapping
         if not mapping:
@@ -162,7 +161,6 @@ class NetboxAdapter(OpenApiSchemaReadMixin, DiffSyncMixin, Adapter):
         shared: dict[str, tuple[list[dict], list[SchemaMappingModel]]] = self.__dict__.setdefault("_shared_reads", {})
         records, waiting = shared.pop(mapping, ([], []))
         if not any(entry is element for entry in waiting):
-            # The first entry to ask, or one that already received the records: it reads the endpoint again.
             records = [dict(node) for node in self._resolve_endpoint(mapping).all()]
             waiting = self._entries_still_to_read(mapping)
         waiting = [entry for entry in waiting if entry is not element]
