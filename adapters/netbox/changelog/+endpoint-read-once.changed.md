@@ -1,0 +1,1 @@
+The adapter now reads each NetBox endpoint once when several mapping entries name it, instead of once for each entry. The example sync configuration maps `dcim.interfaces` three times, and `dcim.devices` and `ipam.vrfs` twice, so its plan sends fewer requests to NetBox. The kinds that share an endpoint now come from the same read.

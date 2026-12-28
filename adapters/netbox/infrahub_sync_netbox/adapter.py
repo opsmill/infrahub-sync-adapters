@@ -151,10 +151,32 @@ class NetboxAdapter(OpenApiSchemaReadMixin, DiffSyncMixin, Adapter):
 
         `mapping` supports nested attribute paths (e.g. "plugins.foo.bar") for pynetbox plugin
         endpoints.
+
+        One read of an endpoint serves every mapping entry that names it. Each entry receives its
+        own dicts, because a transform writes its result into the record.
         """
-        if not element.mapping:
+        mapping = element.mapping
+        if not mapping:
             return []
-        return [dict(node) for node in self._resolve_endpoint(element.mapping).all()]
+        shared: dict[str, tuple[list[dict], list[SchemaMappingModel]]] = self.__dict__.setdefault("_shared_reads", {})
+        records, waiting = shared.pop(mapping, ([], []))
+        if not any(entry is element for entry in waiting):
+            records = [dict(node) for node in self._resolve_endpoint(mapping).all()]
+            waiting = self._entries_still_to_read(mapping)
+        waiting = [entry for entry in waiting if entry is not element]
+        if not waiting:
+            return records
+        shared[mapping] = (records, waiting)
+        return [dict(record) for record in records]
+
+    def _entries_still_to_read(self, mapping: str) -> list[SchemaMappingModel]:
+        """Return the entries that name the endpoint `mapping` and whose kind this read has not finished reading."""
+        read_kinds = self._read_state.read_kinds
+        return [
+            entry
+            for entry in self.config.schema_mapping
+            if entry.mapping == mapping and entry.name in self.top_level and entry.name not in read_kinds
+        ]
 
     def filtered_peer_position(self, peer_kind: str, peer_source_id: str) -> tuple[bool, int | None]:
         """Tell whether a configured filter removed a peer, reading the peer kind first when needed.
